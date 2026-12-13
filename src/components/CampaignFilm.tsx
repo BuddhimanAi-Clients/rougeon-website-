@@ -106,7 +106,7 @@ export function HeroLoop({ suspended }: { suspended: boolean }) {
       {allowed && (
         <div className="sf-hero__controls">
           <button type="button" className={`sf-hero__sound ${muted ? 'is-muted' : ''}`} onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Turn sound on' : 'Mute'}>
-            {muted ? <><VolumeX aria-hidden="true" /><span>Sound on</span></> : <Volume2 aria-hidden="true" />}
+            {muted ? <><VolumeX aria-hidden="true" /><span>Unmute</span></> : <><Volume2 aria-hidden="true" /><span>Mute</span></>}
           </button>
           <button type="button" className="sf-hero__pause" onClick={() => { if (blocked) { video.current?.play().catch(() => undefined) } setPaused(!stopped) }} aria-label={stopped ? 'Play video' : 'Pause video'}>
             {stopped ? <Play /> : <Pause />}
@@ -129,8 +129,7 @@ export function FilmPreview({ onOpen, suspended }: { onOpen: (trigger: HTMLEleme
       <video ref={video} muted loop playsInline preload="none" poster={FILMS.full.poster} aria-hidden="true" tabIndex={-1}>
         <FilmSources />
       </video>
-      <span className="sf-filmband__play" aria-hidden="true"><Play /></span>
-      <span className="sf-filmband__time" aria-hidden="true"><Volume2 /> Play with sound · {FILMS.full.length}</span>
+      <span className="sf-filmband__time" aria-hidden="true"><span className="sf-filmband__chipmark"><Play /></span> Watch with sound · {FILMS.full.length}</span>
     </button>
   )
 }
