@@ -3,7 +3,8 @@ import type { NextConfig } from 'next'
 // Security headers for every page. The storefront is never embedded in another
 // site, so framing is refused outright.
 const securityHeaders = [
-  { key: 'X-Frame-Options', value: 'DENY' },
+  // Development allows same-site framing for responsive testing pages.
+  { key: 'X-Frame-Options', value: process.env.NODE_ENV === 'production' ? 'DENY' : 'SAMEORIGIN' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },

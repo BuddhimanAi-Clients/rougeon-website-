@@ -3,10 +3,12 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
+import { CartDrawer } from './CartDrawer'
 import { StoreFooter } from './StoreFooter'
 import { StoreHeader } from './StoreHeader'
+import type { Category } from '../types/commerce'
 
-// A new page starts at the top; a link such as /#manifesto scrolls to that section.
+// A new page starts at the top; a link such as /#story scrolls to that section.
 function useScrollOnNavigate() {
   const pathname = usePathname()
   useEffect(() => {
@@ -17,14 +19,15 @@ function useScrollOnNavigate() {
   }, [pathname])
 }
 
-export function StoreLayout({ children }: { children: ReactNode }) {
+export function StoreLayout({ children, categories }: { children: ReactNode; categories?: Category[] }) {
   useScrollOnNavigate()
   return (
     <div className="store-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <StoreHeader />
+      <StoreHeader initialCategories={categories} />
       <main id="main-content">{children}</main>
       <StoreFooter />
+      <CartDrawer />
     </div>
   )
 }

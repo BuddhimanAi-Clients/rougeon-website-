@@ -11,6 +11,6 @@ export const metadata: Metadata = {
 }
 
 export default async function Home() {
-  const [products, categories] = await Promise.all([fetchProducts({ sort: 'newest', limit: '4' }), fetchCategories()])
+  const [products, categories] = await Promise.all([fetchProducts({ sort: 'newest', limit: '8' }), fetchCategories()])
   return <HomePage initialProducts={products ?? undefined} initialCategories={categories ?? undefined} />
 }

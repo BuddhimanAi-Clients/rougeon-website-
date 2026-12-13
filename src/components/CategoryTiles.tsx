@@ -27,7 +27,7 @@ const matchers: Array<[RegExp, string]> = [
 ]
 const fallbacks = [graphic, stripe, street, jacket, polo, denim, tee, hoodie]
 
-function assignImages(categories: Category[]) {
+export function assignImages(categories: Category[]) {
   const used = new Set<string>()
   return categories.map((category) => {
     if (category.imageUrl) return { category, image: category.imageUrl }

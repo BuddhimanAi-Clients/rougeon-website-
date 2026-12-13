@@ -1,25 +1,32 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Check, Heart, Minus, Plus, ShieldCheck, ShoppingBag } from 'lucide-react'
-import { Link, useNavigate } from '../lib/router'
+import { Banknote, Heart, MessageCircle, Minus, Plus, QrCode, ShoppingBag, Truck } from 'lucide-react'
 import { toast } from 'sonner'
+import { Link, useNavigate } from '../lib/router'
 import { cartQueryKey } from '../hooks/useCart'
 import { apiRequest } from '../lib/api'
 import { authClient } from '../lib/auth-client'
-import type { Product } from '../types/catalog'
+import { openCartDrawer } from '../lib/cart-drawer'
+import { bySize, formatPrice } from '../lib/format'
+import type { PaginatedProducts, Product } from '../types/catalog'
 import type { ApiData, Cart } from '../types/commerce'
 import { ProductGallery } from '../components/ProductGallery'
+import { ProductCard } from '../components/ProductCard'
 
-const money = new Intl.NumberFormat('en-NP', { style: 'currency', currency: 'NPR', maximumFractionDigits: 0 })
+const WHATSAPP = 'https://wa.me/9779761846811'
 
 export function ProductDetailPage({ slug, initialProduct }: { slug: string; initialProduct?: Product }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { data: session } = authClient.useSession()
+  const [colourChoice, setColourChoice] = useState('')
   const [variantId, setVariantId] = useState('')
   const [quantity, setQuantity] = useState(1)
+  const [sizeError, setSizeError] = useState(false)
+  const buyBox = useRef<HTMLDivElement>(null)
+  const [showSticky, setShowSticky] = useState(false)
 
   const product = useQuery({
     queryKey: ['product', slug],
@@ -28,97 +35,149 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
     initialData: initialProduct,
     initialDataUpdatedAt: 0,
   })
-  // Open with a buyable option selected so the primary action is immediately
-  // understandable; fall back to the first variant only when all are sold out.
-  // Worked out while rendering, so the server HTML already shows a price.
-  const defaultVariantId = product.data?.variants.find((variant) => variant.available)?.id ?? product.data?.variants[0]?.id ?? ''
-  // A variant must be chosen deliberately. Falling back to the first variant made
-  // the visible selection and the item actually added to the bag disagree.
-  const selectedVariant = product.data?.variants.find((variant) => variant.id === (variantId || defaultVariantId))
+  const data = product.data
+  const variants = useMemo(() => [...(data?.variants ?? [])].sort(bySize), [data])
+  const colours = useMemo(() => [...new Set(variants.map((variant) => variant.color))], [variants])
+  // Start on the first colour that has stock, so the photos and sizes shown are buyable.
+  const selectedColour = colourChoice || variants.find((variant) => variant.available)?.color || colours[0] || ''
+  const sizesForColour = variants.filter((variant) => variant.color === selectedColour)
+  // A size is chosen deliberately (research shows a preselected size gets
+  // bought by mistake). With only one size there is nothing to choose.
+  const onlyOption = sizesForColour.length === 1 ? sizesForColour[0] : undefined
+  const selectedVariant = sizesForColour.find((variant) => variant.id === variantId) ?? onlyOption
+  const prices = variants.map((variant) => Number(variant.price))
+  const priceLabel = selectedVariant ? formatPrice(selectedVariant.price) : prices.length && Math.min(...prices) !== Math.max(...prices) ? `From ${formatPrice(Math.min(...prices))}` : formatPrice(data?.minPrice)
 
-  const colours = useMemo(() => [...new Set((product.data?.variants ?? []).map((variant) => variant.color))], [product.data])
-  const selectedColour = selectedVariant?.color ?? colours[0] ?? ''
   // Photos follow the chosen colour: that colour's own photos first, then the
   // general ones. A colour without photos falls back to the general set.
   const galleryImages = useMemo(() => {
-    const media = product.data?.media ?? []
-    if (media.length === 0) return product.data?.images ?? []
+    const media = data?.media ?? []
+    if (media.length === 0) return data?.images ?? []
     const own = media.filter((image) => image.color !== null && image.color.toLowerCase() === selectedColour.toLowerCase()).map((image) => image.url)
     const general = media.filter((image) => image.color === null).map((image) => image.url)
     if (own.length > 0) return [...own, ...general]
     return general.length > 0 ? general : media.map((image) => image.url)
-  }, [product.data, selectedColour])
+  }, [data, selectedColour])
 
-  function chooseColour(colour: string) {
-    const options = (product.data?.variants ?? []).filter((variant) => variant.color === colour)
-    // Keep the size the customer already picked when this colour has it in stock.
-    const next = options.find((variant) => variant.available && variant.size === selectedVariant?.size) ?? options.find((variant) => variant.available) ?? options[0]
-    if (next) { setVariantId(next.id); setQuantity(1) }
-  }
+  const related = useQuery({
+    queryKey: ['products', 'related', data?.category.slug],
+    enabled: Boolean(data?.category.slug),
+    queryFn: () => apiRequest<PaginatedProducts>(`/api/v1/products?${new URLSearchParams({ categorySlug: data!.category.slug, limit: '5', sort: 'newest' })}`),
+  })
+  const relatedProducts = (related.data?.data ?? []).filter((item) => item.id !== data?.id).slice(0, 4)
+
+  // The mobile buy bar appears once the main "Add to bag" button scrolls away.
+  useEffect(() => {
+    const element = buyBox.current
+    if (!element || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => setShowSticky(!entry.isIntersecting && entry.boundingClientRect.top < 0))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [data?.id])
 
   const addToCart = useMutation({
     mutationFn: async () => {
-      if (!selectedVariant) throw new Error('Select a variant before adding this item to your bag')
+      if (!selectedVariant) throw new Error('Select a size first')
       return (await apiRequest<ApiData<Cart>>('/api/v1/cart/items', { method: 'POST', body: JSON.stringify({ variantId: selectedVariant.id, qty: quantity }) })).data
     },
-    onSuccess: (cart) => {
-      queryClient.setQueryData(cartQueryKey, cart)
-      // Stay on the product so the customer can keep browsing; the bag is one tap away.
-      toast.success('Added to your bag', { action: { label: 'View bag', onClick: () => navigate('/cart') } })
-    },
+    onSuccess: (cart) => { queryClient.setQueryData(cartQueryKey, cart); openCartDrawer() },
     onError: (error) => toast.error(error.message),
   })
   const addToWishlist = useMutation({
-    mutationFn: () => selectedVariant ? apiRequest('/api/v1/wishlist/items', { method: 'POST', body: JSON.stringify({ variantId: selectedVariant.id }) }) : Promise.reject(new Error('Select a variant before saving this item')),
-    onSuccess: () => toast.success('Saved to wishlist'),
+    mutationFn: () => selectedVariant ? apiRequest('/api/v1/wishlist/items', { method: 'POST', body: JSON.stringify({ variantId: selectedVariant.id }) }) : Promise.reject(new Error('Select a size to save it')),
+    onSuccess: () => toast.success('Saved to your wishlist'),
     onError: (error) => toast.error(error.message),
   })
 
-  if (product.isPending) return <div className="detail-loading"><div className="product-skeleton" /><div className="product-skeleton" /></div>
-  // A failed background refresh keeps the product already on screen.
-  if (!product.data) return <div className="collection-state page-state"><p>PRODUCT NOT FOUND</p><Link to="/shop">Return to shop</Link></div>
+  function add() {
+    if (!selectedVariant) { setSizeError(true); buyBox.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
+    addToCart.mutate()
+  }
 
+  if (product.isPending) return <div className="sf-pdp sf-pdp--loading"><div className="sf-skeleton" /><div className="sf-skeleton" /></div>
+  // A failed background refresh keeps the product already on screen.
+  if (!data) return <div className="sf-empty sf-empty--page"><p>Product not found.</p><span>It may have sold out or moved.</span><Link className="sf-button" to="/shop">Back to shop</Link></div>
+
+  const stockNote = !selectedVariant ? null : !selectedVariant.available ? 'Sold out' : selectedVariant.stockQty <= 3 ? `Only ${selectedVariant.stockQty} left` : 'In stock, ready to ship'
+  const buttonLabel = !data.available ? 'Sold out' : !selectedVariant ? 'Select a size' : !selectedVariant.available ? 'Sold out' : addToCart.isPending ? 'Adding…' : <>Add to bag<span className="sf-hide-mobile"> — {formatPrice(Number(selectedVariant.price) * quantity)}</span></>
 
   return (
-    <div className="product-detail-page">
-      <ProductGallery images={galleryImages} name={product.data.name} />
-      <aside className="product-purchase">
-        <Link className="back-link" to="/shop"><ArrowLeft /> Back to shop</Link>
-        <p className="eyebrow">{product.data.category.name}</p>
-        <h1>{product.data.name}</h1>
-        <p className="detail-price">{selectedVariant ? money.format(Number(selectedVariant.price)) : '—'}</p>
-        <p className="detail-description">{product.data.description}</p>
+    <>
+      <div className="sf-pdp">
+        <nav className="sf-breadcrumbs sf-pdp__crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span><Link to={`/shop?categorySlug=${data.category.slug}`}>{data.category.name}</Link><span aria-hidden="true">/</span><span aria-current="page">{data.name}</span></nav>
 
-        {colours.length > 1 && (
-          <fieldset className="variant-picker colour-picker">
-            <legend>Colour · {selectedColour}</legend>
-            <div>{colours.map((colour) => {
-              const inStock = product.data.variants.some((variant) => variant.color === colour && variant.available)
-              return (
-                <button className={(selectedColour === colour ? 'selected ' : '') + (!inStock ? 'unavailable' : '')} type="button" key={colour} aria-pressed={selectedColour === colour} onClick={() => chooseColour(colour)}>
-                  <span>{colour}</span>{!inStock && <small>Sold out</small>}{selectedColour === colour && <Check />}
-                </button>
-              )
-            })}</div>
-          </fieldset>
-        )}
-
-        <fieldset className="variant-picker">
-          <legend>Select size</legend>
-          <div>{product.data.variants.filter((variant) => colours.length <= 1 || variant.color === selectedColour).map((variant) => (
-            <button className={(selectedVariant?.id === variant.id ? 'selected ' : '') + (!variant.available ? 'unavailable' : '')} type="button" key={variant.id} disabled={!variant.available} onClick={() => { setVariantId(variant.id); setQuantity(1) }}>
-              <span>{variant.size}</span><small>{colours.length > 1 ? (variant.available ? '' : 'Sold out') : variant.color}</small>{selectedVariant?.id === variant.id && <Check />}
-            </button>
-          ))}</div>
-        </fieldset>
-
-        <div className="purchase-actions">
-          <div className="quantity-stepper"><button type="button" aria-label="Decrease quantity" onClick={() => setQuantity(Math.max(1, quantity - 1))}><Minus /></button><span>{quantity}</span><button type="button" aria-label="Increase quantity" disabled={!selectedVariant} onClick={() => { if (selectedVariant && quantity >= selectedVariant.stockQty) toast.error(`Only ${selectedVariant.stockQty} units are available`); else setQuantity(quantity + 1) }}><Plus /></button></div>
-          <button className="solid-button" type="button" disabled={!selectedVariant?.available || addToCart.isPending} onClick={() => addToCart.mutate()}><ShoppingBag /> {addToCart.isPending ? 'Adding…' : 'Add to bag'}</button>
-          <button className="square-button" type="button" aria-label="Save to wishlist" disabled={!selectedVariant?.available || addToWishlist.isPending} onClick={() => session ? addToWishlist.mutate() : navigate('/auth/sign-in')}><Heart /></button>
+        <div className="sf-pdp__media">
+          <div className="sf-pdp__carousel"><ProductGallery images={galleryImages} name={data.name} /></div>
+          <div className="sf-pdp__stack">
+            {galleryImages.length === 0 ? <div className="sf-card__fallback">R</div> : galleryImages.map((image, index) => <img key={image} src={image} alt={`${data.name} view ${index + 1}`} loading={index < 2 ? 'eager' : 'lazy'} />)}
+          </div>
         </div>
-        <div className="purchase-note"><ShieldCheck /><span><strong>{!selectedVariant ? 'Choose a size' : !selectedVariant.available ? 'Sold out' : selectedVariant.stockQty <= 5 ? `Only ${selectedVariant.stockQty} left` : 'In stock'}</strong>Delivery across Nepal. Pay in full by QR, or choose cash on delivery at checkout.</span></div>
-      </aside>
-    </div>
+
+        <div className="sf-pdp__info">
+          <div className="sf-pdp__sticky">
+            <p className="sf-eyebrow">{data.category.name}</p>
+            <h1 className="sf-pdp__title">{data.name}</h1>
+            <p className="sf-pdp__price">{priceLabel}</p>
+
+            {colours.length > 1 && (
+              <fieldset className="sf-options">
+                <legend>Colour <span>{selectedColour}</span></legend>
+                <div>{colours.map((colour) => {
+                  const inStock = variants.some((variant) => variant.color === colour && variant.available)
+                  return <button type="button" key={colour} className={`sf-option ${selectedColour === colour ? 'active' : ''} ${!inStock ? 'is-out' : ''}`} aria-pressed={selectedColour === colour} onClick={() => { setColourChoice(colour); setVariantId(''); setQuantity(1) }}>{colour}</button>
+                })}</div>
+              </fieldset>
+            )}
+
+            {!(onlyOption && /one\s*size/i.test(onlyOption.size)) && (
+              <fieldset className={`sf-options ${sizeError && !selectedVariant ? 'has-error' : ''}`}>
+                <legend>Size {selectedVariant && <span>{selectedVariant.size}</span>}<a className="sf-options__help" href={WHATSAPP} target="_blank" rel="noreferrer">Size help</a></legend>
+                <div>{sizesForColour.map((variant) => (
+                  <button type="button" key={variant.id} className={`sf-option sf-option--size ${selectedVariant?.id === variant.id ? 'active' : ''} ${!variant.available ? 'is-out' : ''}`} disabled={!variant.available} aria-pressed={selectedVariant?.id === variant.id} aria-label={`${variant.size}${variant.available ? '' : ', sold out'}`} onClick={() => { setVariantId(variant.id); setQuantity(1); setSizeError(false) }}>{variant.size}</button>
+                ))}</div>
+                {sizeError && !selectedVariant && <p className="sf-field-error" role="alert">Please choose a size.</p>}
+              </fieldset>
+            )}
+
+            {stockNote && <p className={`sf-stock ${selectedVariant && selectedVariant.stockQty <= 3 ? 'is-low' : ''}`}><i aria-hidden="true" />{stockNote}</p>}
+
+            <div className="sf-buy" ref={buyBox}>
+              <div className="sf-qty sf-qty--large">
+                <button type="button" aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity(Math.max(1, quantity - 1))}><Minus /></button>
+                <span aria-live="polite">{quantity}</span>
+                <button type="button" aria-label="Increase quantity" disabled={!selectedVariant} onClick={() => { if (selectedVariant && quantity >= selectedVariant.stockQty) toast.error(`Only ${selectedVariant.stockQty} available`); else setQuantity(quantity + 1) }}><Plus /></button>
+              </div>
+              <button className="sf-button sf-button--block sf-button--large" type="button" disabled={!data.available || Boolean(selectedVariant && !selectedVariant.available) || addToCart.isPending} onClick={add}><ShoppingBag /> {buttonLabel}</button>
+              <button className="sf-icon-button sf-icon-button--boxed" type="button" aria-label="Save to wishlist" disabled={addToWishlist.isPending} onClick={() => session ? addToWishlist.mutate() : navigate(`/auth/sign-in?next=${encodeURIComponent(`/products/${slug}`)}`)}><Heart /></button>
+            </div>
+
+            <ul className="sf-assurances">
+              <li><Truck aria-hidden="true" /> Delivery across Nepal — fee shown at checkout</li>
+              <li><Banknote aria-hidden="true" /> Cash on delivery available</li>
+              <li><QrCode aria-hidden="true" /> Or pay in full by QR</li>
+            </ul>
+
+            <div className="sf-accordion">
+              <details open><summary>Description</summary><p>{data.description}</p></details>
+              <details><summary>Size &amp; fit</summary><p>Our pieces are cut for a relaxed, streetwear fit. Between sizes? Message us on <a href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp</a> with your height and usual size and we&apos;ll help you choose.</p></details>
+              <details><summary>Delivery &amp; payment</summary><p>We deliver across Nepal, to your door or to the nearest courier branch. The delivery fee is calculated at checkout for your area. Pay the full amount by QR, or choose cash on delivery.</p></details>
+              <details><summary>Need help?</summary><p><MessageCircle aria-hidden="true" className="sf-inline-icon" /> Chat with us on <a href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp</a> or visit the store in Boudha, Kathmandu.</p></details>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {relatedProducts.length > 0 && (
+        <section className="sf-section" aria-labelledby="related-title">
+          <div className="sf-section__head"><div><p className="sf-eyebrow">More {data.category.name}</p><h2 id="related-title" className="sf-display">You may also like</h2></div></div>
+          <div className="sf-grid">{relatedProducts.map((item) => <ProductCard product={item} key={item.id} />)}</div>
+        </section>
+      )}
+
+      <div className={`sf-sticky-buy ${showSticky ? 'show' : ''}`} aria-hidden={!showSticky} inert={!showSticky}>
+        <div><strong>{data.name}</strong><span>{selectedVariant ? `${selectedVariant.size} · ${formatPrice(selectedVariant.price)}` : priceLabel}</span></div>
+        <button className="sf-button" type="button" disabled={!data.available || addToCart.isPending} onClick={add}>{selectedVariant ? 'Add to bag' : 'Select size'}</button>
+      </div>
+    </>
   )
 }
