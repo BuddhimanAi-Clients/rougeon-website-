@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Banknote, MapPin, QrCode, Truck } from 'lucide-react'
 import { Link } from '../lib/router'
 import { assignImages } from '../components/CategoryTiles'
-import { FilmModal, HeroLoop, WatchFilmButton } from '../components/CampaignFilm'
+import { FilmModal, FilmPreview, HeroLoop, WatchFilmButton } from '../components/CampaignFilm'
 import { FILMS } from '../lib/films'
 import { ProductCard } from '../components/ProductCard'
 import { apiRequest } from '../lib/api'
@@ -98,11 +98,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
       </section>
 
       <section className="sf-filmband" aria-labelledby="film-title">
-        <button type="button" className="sf-filmband__poster" onClick={(event) => openFilm(event.currentTarget)} aria-label="Play the ROGUEON campaign film, 22 seconds, with sound">
-          <img src={FILMS.full.poster} alt="" loading="lazy" decoding="async" />
-          <span className="sf-filmband__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
-          <span className="sf-filmband__time" aria-hidden="true">{FILMS.full.length}</span>
-        </button>
+        <FilmPreview onOpen={openFilm} suspended={filmOpen} />
         <div className="sf-filmband__copy">
           <p className="sf-eyebrow sf-eyebrow--light">The campaign film</p>
           <h2 id="film-title" className="sf-display">Shot in the rain.<br />Made for the street.</h2>

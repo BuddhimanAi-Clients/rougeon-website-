@@ -13,40 +13,22 @@ function prefersStill() {
   return reduced || saveData
 }
 
-const SOUND_KEY = 'rogueon-hero-sound'
+/** False on the server and for reduced motion or data saving; then only the still frame shows. */
+function useMotionAllowed() {
+  return useSyncExternalStore(noSubscription, () => !prefersStill(), () => false)
+}
 
 /**
- * The hero film. It tries to start with sound at medium volume; browsers only
- * allow that after the visitor has interacted with the site, so when they say
- * no it plays silently and the "Sound on" button brings the sound in. It
- * pauses off screen and while the full film is open, has pause and sound
- * buttons (sound that plays by itself must be stoppable), remembers a mute for
- * the visit, and shows only the still frame for reduced motion or data saving.
+ * Muted, inline autoplay that every browser allows (Chrome, Safari on iPhone,
+ * Firefox, Edge, Brave): the video starts muted and plays only while at least
+ * a quarter of it is on screen. If the browser still refuses (iPhone Low Power
+ * Mode, or a browser set to block all autoplay), `blocked` is true and the
+ * caller shows a play button instead.
  */
-export function HeroLoop({ suspended }: { suspended: boolean }) {
-  const video = useRef<HTMLVideoElement>(null)
-  const allowed = useSyncExternalStore(noSubscription, () => !prefersStill(), () => false)
-  const [paused, setPaused] = useState(false)
-  const [muted, setMuted] = useState(true)
-  const [inView, setInView] = useState(true)
-  const started = useRef(false)
-
-  // Play or pause as visibility, the full film and the pause button require.
-  useEffect(() => {
-    const element = video.current
-    if (!element || !allowed) return
-    if (suspended || paused || !inView) { element.pause(); return }
-    element.volume = HERO_VOLUME
-    if (element.paused) {
-      const choice = sessionStorage.getItem(SOUND_KEY)
-      if (choice === 'off') element.muted = true
-      else if (choice === 'on' || !started.current) element.muted = false
-      started.current = true
-      element.play()
-        .then(() => setMuted(element.muted))
-        .catch(() => { element.muted = true; setMuted(true); element.play().catch(() => setPaused(true)) })
-    }
-  }, [allowed, suspended, paused, inView])
+function useMutedAutoplay(video: React.RefObject<HTMLVideoElement | null>, active: boolean) {
+  const allowed = useMotionAllowed()
+  const [inView, setInView] = useState(false)
+  const [blocked, setBlocked] = useState(false)
 
   useEffect(() => {
     const element = video.current
@@ -54,35 +36,98 @@ export function HeroLoop({ suspended }: { suspended: boolean }) {
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.25 })
     observer.observe(element)
     return () => observer.disconnect()
-  }, [allowed])
+  }, [video, allowed])
+
+  useEffect(() => {
+    const element = video.current
+    if (!element || !allowed) return
+    if (!active || !inView) { element.pause(); return }
+    if (element.paused) element.play().then(() => setBlocked(false)).catch(() => setBlocked(true))
+  }, [video, allowed, active, inView])
+
+  return { allowed, blocked }
+}
+
+/** Phones get the 540p file (about 2.4 MB); larger screens the 720p one. */
+function FilmSources() {
+  return (
+    <>
+      <source src={FILMS.hero.webm540} type="video/webm" media="(max-width: 760px)" />
+      <source src={FILMS.hero.mp4540} type="video/mp4" media="(max-width: 760px)" />
+      <source src={FILMS.hero.webm} type="video/webm" />
+      <source src={FILMS.hero.mp4} type="video/mp4" />
+    </>
+  )
+}
+
+const SOUND_KEY = 'rogueon-hero-sound'
+
+/**
+ * The hero film: starts muted so browsers let it autoplay; "Sound on" brings
+ * the soundtrack in at medium volume (sound that plays by itself must be
+ * stoppable, so the mute and pause buttons are always there). It pauses off
+ * screen and while the full film is open.
+ */
+export function HeroLoop({ suspended }: { suspended: boolean }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [paused, setPaused] = useState(false)
+  const [muted, setMuted] = useState(true)
+  const { allowed, blocked } = useMutedAutoplay(video, !suspended && !paused)
+
+  // Coming back to the home page in the same visit: if they had turned sound on
+  // and the browser counts them as active, keep the sound on.
+  useEffect(() => {
+    const element = video.current
+    const active = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive
+    if (element && sessionStorage.getItem(SOUND_KEY) === 'on' && active) { element.volume = HERO_VOLUME; element.muted = false; setMuted(false) }
+  }, [])
 
   function toggleSound() {
     const element = video.current
     if (!element) return
     const next = !element.muted
-    element.muted = next
     element.volume = HERO_VOLUME
+    element.muted = next
     sessionStorage.setItem(SOUND_KEY, next ? 'off' : 'on')
     setMuted(next)
-    if (!next && element.paused) setPaused(false)
+    if (!next) { setPaused(false); element.play().catch(() => undefined) }
   }
 
+  const stopped = paused || blocked
   return (
     <>
-      <video ref={video} className="sf-hero__film" loop playsInline preload={allowed ? 'auto' : 'none'} poster={FILMS.hero.poster} aria-hidden="true">
-        {allowed && <><source src={FILMS.hero.webm} type="video/webm" /><source src={FILMS.hero.mp4} type="video/mp4" /></>}
+      <video ref={video} className="sf-hero__film" muted loop playsInline preload={allowed ? 'auto' : 'none'} poster={FILMS.hero.poster} aria-hidden="true">
+        <FilmSources />
       </video>
       {allowed && (
         <div className="sf-hero__controls">
           <button type="button" className={`sf-hero__sound ${muted ? 'is-muted' : ''}`} onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Turn sound on' : 'Mute'}>
             {muted ? <><VolumeX aria-hidden="true" /><span>Sound on</span></> : <Volume2 aria-hidden="true" />}
           </button>
-          <button type="button" className="sf-hero__pause" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Play video' : 'Pause video'}>
-            {paused ? <Play /> : <Pause />}
+          <button type="button" className="sf-hero__pause" onClick={() => { if (blocked) { video.current?.play().catch(() => undefined) } setPaused(!stopped) }} aria-label={stopped ? 'Play video' : 'Pause video'}>
+            {stopped ? <Play /> : <Pause />}
           </button>
         </div>
       )}
     </>
+  )
+}
+
+/**
+ * The film band's picture: the film itself, muted, playing while on screen.
+ * Pressing it opens the full film with sound.
+ */
+export function FilmPreview({ onOpen, suspended }: { onOpen: (trigger: HTMLElement) => void; suspended: boolean }) {
+  const video = useRef<HTMLVideoElement>(null)
+  useMutedAutoplay(video, !suspended)
+  return (
+    <button type="button" className="sf-filmband__poster" onClick={(event) => onOpen(event.currentTarget)} aria-label={`Play the ROGUEON campaign film with sound, ${FILMS.full.length}`}>
+      <video ref={video} muted loop playsInline preload="none" poster={FILMS.full.poster} aria-hidden="true" tabIndex={-1}>
+        <FilmSources />
+      </video>
+      <span className="sf-filmband__play" aria-hidden="true"><Play /></span>
+      <span className="sf-filmband__time" aria-hidden="true"><Volume2 /> Play with sound · {FILMS.full.length}</span>
+    </button>
   )
 }
 
