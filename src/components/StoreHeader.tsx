@@ -54,7 +54,8 @@ export function StoreHeader() {
           <Link to={session ? '/account' : '/auth/sign-in'} onClick={() => setMenuOpen(false)}>{session ? 'Account' : 'Sign in'} <span>04</span></Link>
         </nav>
         {session && (
-          <button className="drawer-signout" type="button" onClick={async () => { await authClient.signOut(); setMenuOpen(false) }}>
+          <button className="drawer-signout" type="button" onClick={async () => { await authClient.signOut(); setMenuOpen(false); // A full reload drops the previous person's cached bag, orders and account details.
+            window.location.assign('/') }}>
             Sign out <LogOut />
           </button>
         )}

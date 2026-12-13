@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react'
 import { Link, safeNextPath, useLocation, useNavigate, useSearchParams } from '../lib/router'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { apiRequest } from '../lib/api'
 import { authClient } from '../lib/auth-client'
@@ -21,7 +22,12 @@ export function AuthPage() {
   const [query] = useSearchParams()
   const signUp = location.pathname.endsWith('sign-up')
   const reset = location.pathname.endsWith('reset-password')
-  const verificationSuccess = !signUp && !reset && query.get('verified') === '1'
+  // Better Auth sends people back with ?error=… when a link is invalid, expired or already used.
+  const linkError = query.get('error')
+  const verificationSuccess = !signUp && !reset && query.get('verified') === '1' && !linkError
+  const verificationFailed = !signUp && !reset && query.get('verified') === '1' && Boolean(linkError)
+  const resetLinkInvalid = reset && (Boolean(linkError) || !query.get('token'))
+  const queryClient = useQueryClient()
   const [showPassword, setShowPassword] = useState(false)
   const [pending, setPending] = useState(false)
   const [emailAction, setEmailAction] = useState<'reset' | 'verify' | null>(null)
@@ -84,6 +90,8 @@ export function AuthPage() {
         }
       }
       await apiRequest('/api/v1/cart/merge', { method: 'POST' }).catch(() => undefined)
+      // Drop everything cached for the guest (bag, orders) so the account's own data loads.
+      queryClient.removeQueries()
       if (completeMembershipProfile) {
         toast.success('Signed in. Please complete your membership profile.')
         navigate('/account?tab=profile')
@@ -136,6 +144,19 @@ export function AuthPage() {
     )
   }
 
+  if (resetLinkInvalid) {
+    return (
+      <main className="verification-success-page">
+        <section className="verification-success-card" aria-live="polite">
+          <p className="eyebrow">ROGUEON ACCOUNT</p>
+          <h1>LINK<br />EXPIRED.</h1>
+          <p>This password reset link has expired or was already used. Enter your email on the sign-in page and choose “Forgot password?” to get a new one.</p>
+          <Link className="text-link" to="/auth/sign-in">Go to sign in <ArrowRight /></Link>
+        </section>
+      </main>
+    )
+  }
+
   return (
     <div className="auth-page">
       <section className="auth-art" aria-hidden="true"><span>RGN</span><p>IDENTITY / ACCESS</p></section>
@@ -144,6 +165,7 @@ export function AuthPage() {
           <p className="eyebrow">Secure account access</p>
           <h1>{reset ? 'RESET\nPASSWORD.' : signUp ? 'CREATE\nACCOUNT.' : 'SIGN IN.'}</h1>
           <p>{reset ? 'Choose a new password and get back into your account.' : signUp ? 'Create your account, verify your email and keep your orders, wishlist and rewards in one place.' : 'Access your orders, wishlist and saved account details with your verified email.'}</p>
+          {verificationFailed && <p className="auth-link-error" role="alert">That verification link has expired or was already used. Enter your email below and choose “Resend verification email”. If you already verified, just sign in.</p>}
           <form onSubmit={submit} className="stack-form">
             {signUp && <><label><span>Full name</span><input required maxLength={120} autoComplete="name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label><label><span>Nepal mobile number</span><input required inputMode="tel" placeholder="98XXXXXXXX" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></label><label><span>Date calendar</span><select value={form.dobCalendar} onChange={(event) => setForm({ ...form, dobCalendar: event.target.value })}><option value="AD">English date (AD)</option><option value="BS">Nepali date (BS)</option></select></label><label><span>Date of birth</span><div className="auth-dob"><input required min="1900" max="2100" inputMode="numeric" placeholder="Year" value={form.year} onChange={(event) => setForm({ ...form, year: event.target.value })}/><input required min="1" max="12" inputMode="numeric" placeholder="Month" value={form.month} onChange={(event) => setForm({ ...form, month: event.target.value })}/><input required min="1" max="32" inputMode="numeric" placeholder="Day" value={form.day} onChange={(event) => setForm({ ...form, day: event.target.value })}/></div></label></>}
             {!reset && <label><span>Email</span><input required type="email" autoComplete="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>}
