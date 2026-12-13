@@ -99,7 +99,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
                 <div className="product-skeleton" key={index} />
               ))}
             </div>
-          ) : products.isError ? (
+          ) : products.isError && !products.data?.data.length ? (
             <div className="collection-state">
               <p>WE COULDN'T LOAD THE COLLECTION</p>
               <span>Please check your connection and try again.</span>

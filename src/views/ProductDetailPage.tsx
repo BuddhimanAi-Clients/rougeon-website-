@@ -75,7 +75,8 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
   })
 
   if (product.isPending) return <div className="detail-loading"><div className="product-skeleton" /><div className="product-skeleton" /></div>
-  if (product.isError || !product.data) return <div className="collection-state page-state"><p>PRODUCT NOT FOUND</p><Link to="/shop">Return to shop</Link></div>
+  // A failed background refresh keeps the product already on screen.
+  if (!product.data) return <div className="collection-state page-state"><p>PRODUCT NOT FOUND</p><Link to="/shop">Return to shop</Link></div>
 
 
   return (
