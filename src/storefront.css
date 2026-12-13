@@ -483,3 +483,10 @@ html.scroll-locked { overflow: hidden; }
 .sf-filmband__open { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .sf-filmband__open:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .sf-filmband__controls { position: absolute; top: 14px; right: 14px; z-index: 2; display: flex; gap: 8px; }
+
+/* Nav bar: the star mark alone. */
+.sf-logo--mark { font-size: 34px; }
+.sf-logo--mark .brand-star { margin-right: 0; vertical-align: middle; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.sf-logo--mark:hover .brand-star { transform: rotate(-12deg) scale(1.06); }
+@media (max-width: 760px) { .sf-logo--mark { font-size: 28px; } }
+@media (prefers-reduced-motion: reduce) { .sf-logo--mark .brand-star { transition: none; } }

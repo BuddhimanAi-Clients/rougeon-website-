@@ -58,7 +58,7 @@ export function StoreHeader({ initialCategories }: { initialCategories?: Categor
       <header className="sf-header">
         <div className="sf-header__inner">
           <button className="sf-icon-button sf-header__menu" type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu /></button>
-          <Link className="sf-logo" to="/" aria-label="ROGUEON home"><i className="brand-star" aria-hidden="true" />ROGUEON<sup aria-hidden="true">®</sup></Link>
+          <Link className="sf-logo sf-logo--mark" to="/" aria-label="ROGUEON home"><i className="brand-star" aria-hidden="true" /></Link>
           <nav className="sf-nav" aria-label="Primary navigation">
             <Link className={pathname === '/shop' ? 'active' : ''} to="/shop">Shop all</Link>
             {shopCategories.map((category) => <Link key={category.id} to={`/shop?categorySlug=${category.slug}`}>{category.name}</Link>)}
