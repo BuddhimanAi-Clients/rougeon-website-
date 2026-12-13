@@ -7,13 +7,17 @@ import { FILMS, HERO_VOLUME } from '../lib/films'
 
 const noSubscription = () => () => undefined
 
+/**
+ * Only data saving keeps the still frame. Reduced motion does not: Windows
+ * turns it on whenever "Animation effects" is off (common on laptops), which
+ * would hide the film from many visitors. The film is muted and slow, and the
+ * pause button is always there, so anyone can stop it.
+ */
 function prefersStill() {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
-  return reduced || saveData
+  return (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
 }
 
-/** False on the server and for reduced motion or data saving; then only the still frame shows. */
+/** False on the server and with data saving on; then only the still frame shows. */
 function useMotionAllowed() {
   return useSyncExternalStore(noSubscription, () => !prefersStill(), () => false)
 }
