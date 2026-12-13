@@ -6,7 +6,6 @@ import { ArrowRight, Banknote, MapPin, QrCode, Truck } from 'lucide-react'
 import { Link } from '../lib/router'
 import { assignImages } from '../components/CategoryTiles'
 import { FilmModal, FilmPreview, HeroLoop, WatchFilmButton } from '../components/CampaignFilm'
-import { FILMS } from '../lib/films'
 import { ProductCard } from '../components/ProductCard'
 import { apiRequest } from '../lib/api'
 import { STORE } from '../lib/site'
@@ -42,11 +41,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
   return (
     <>
       <section className="sf-hero" aria-label="New season">
-        <div className="sf-hero__media">
-          {/* Desktop: the vertical film in the centre, blending into a blurred, darkened backdrop made from the same footage. */}
-          <img className="sf-hero__ambient" src={FILMS.hero.ambient} alt="" aria-hidden="true" />
-          <div className="sf-hero__frame"><HeroLoop suspended={filmOpen} /></div>
-        </div>
+        <HeroLoop suspended={filmOpen} />
         <div className="sf-hero__content">
           <p className="sf-eyebrow sf-eyebrow--light">New season · Kathmandu</p>
           <h1 className="sf-hero__title"><span>Break <i aria-hidden="true">★</i></span> <span>Rules <i aria-hidden="true">★</i></span> <span>Repeat</span></h1>

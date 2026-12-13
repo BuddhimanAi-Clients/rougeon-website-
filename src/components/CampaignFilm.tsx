@@ -7,6 +7,9 @@ import { FILMS, HERO_VOLUME } from '../lib/films'
 
 const noSubscription = () => () => undefined
 
+/** Only a real refusal counts; a play() interrupted by pause() (AbortError) is not a block. */
+const isBlocked = (error: unknown) => (error as DOMException)?.name === 'NotAllowedError'
+
 /**
  * Only data saving keeps the still frame. Reduced motion does not: Windows
  * turns it on whenever "Animation effects" is off (common on laptops), which
@@ -46,7 +49,7 @@ function useMutedAutoplay(video: React.RefObject<HTMLVideoElement | null>, activ
     const element = video.current
     if (!element || !allowed) return
     if (!active || !inView) { element.pause(); return }
-    if (element.paused) element.play().then(() => setBlocked(false)).catch(() => setBlocked(true))
+    if (element.paused) element.play().then(() => setBlocked(false)).catch((error) => { if (isBlocked(error)) setBlocked(true) })
   }, [video, allowed, active, inView])
 
   return { allowed, blocked }
@@ -67,70 +70,106 @@ function FilmSources() {
 const SOUND_KEY = 'rogueon-hero-sound'
 
 /**
- * The hero film: starts muted so browsers let it autoplay; "Sound on" brings
- * the soundtrack in at medium volume (sound that plays by itself must be
- * stoppable, so the mute and pause buttons are always there). It pauses off
- * screen and while the full film is open.
+ * Mute and pause for an autoplaying film. Sound that plays by itself must be
+ * stoppable, so both buttons are always there. `rememberKey` keeps a sound
+ * choice for the rest of the visit.
  */
-export function HeroLoop({ suspended }: { suspended: boolean }) {
+function useFilmControls(suspended: boolean, rememberKey?: string) {
   const video = useRef<HTMLVideoElement>(null)
   const [paused, setPaused] = useState(false)
-  const [muted, setMuted] = useState(true)
+  // Muted unless, earlier in this visit, they turned sound on and the browser counts them as active.
+  const [muted, setMuted] = useState(() => {
+    if (typeof window === 'undefined' || !rememberKey) return true
+    const active = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive
+    return !(sessionStorage.getItem(rememberKey) === 'on' && active)
+  })
   const { allowed, blocked } = useMutedAutoplay(video, !suspended && !paused)
 
-  // Coming back to the home page in the same visit: if they had turned sound on
-  // and the browser counts them as active, keep the sound on.
+  // The video follows the mute state.
   useEffect(() => {
     const element = video.current
-    const active = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive
-    if (element && sessionStorage.getItem(SOUND_KEY) === 'on' && active) { element.volume = HERO_VOLUME; element.muted = false; setMuted(false) }
-  }, [])
+    if (!element) return
+    element.volume = HERO_VOLUME
+    element.muted = muted
+  }, [muted])
 
   function toggleSound() {
-    const element = video.current
-    if (!element) return
-    const next = !element.muted
-    element.volume = HERO_VOLUME
-    element.muted = next
-    sessionStorage.setItem(SOUND_KEY, next ? 'off' : 'on')
+    const next = !muted
+    if (rememberKey) sessionStorage.setItem(rememberKey, next ? 'off' : 'on')
     setMuted(next)
-    if (!next) { setPaused(false); element.play().catch(() => undefined) }
+    if (!next) {
+      setPaused(false)
+      // Unmute inside the click itself, so the browser allows the sound.
+      const element = video.current
+      if (element) { element.volume = HERO_VOLUME; element.muted = false; element.play().catch(() => undefined) }
+    }
   }
 
   const stopped = paused || blocked
+  function togglePause() {
+    if (blocked) video.current?.play().catch(() => undefined)
+    setPaused(!stopped)
+  }
+  return [video, { allowed, muted, stopped, toggleSound, togglePause }] as const
+}
+
+/** The two round controls, the same on the hero and the film band. */
+function FilmControls({ className, controls }: { className: string; controls: ReturnType<typeof useFilmControls>[1] }) {
+  if (!controls.allowed) return null
+  const { muted, stopped, toggleSound, togglePause } = controls
+  return (
+    <div className={className}>
+      <button type="button" className={`sf-hero__sound ${muted ? 'is-muted' : ''}`} onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Turn sound on' : 'Mute'}>
+        {muted ? <><VolumeX aria-hidden="true" /><span>Unmute</span></> : <><Volume2 aria-hidden="true" /><span>Mute</span></>}
+      </button>
+      <button type="button" className="sf-hero__pause" onClick={togglePause} aria-label={stopped ? 'Play video' : 'Pause video'}>
+        {stopped ? <Play /> : <Pause />}
+      </button>
+    </div>
+  )
+}
+
+/**
+ * The hero film: starts muted so browsers let it autoplay; "Unmute" brings
+ * the soundtrack in at medium volume. It pauses off screen and while the full
+ * film is open.
+ */
+export function HeroLoop({ suspended }: { suspended: boolean }) {
+  const [video, controls] = useFilmControls(suspended, SOUND_KEY)
   return (
     <>
-      <video ref={video} className="sf-hero__film" muted loop playsInline preload={allowed ? 'auto' : 'none'} poster={FILMS.hero.poster} aria-hidden="true">
-        <FilmSources />
-      </video>
-      {allowed && (
-        <div className="sf-hero__controls">
-          <button type="button" className={`sf-hero__sound ${muted ? 'is-muted' : ''}`} onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Turn sound on' : 'Mute'}>
-            {muted ? <><VolumeX aria-hidden="true" /><span>Unmute</span></> : <><Volume2 aria-hidden="true" /><span>Mute</span></>}
-          </button>
-          <button type="button" className="sf-hero__pause" onClick={() => { if (blocked) { video.current?.play().catch(() => undefined) } setPaused(!stopped) }} aria-label={stopped ? 'Play video' : 'Pause video'}>
-            {stopped ? <Play /> : <Pause />}
-          </button>
+      {/* The film layer sits under the gradient and the text. On desktop the vertical film stands right, blending into a blurred backdrop made from the same footage. */}
+      <div className="sf-hero__media">
+        <img className="sf-hero__ambient" src={FILMS.hero.ambient} alt="" aria-hidden="true" />
+        <div className="sf-hero__frame">
+          <video ref={video} className="sf-hero__film" muted loop playsInline preload={controls.allowed ? 'auto' : 'none'} poster={FILMS.hero.poster} aria-hidden="true">
+            <FilmSources />
+          </video>
         </div>
-      )}
+      </div>
+      {/* The buttons live outside that layer, above the gradient, so they can be clicked. */}
+      <FilmControls className="sf-hero__controls" controls={controls} />
     </>
   )
 }
 
 /**
- * The film band's picture: the film itself, muted, playing while on screen.
- * Pressing it opens the full film with sound.
+ * The film band's picture: the film itself, muted, playing while on screen,
+ * with the same mute and pause buttons. The rest of the picture opens the
+ * full film with sound.
  */
 export function FilmPreview({ onOpen, suspended }: { onOpen: (trigger: HTMLElement) => void; suspended: boolean }) {
-  const video = useRef<HTMLVideoElement>(null)
-  useMutedAutoplay(video, !suspended)
+  const [video, controls] = useFilmControls(suspended)
   return (
-    <button type="button" className="sf-filmband__poster" onClick={(event) => onOpen(event.currentTarget)} aria-label={`Play the ROGUEON campaign film with sound, ${FILMS.full.length}`}>
+    <div className="sf-filmband__poster">
       <video ref={video} muted loop playsInline preload="none" poster={FILMS.full.poster} aria-hidden="true" tabIndex={-1}>
         <FilmSources />
       </video>
-      <span className="sf-filmband__time" aria-hidden="true"><span className="sf-filmband__chipmark"><Play /></span> Watch with sound · {FILMS.full.length}</span>
-    </button>
+      <button type="button" className="sf-filmband__open" onClick={(event) => onOpen(event.currentTarget)} aria-label={`Watch the ROGUEON campaign film with sound, ${FILMS.full.length}`}>
+        <span className="sf-filmband__time" aria-hidden="true"><span className="sf-filmband__chipmark"><Play /></span> Watch with sound · {FILMS.full.length}</span>
+      </button>
+      <FilmControls className="sf-filmband__controls" controls={controls} />
+    </div>
   )
 }
 
@@ -169,7 +208,7 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
     if (element) {
       element.muted = false
       // Pressing "Watch" is a user gesture, so sound is allowed; fall back to muted if the browser says no.
-      element.play().catch(() => { element.muted = true; setMuted(true); element.play().catch(() => undefined) })
+      element.play().catch((error) => { if (!isBlocked(error)) return; element.muted = true; setMuted(true); element.play().catch(() => undefined) })
     }
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
