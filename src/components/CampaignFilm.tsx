@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react'
 import { Link } from '../lib/router'
-import { FILMS } from '../lib/films'
+import { FILMS, HERO_VOLUME } from '../lib/films'
 
 const noSubscription = () => () => undefined
 
@@ -13,32 +13,74 @@ function prefersStill() {
   return reduced || saveData
 }
 
+const SOUND_KEY = 'rogueon-hero-sound'
+
 /**
- * The silent hero loop. It starts only when motion and data allow, stops while
- * the full film is open, and has a pause button (moving content longer than
- * five seconds must be stoppable).
+ * The hero film. It tries to start with sound at medium volume; browsers only
+ * allow that after the visitor has interacted with the site, so when they say
+ * no it plays silently and the "Sound on" button brings the sound in. It
+ * pauses off screen and while the full film is open, has pause and sound
+ * buttons (sound that plays by itself must be stoppable), remembers a mute for
+ * the visit, and shows only the still frame for reduced motion or data saving.
  */
 export function HeroLoop({ suspended }: { suspended: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
-  // False on the server and for reduced motion or data saving; then the still frame stays.
   const allowed = useSyncExternalStore(noSubscription, () => !prefersStill(), () => false)
   const [paused, setPaused] = useState(false)
+  const [muted, setMuted] = useState(true)
+  const [inView, setInView] = useState(true)
+  const started = useRef(false)
+
+  // Play or pause as visibility, the full film and the pause button require.
   useEffect(() => {
     const element = video.current
     if (!element || !allowed) return
-    if (suspended || paused) element.pause()
-    else element.play().catch(() => setPaused(true))
-  }, [allowed, suspended, paused])
+    if (suspended || paused || !inView) { element.pause(); return }
+    element.volume = HERO_VOLUME
+    if (element.paused) {
+      const choice = sessionStorage.getItem(SOUND_KEY)
+      if (choice === 'off') element.muted = true
+      else if (choice === 'on' || !started.current) element.muted = false
+      started.current = true
+      element.play()
+        .then(() => setMuted(element.muted))
+        .catch(() => { element.muted = true; setMuted(true); element.play().catch(() => setPaused(true)) })
+    }
+  }, [allowed, suspended, paused, inView])
+
+  useEffect(() => {
+    const element = video.current
+    if (!element || !allowed) return
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.25 })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [allowed])
+
+  function toggleSound() {
+    const element = video.current
+    if (!element) return
+    const next = !element.muted
+    element.muted = next
+    element.volume = HERO_VOLUME
+    sessionStorage.setItem(SOUND_KEY, next ? 'off' : 'on')
+    setMuted(next)
+    if (!next && element.paused) setPaused(false)
+  }
 
   return (
     <>
-      <video ref={video} className="sf-hero__film" muted loop playsInline preload={allowed ? 'auto' : 'none'} poster={FILMS.loop.poster} aria-hidden="true">
-        {allowed && <><source src={FILMS.loop.webm} type="video/webm" /><source src={FILMS.loop.mp4} type="video/mp4" /></>}
+      <video ref={video} className="sf-hero__film" loop playsInline preload={allowed ? 'auto' : 'none'} poster={FILMS.hero.poster} aria-hidden="true">
+        {allowed && <><source src={FILMS.hero.webm} type="video/webm" /><source src={FILMS.hero.mp4} type="video/mp4" /></>}
       </video>
       {allowed && (
-        <button type="button" className="sf-hero__pause" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Play background video' : 'Pause background video'}>
-          {paused ? <Play /> : <Pause />}
-        </button>
+        <div className="sf-hero__controls">
+          <button type="button" className={`sf-hero__sound ${muted ? 'is-muted' : ''}`} onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Turn sound on' : 'Mute'}>
+            {muted ? <><VolumeX aria-hidden="true" /><span>Sound on</span></> : <Volume2 aria-hidden="true" />}
+          </button>
+          <button type="button" className="sf-hero__pause" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Play video' : 'Pause video'}>
+            {paused ? <Play /> : <Pause />}
+          </button>
+        </div>
       )}
     </>
   )

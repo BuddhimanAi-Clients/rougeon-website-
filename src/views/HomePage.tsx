@@ -44,7 +44,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
       <section className="sf-hero" aria-label="New season">
         <div className="sf-hero__media">
           {/* Desktop: the vertical film in the centre, blending into a blurred, darkened backdrop made from the same footage. */}
-          <img className="sf-hero__ambient" src={FILMS.loop.ambient} alt="" aria-hidden="true" />
+          <img className="sf-hero__ambient" src={FILMS.hero.ambient} alt="" aria-hidden="true" />
           <div className="sf-hero__frame"><HeroLoop suspended={filmOpen} /></div>
         </div>
         <div className="sf-hero__content">
