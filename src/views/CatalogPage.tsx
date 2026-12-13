@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
@@ -30,7 +30,12 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
   const [maxDraft, setMaxDraft] = useState(params.get('maxPrice') ?? '')
   const queryString = params.toString()
 
-  useEffect(() => { setSearch(params.get('search') ?? ''); setMinDraft(params.get('minPrice') ?? ''); setMaxDraft(params.get('maxPrice') ?? '') }, [queryString]) // eslint-disable-line react-hooks/exhaustive-deps
+  // When the URL changes (a pill, the header search, back/forward), the inputs follow it.
+  const [syncedQuery, setSyncedQuery] = useState(queryString)
+  if (syncedQuery !== queryString) {
+    setSyncedQuery(queryString)
+    setSearch(params.get('search') ?? ''); setMinDraft(params.get('minPrice') ?? ''); setMaxDraft(params.get('maxPrice') ?? '')
+  }
 
   const products = useInfiniteQuery({
     queryKey: ['products', 'infinite', queryString], initialPageParam: 1,
