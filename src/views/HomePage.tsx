@@ -1,38 +1,19 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Banknote, MapPin, QrCode, Truck } from 'lucide-react'
 import { Link } from '../lib/router'
 import { assignImages } from '../components/CategoryTiles'
+import { FilmModal, HeroLoop, WatchFilmButton } from '../components/CampaignFilm'
+import { FILMS } from '../lib/films'
 import { ProductCard } from '../components/ProductCard'
 import { apiRequest } from '../lib/api'
 import { STORE } from '../lib/site'
 import type { PaginatedProducts } from '../types/catalog'
 import type { ApiData, Category } from '../types/commerce'
 
-const film = { mp4: '/media/hero/hoodie-film.mp4', webm: '/media/hero/hoodie-film.webm', poster: '/media/hero/hoodie-film-poster.jpg' }
 const look = (id: string) => `/media/look/${id}.jpg`
-
-/**
- * The campaign film plays only when it helps: not for people who asked for
- * reduced motion or for data saving, where the poster frame stays instead.
- */
-function HeroFilm() {
-  const video = useRef<HTMLVideoElement>(null)
-  const [play, setPlay] = useState(false)
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
-    if (!reduced && !saveData) setPlay(true)
-  }, [])
-  useEffect(() => { if (play) video.current?.play().catch(() => undefined) }, [play])
-  return (
-    <video ref={video} className="sf-hero__film" muted loop playsInline preload={play ? 'auto' : 'none'} poster={film.poster} aria-hidden="true">
-      {play && <><source src={film.webm} type="video/webm" /><source src={film.mp4} type="video/mp4" /></>}
-    </video>
-  )
-}
 
 export function HomePage({ initialProducts, initialCategories }: { initialProducts?: PaginatedProducts; initialCategories?: Category[] }) {
   const products = useQuery({
@@ -52,14 +33,19 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
   const list = products.data?.data ?? []
   // The second hero button features hoodies when the store has them.
   const featured = tiles.find(({ category }) => /hood/i.test(category.name)) ?? tiles[0]
+  // The full film opens over the page; focus goes back to whichever button opened it.
+  const [filmOpen, setFilmOpen] = useState(false)
+  const filmTrigger = useRef<HTMLElement | null>(null)
+  const openFilm = useCallback((trigger: HTMLElement) => { filmTrigger.current = trigger; setFilmOpen(true) }, [])
+  const closeFilm = useCallback(() => { setFilmOpen(false); filmTrigger.current?.focus() }, [])
 
   return (
     <>
       <section className="sf-hero" aria-label="New season">
         <div className="sf-hero__media">
-          <img className="sf-hero__side" src={look('5439')} alt="" fetchPriority="high" />
-          <HeroFilm />
-          <img className="sf-hero__side" src={look('6077')} alt="" />
+          {/* Desktop: the vertical film in the centre, blending into a blurred, darkened backdrop made from the same footage. */}
+          <img className="sf-hero__ambient" src={FILMS.loop.ambient} alt="" aria-hidden="true" />
+          <div className="sf-hero__frame"><HeroLoop suspended={filmOpen} /></div>
         </div>
         <div className="sf-hero__content">
           <p className="sf-eyebrow sf-eyebrow--light">New season · Kathmandu</p>
@@ -68,8 +54,10 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
             <Link className="sf-button sf-button--light" to="/shop">Shop new arrivals <ArrowRight /></Link>
             {featured && <Link className="sf-button sf-button--outline-light" to={`/shop?categorySlug=${featured.category.slug}`}>Shop {featured.category.name}</Link>}
           </div>
+          <WatchFilmButton className="sf-hero__watch" onOpen={openFilm} />
         </div>
       </section>
+      <FilmModal open={filmOpen} onClose={closeFilm} />
 
       <ul className="sf-usp" aria-label="Why shop with us">
         <li><Truck aria-hidden="true" /><span><strong>Delivery across Nepal</strong>Door-to-door or branch pick-up</span></li>
@@ -107,6 +95,23 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
         ) : (
           <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}</div>
         )}
+      </section>
+
+      <section className="sf-filmband" aria-labelledby="film-title">
+        <button type="button" className="sf-filmband__poster" onClick={(event) => openFilm(event.currentTarget)} aria-label="Play the ROGUEON campaign film, 22 seconds, with sound">
+          <img src={FILMS.full.poster} alt="" loading="lazy" decoding="async" />
+          <span className="sf-filmband__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
+          <span className="sf-filmband__time" aria-hidden="true">{FILMS.full.length}</span>
+        </button>
+        <div className="sf-filmband__copy">
+          <p className="sf-eyebrow sf-eyebrow--light">The campaign film</p>
+          <h2 id="film-title" className="sf-display">Shot in the rain.<br />Made for the street.</h2>
+          <p>Reflective logos, water-beaded shells and hoods up against the weather. Turn the sound on.</p>
+          <div className="sf-filmband__ctas">
+            <WatchFilmButton onOpen={openFilm} />
+            <Link className="sf-link sf-link--light" to="/shop">Shop the collection <ArrowRight /></Link>
+          </div>
+        </div>
       </section>
 
       <section className="sf-editorial" aria-labelledby="lookbook-title">

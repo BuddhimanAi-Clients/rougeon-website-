@@ -130,9 +130,24 @@ html.scroll-locked { overflow: hidden; }
 
 /* Hero: two campaign photos either side of the film on desktop; the film alone on phones. */
 .sf-hero { position: relative; min-height: min(860px, calc(100svh - var(--sf-header-h) - var(--sf-ann-h))); display: grid; background: #08090c; color: var(--white); isolation: isolate; overflow: hidden; }
-.sf-hero__media { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; z-index: -1; }
-.sf-hero__media img, .sf-hero__film { width: 100%; height: 100%; object-fit: cover; display: block; }
-.sf-hero__film { background: #111; }
+.sf-hero__media { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #05070b; }
+/* Backdrop: one tiny frame of the film, blown up, blurred and darkened, so the vertical film blends into a wide screen. */
+.sf-hero__ambient { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(48px) saturate(1.25) brightness(.55); transform: translateZ(0); }
+.sf-hero__frame { position: absolute; top: 0; bottom: 0; left: 50%; height: 100%; aspect-ratio: 9 / 16; transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
+.sf-hero__film { width: 100%; height: 100%; object-fit: cover; display: block; background: #05070b; }
+.sf-hero__pause { position: absolute; right: var(--sf-gutter); top: 20px; z-index: 2; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .35); border-radius: 50%; background: rgba(0, 0, 0, .25); color: #fff; cursor: pointer; backdrop-filter: blur(6px); transition: background .2s, border-color .2s; }
+.sf-hero__pause:hover { background: rgba(0, 0, 0, .5); border-color: #fff; }
+.sf-hero__pause svg { width: 16px; height: 16px; }
+.sf-hero__content { position: relative; }
+.sf-hero__watch { justify-self: start; margin-top: 6px; }
+/* Desktop: the film stands to the right; the headline stacks on the left and never covers the model. */
+@media (min-width: 761px) {
+  .sf-hero__frame { left: auto; right: max(var(--sf-gutter), 7vw); transform: none; }
+  .sf-hero__title > span { display: block; }
+  .sf-hero__title { font-size: clamp(64px, min(8.6vw, 17vh), 156px); }
+  .sf-hero__content { padding-right: calc(max(var(--sf-gutter), 7vw) + (100svh * 9 / 16) * .55); }
+}
 .sf-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .15) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, .65) 100%); }
 .sf-hero__content { align-self: end; width: 100%; max-width: var(--sf-max); margin: 0 auto; padding: 0 var(--sf-gutter) clamp(32px, 6vh, 64px); display: grid; gap: 18px; }
 .sf-hero__title { margin: 0; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(56px, 10.5vw, 168px); line-height: .86; letter-spacing: -.005em; text-shadow: 0 2px 30px rgba(0, 0, 0, .25); }
@@ -340,8 +355,9 @@ html.scroll-locked { overflow: hidden; }
   .sf-logo { font-size: 22px; }
   .sf-header__inner { gap: 8px; }
   .sf-hero { min-height: calc(100svh - var(--sf-header-h) - var(--sf-ann-h)); }
-  .sf-hero__media { grid-template-columns: 1fr; }
-  .sf-hero__media .sf-hero__side { display: none; }
+  .sf-hero__ambient { display: none; }
+  .sf-hero__frame { left: 0; width: 100%; aspect-ratio: auto; transform: none; -webkit-mask-image: none; mask-image: none; }
+  .sf-hero__pause { top: 14px; }
   .sf-hero__title > span { display: block; }
   .sf-hero__ctas .sf-button { flex: 1; }
   .sf-usp li { padding: 16px 10px; gap: 10px; }
@@ -398,3 +414,61 @@ html.scroll-locked { overflow: hidden; }
 .sf-share__mark svg { width: 14px; height: 14px; }
 @keyframes sf-share-in { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .sf-share__menu { animation: none; } }
+
+/* "Watch the film": round play mark, label, running time. */
+.sf-watch { display: inline-flex; align-items: center; gap: 12px; padding: 6px 18px 6px 6px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px; background: rgba(0, 0, 0, .28); color: #fff; font: 600 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(8px); transition: background .2s, border-color .2s; }
+.sf-watch:hover { background: rgba(0, 0, 0, .5); border-color: #fff; }
+.sf-watch__mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--ink); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.sf-watch:hover .sf-watch__mark { transform: scale(1.08); }
+.sf-watch__mark svg { width: 15px; height: 15px; margin-left: 2px; fill: currentColor; }
+.sf-watch__time { color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+.sf-link--light { color: #fff; }
+
+/* The film player. */
+.sf-film { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; animation: sf-film-in .28s ease-out; }
+.sf-film__backdrop { position: absolute; inset: 0; border: 0; background: rgba(3, 4, 7, .94); backdrop-filter: blur(10px); cursor: zoom-out; }
+.sf-film__stage { position: relative; height: min(92svh, 100vw * 16 / 9); aspect-ratio: 9 / 16; max-width: 100vw; background: #000; box-shadow: 0 30px 120px rgba(0, 0, 0, .6); animation: sf-film-rise .4s cubic-bezier(.2, .8, .2, 1); }
+.sf-film__video { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+.sf-film__close { position: fixed; top: 18px; right: 18px; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .35); border-radius: 50%; background: rgba(0, 0, 0, .4); color: #fff; cursor: pointer; transition: background .2s, transform .2s; }
+.sf-film__close:hover { background: rgba(255, 255, 255, .12); transform: rotate(90deg); }
+.sf-film__close svg { width: 20px; height: 20px; }
+.sf-film__bigplay { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; transform: translate(-50%, -50%); display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; }
+.sf-film__bigplay svg { width: 30px; height: 30px; margin-left: 4px; fill: currentColor; }
+.sf-film__bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 40px 14px 14px; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); opacity: 0; transition: opacity .25s; }
+.sf-film__stage:hover .sf-film__bar, .sf-film__bar:focus-within { opacity: 1; }
+@media (hover: none) { .sf-film__bar { opacity: 1; } }
+.sf-film__bar button { width: 40px; height: 40px; display: grid; place-items: center; flex: none; border: 0; background: none; color: #fff; cursor: pointer; }
+.sf-film__bar svg { width: 20px; height: 20px; }
+.sf-film__progress { position: relative; flex: 1; height: 24px; cursor: pointer; touch-action: none; }
+.sf-film__progress::before, .sf-film__progress i { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(255, 255, 255, .3); }
+.sf-film__progress i { background: #fff; transform-origin: left; transition: transform .25s linear; }
+.sf-film__progress:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sf-film__end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; background: rgba(0, 0, 0, .55); color: #fff; text-align: center; animation: sf-film-in .3s ease-out; }
+.sf-film__end p { margin: 0 0 6px; font: 400 clamp(30px, 5vh, 44px)/1 var(--font-display); text-transform: uppercase; }
+.sf-film__again { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: #fff; font: 600 12px var(--font-body); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.sf-film__again svg { width: 15px; height: 15px; }
+@keyframes sf-film-in { from { opacity: 0; } }
+@keyframes sf-film-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+@media (max-width: 760px) {
+  .sf-film__stage { height: 100svh; width: 100vw; aspect-ratio: auto; box-shadow: none; }
+  .sf-film__close { top: 12px; right: 12px; }
+}
+
+/* Film band on the home page. */
+.sf-filmband { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(28px, 6vw, 96px); padding: clamp(56px, 9vw, 120px) var(--sf-gutter); background: radial-gradient(120% 90% at 20% 50%, #0f1a2b 0%, #06080c 60%); color: #fff; }
+.sf-filmband__poster { position: relative; justify-self: end; width: min(100%, 420px); aspect-ratio: 9 / 16; padding: 0; border: 0; overflow: hidden; background: #000; cursor: pointer; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
+.sf-filmband__poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.2, .8, .2, 1), filter .4s; }
+.sf-filmband__poster:hover img { transform: scale(1.04); filter: brightness(1.08); }
+.sf-filmband__play { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--ink); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.sf-filmband__play svg { width: 30px; height: 30px; margin-left: 4px; }
+.sf-filmband__poster:hover .sf-filmband__play { transform: translate(-50%, -50%) scale(1.08); }
+.sf-filmband__time { position: absolute; left: 16px; bottom: 14px; padding: 5px 9px; background: rgba(0, 0, 0, .55); font: 600 12px var(--font-body); letter-spacing: .08em; }
+.sf-filmband__copy { max-width: 560px; display: grid; gap: 18px; }
+.sf-filmband__copy h2 { margin: 0; color: #fff; }
+.sf-filmband__copy > p:not(.sf-eyebrow) { margin: 0; color: rgba(255, 255, 255, .72); font-size: 16px; line-height: 1.6; }
+.sf-filmband__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 8px; }
+@media (max-width: 760px) {
+  .sf-filmband { grid-template-columns: 1fr; }
+  .sf-filmband__poster { justify-self: stretch; width: 100%; aspect-ratio: 4 / 5; }
+}
+@media (prefers-reduced-motion: reduce) { .sf-film, .sf-film__stage, .sf-film__end { animation: none; } }
