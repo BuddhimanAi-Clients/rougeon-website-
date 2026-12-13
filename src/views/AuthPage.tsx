@@ -159,7 +159,7 @@ export function AuthPage() {
 
   return (
     <div className="auth-page">
-      <section className="auth-art" aria-hidden="true"><span>RGN</span><p>IDENTITY / ACCESS</p></section>
+      <section className="auth-art auth-art--photo" aria-hidden="true"><img src="/media/look/7108.jpg" alt="" /><p>Track orders · Save your wishlist</p></section>
       <section className="auth-panel">
         <div className="auth-panel-inner">
           <p className="eyebrow">Secure account access</p>
