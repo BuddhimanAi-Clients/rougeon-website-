@@ -165,9 +165,7 @@ export function FilmPreview({ onOpen, suspended }: { onOpen: (trigger: HTMLEleme
       <video ref={video} muted loop playsInline preload="none" poster={FILMS.full.poster} aria-hidden="true" tabIndex={-1}>
         <FilmSources />
       </video>
-      <button type="button" className="sf-filmband__open" onClick={(event) => onOpen(event.currentTarget)} aria-label={`Watch the ROGUEON campaign film with sound, ${FILMS.full.length}`}>
-        <span className="sf-filmband__time" aria-hidden="true"><span className="sf-filmband__chipmark"><Play /></span> Watch with sound · {FILMS.full.length}</span>
-      </button>
+      <button type="button" className="sf-filmband__open" onClick={(event) => onOpen(event.currentTarget)} aria-label={`Watch the ROGUEON campaign film with sound, ${FILMS.full.length}`} />
       <FilmControls className="sf-filmband__controls" controls={controls} />
     </div>
   )

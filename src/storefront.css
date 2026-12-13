@@ -460,10 +460,6 @@ html.scroll-locked { overflow: hidden; }
 .sf-filmband__poster { position: relative; justify-self: end; width: min(100%, 420px); aspect-ratio: 9 / 16; padding: 0; border: 0; overflow: hidden; background: #000; cursor: pointer; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
 .sf-filmband__poster video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; transition: transform .8s cubic-bezier(.2, .8, .2, 1), filter .4s; }
 .sf-filmband__poster:hover video { transform: scale(1.04); filter: brightness(1.08); }
-.sf-filmband__time { position: absolute; left: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; border-radius: 999px; background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .3); color: #fff; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; backdrop-filter: blur(8px); transition: background .25s, border-color .25s, transform .25s cubic-bezier(.2, .8, .2, 1); }
-.sf-filmband__chipmark { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--ink); }
-.sf-filmband__chipmark svg { width: 13px; height: 13px; margin-left: 2px; fill: currentColor; }
-.sf-filmband__poster:hover .sf-filmband__time, .sf-filmband__poster:focus-visible .sf-filmband__time { background: rgba(0, 0, 0, .75); border-color: #fff; transform: translateY(-2px); }
 .sf-filmband__copy { max-width: 560px; display: grid; gap: 18px; }
 .sf-filmband__copy h2 { margin: 0; color: #fff; }
 .sf-filmband__copy > p:not(.sf-eyebrow) { margin: 0; color: rgba(255, 255, 255, .72); font-size: 16px; line-height: 1.6; }
