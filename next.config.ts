@@ -13,6 +13,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The Vercel project still holds the API address as VITE_API_URL from the
+  // Vite days; accept it so the variable does not have to be renamed.
+  env: {
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ?? process.env.VITE_API_URL ?? 'http://localhost:3000',
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
