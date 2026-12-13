@@ -1,6 +1,8 @@
+'use client'
+
 import { useState } from 'react'
 import { Heart, LogOut, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink } from '../lib/router'
 import { authClient } from '../lib/auth-client'
 import { useCart } from '../hooks/useCart'
 

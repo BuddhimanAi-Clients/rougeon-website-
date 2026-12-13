@@ -1,16 +1,18 @@
+'use client'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import type { Category } from '../types/commerce'
-import denim from '../assets/campaign/denim.jpg'
-import graphic from '../assets/campaign/graphic.jpg'
-import hoodie from '../assets/campaign/hoodie.jpg'
-import jacket from '../assets/campaign/jacket.jpg'
-import polo from '../assets/campaign/polo.jpg'
-import street from '../assets/campaign/street.jpg'
-import stripe from '../assets/campaign/stripe.jpg'
-import tee from '../assets/campaign/tee.jpg'
+const denim = '/media/campaign/denim.jpg'
+const graphic = '/media/campaign/graphic.jpg'
+const hoodie = '/media/campaign/hoodie.jpg'
+const jacket = '/media/campaign/jacket.jpg'
+const polo = '/media/campaign/polo.jpg'
+const street = '/media/campaign/street.jpg'
+const stripe = '/media/campaign/stripe.jpg'
+const tee = '/media/campaign/tee.jpg'
 
 // A category shows the image an administrator uploaded for it. Until one is
 // uploaded it falls back to a campaign photo matched by name; anything

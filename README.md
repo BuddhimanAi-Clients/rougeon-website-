@@ -10,14 +10,19 @@ and `docs/`). The other apps are the Admin panel (`rogueon-admin`) and the POS
 
 ## Stack
 
-React 19, TypeScript, Vite, React Router, TanStack Query, Better Auth client,
-React Hook Form + Zod, Sonner toasts, lucide-react icons, Oxlint. Package
-manager: pnpm.
+Next.js 16 (App Router) with React 19 and TypeScript, TanStack Query, Better
+Auth client, React Hook Form + Zod, Sonner toasts, lucide-react icons, Oxlint.
+Package manager: pnpm.
+
+Shop pages (home, `/shop`, `/products/[slug]`) are rendered on the server with
+their own title, description, canonical link, link-preview tags and
+structured data, and refreshed every five minutes. The bag, checkout, payment,
+orders, account and sign-in pages run in the browser and are marked `noindex`.
 
 ## Setup
 
 ```bash
-cp .env.example .env      # VITE_API_URL=http://localhost:3000
+cp .env.example .env      # NEXT_PUBLIC_API_URL, NEXT_PUBLIC_SITE_URL
 pnpm install
 pnpm dev
 ```
@@ -30,13 +35,15 @@ can see its orders.
 ## Commands
 
 ```bash
-pnpm dev        # dev server
-pnpm build      # type-check and build to dist/
+pnpm dev        # dev server on http://localhost:5173
+pnpm build      # production build (.next/)
+pnpm start      # serve the build on port 5173
+pnpm typecheck  # tsc --noEmit
 pnpm lint       # oxlint
-pnpm preview    # serve the build
 ```
 
-Deployed on Vercel; `vercel.json` rewrites every path to `index.html`.
+Deployed on Vercel as a Next.js project. Set `NEXT_PUBLIC_API_URL` and
+`NEXT_PUBLIC_SITE_URL` there; `INTERNAL_API_URL` is optional.
 
 ## Pages
 
@@ -52,16 +59,23 @@ Deployed on Vercel; `vercel.json` rewrites every path to `index.html`.
 | `/account` | profile, membership tier and spend, saved addresses, wishlist |
 | `/auth/sign-in`, `/auth/sign-up`, `/auth/reset-password` | accounts |
 
+## SEO
+
+- `src/app/sitemap.ts` → `/sitemap.xml`: home, shop, every category and active product (with its photo).
+- `src/app/robots.ts` → `/robots.txt`: blocks bag, checkout, payment, orders, account and sign-in pages.
+- Product pages carry `ProductGroup` structured data (one offer per size/colour with NPR price and stock) and breadcrumbs; the layout carries the store (`ClothingStore`) and site search.
+- Unknown products return a real 404. Search results and unknown categories are `noindex`.
+
 ## Layout
 
 ```text
 src/
-├── App.tsx            routes
-├── components/        StoreLayout, StoreHeader, StoreFooter, ProductCard, ProductGallery, CategoryTiles, DeliveryAreaSelect
-├── hooks/             useCart, useDelivery (delivery areas and quotes), usePageTitle
-├── pages/             one file per page
-├── lib/               api.ts (fetch wrapper), auth-client.ts
-├── types/             catalog.ts, commerce.ts
-└── assets/            hero video and campaign photos
+├── app/               Next.js routes: page.tsx per URL, layout.tsx, robots.ts, sitemap.ts
+├── views/             page components (client), one per page
+├── components/        StoreLayout, StoreHeader, StoreFooter, ProductCard, ProductGallery, CategoryTiles, DeliveryAreaSelect, seo/JsonLd
+├── hooks/             useCart, useDelivery (delivery areas and quotes)
+├── lib/               api.ts (browser fetch), server-api.ts (server-side catalogue fetch), router.tsx (navigation helpers), site.ts (site URL, store details), auth-client.ts
+└── types/             catalog.ts, commerce.ts
+public/media/          hero video and campaign photos
 public/og/             link-preview images
 ```

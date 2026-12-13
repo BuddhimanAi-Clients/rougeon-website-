@@ -1,5 +1,7 @@
+'use client'
+
 import { ArrowUpRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import type { Product } from '../types/catalog'
 
 const money = new Intl.NumberFormat('en-NP', {

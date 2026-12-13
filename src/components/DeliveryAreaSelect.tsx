@@ -1,3 +1,5 @@
+'use client'
+
 import { useId, useMemo, useState } from 'react'
 import { Check, Search } from 'lucide-react'
 import { useDeliveryBranches } from '../hooks/useDelivery'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, apiRequest } from '../lib/api'
 import type { ApiData, Cart } from '../types/commerce'

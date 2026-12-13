@@ -1,0 +1,58 @@
+import 'server-only'
+import type { PaginatedProducts, Product } from '../types/catalog'
+import type { ApiData, Category } from '../types/commerce'
+
+// The Next.js server reads the public catalogue to render pages and SEO tags.
+// It never sends cookies, so the responses are the same for every visitor and
+// can be cached.
+const API = (process.env.INTERNAL_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000').replace(/\/$/, '')
+
+/** How long a rendered catalogue page may be reused before it is refreshed. */
+export const CATALOG_REVALIDATE_SECONDS = 300
+
+async function get<T>(path: string): Promise<T | null> {
+  try {
+    const response = await fetch(`${API}${path}`, { next: { revalidate: CATALOG_REVALIDATE_SECONDS }, signal: AbortSignal.timeout(8_000) })
+    if (!response.ok) return null
+    return (await response.json()) as T
+  } catch {
+    // The API being down must not break the page: the browser fetches again.
+    return null
+  }
+}
+
+/** A product, `null` when it does not exist, or `undefined` when the API could not be reached. */
+export async function fetchProduct(slug: string): Promise<Product | null | undefined> {
+  try {
+    const response = await fetch(`${API}/api/v1/products/${encodeURIComponent(slug)}`, { next: { revalidate: CATALOG_REVALIDATE_SECONDS }, signal: AbortSignal.timeout(8_000) })
+    if (response.status === 404 || response.status === 400) return null
+    if (!response.ok) return undefined
+    return ((await response.json()) as ApiData<Product>).data
+  } catch {
+    return undefined
+  }
+}
+
+export async function fetchCategories() {
+  return (await get<ApiData<Category[]>>('/api/v1/categories'))?.data ?? null
+}
+
+export async function fetchProducts(query: Record<string, string>) {
+  return get<PaginatedProducts>(`/api/v1/products?${new URLSearchParams(query)}`)
+}
+
+/** Every active product, page by page, for the sitemap. */
+export async function fetchAllProducts(maxPages = 50) {
+  const products: Product[] = []
+  for (let page = 1; page <= maxPages; page += 1) {
+    const result = await fetchProducts({ page: String(page), limit: '100', sort: 'newest' })
+    if (!result) break
+    products.push(...result.data)
+    if (result.pagination.page >= result.pagination.totalPages) break
+  }
+  return products
+}
+
+export function flattenCategories(categories: Category[]): Category[] {
+  return categories.flatMap((category) => [category, ...flattenCategories(category.children ?? [])])
+}
