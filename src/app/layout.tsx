@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   openGraph: defaultOpenGraph,
   twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION, images: [DEFAULT_OG_IMAGE] },
-  icons: { icon: [{ url: '/favicon.png', type: 'image/png' }, { url: '/favicon.svg', type: 'image/svg+xml' }], apple: '/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/favicon.png', type: 'image/png', sizes: '64x64' }], apple: '/apple-touch-icon.png' },
   formatDetection: { telephone: false },
 }
 

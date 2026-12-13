@@ -62,7 +62,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
           <img className="sf-hero__side" src={look('6077')} alt="" />
         </div>
         <div className="sf-hero__content">
-          <p className="sf-eyebrow sf-eyebrow--light">New season — Kathmandu</p>
+          <p className="sf-eyebrow sf-eyebrow--light">New season · Kathmandu</p>
           <h1 className="sf-hero__title"><span>Break <i aria-hidden="true">★</i></span> <span>Rules <i aria-hidden="true">★</i></span> <span>Repeat</span></h1>
           <div className="sf-hero__ctas">
             <Link className="sf-button sf-button--light" to="/shop">Shop new arrivals <ArrowRight /></Link>

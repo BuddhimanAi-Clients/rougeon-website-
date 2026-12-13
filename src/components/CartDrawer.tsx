@@ -82,7 +82,7 @@ export function CartDrawer() {
                       <strong>{formatPrice(item.lineTotal)}</strong>
                     </div>
                     <p>{item.variant.color} / {item.variant.size.toUpperCase()}</p>
-                    {!item.variant.available && <p className="sf-warning">Only {item.variant.stockQty} left — lower the quantity to check out.</p>}
+                    {!item.variant.available && <p className="sf-warning">Only {item.variant.stockQty} left. Lower the quantity to check out.</p>}
                     <div className="sf-cart-line__actions">
                       <div className="sf-qty" aria-label={`Quantity of ${item.product.name}`}>
                         <button type="button" aria-label="Decrease quantity" disabled={item.qty <= 1 || update.isPending} onClick={() => update.mutate({ id: item.id, qty: item.qty - 1 })}><Minus /></button>

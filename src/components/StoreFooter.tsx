@@ -18,7 +18,7 @@ export function StoreFooter() {
         <div className="sf-footer__brand">
           <Link className="sf-logo" to="/"><i className="brand-star" aria-hidden="true" />ROGUEON<sup aria-hidden="true">®</sup></Link>
           <p>Independent streetwear from Kathmandu. Built for city days, late nights and everything after.</p>
-          <a className="sf-footer__social" href={STORE.instagram} target="_blank" rel="noreferrer">Instagram — @rogueonofficial</a>
+          <a className="sf-footer__social" href={STORE.instagram} target="_blank" rel="noreferrer">Instagram: @rogueonofficial</a>
         </div>
         <nav aria-label="Shop">
           <h2>Shop</h2>

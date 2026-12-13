@@ -1,7 +1,7 @@
 export const money = new Intl.NumberFormat('en-NP', { style: 'currency', currency: 'NPR', maximumFractionDigits: 0 })
 
 export function formatPrice(value: string | number | null | undefined) {
-  return value === null || value === undefined ? '—' : money.format(Number(value))
+  return value === null || value === undefined ? '' : money.format(Number(value))
 }
 
 // Clothing sizes in the order people expect (XS before S before M…). Numeric

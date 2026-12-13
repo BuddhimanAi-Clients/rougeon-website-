@@ -12,7 +12,7 @@ import { useCart } from '../hooks/useCart'
 import { openCartDrawer } from '../lib/cart-drawer'
 import type { ApiData, Category } from '../types/commerce'
 
-const ANNOUNCEMENTS = ['Delivery across Nepal', 'Cash on delivery available', 'Visit the store — Boudha, Kathmandu']
+const ANNOUNCEMENTS = ['Delivery across Nepal', 'Cash on delivery available', 'Visit the store in Boudha, Kathmandu']
 
 export function StoreHeader({ initialCategories }: { initialCategories?: Category[] }) {
   const [menuOpen, setMenuOpen] = useState(false)

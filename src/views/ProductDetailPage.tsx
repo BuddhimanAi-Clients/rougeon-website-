@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ShareButton } from '../components/ShareButton'
 import { Banknote, Heart, MessageCircle, Minus, Plus, QrCode, ShoppingBag, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import { Link, useNavigate } from '../lib/router'
@@ -99,7 +100,7 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
   if (!data) return <div className="sf-empty sf-empty--page"><p>Product not found.</p><span>It may have sold out or moved.</span><Link className="sf-button" to="/shop">Back to shop</Link></div>
 
   const stockNote = !selectedVariant ? null : !selectedVariant.available ? 'Sold out' : selectedVariant.stockQty <= 3 ? `Only ${selectedVariant.stockQty} left` : 'In stock, ready to ship'
-  const buttonLabel = !data.available ? 'Sold out' : !selectedVariant ? 'Select a size' : !selectedVariant.available ? 'Sold out' : addToCart.isPending ? 'Adding…' : <>Add to bag<span className="sf-hide-mobile"> — {formatPrice(Number(selectedVariant.price) * quantity)}</span></>
+  const buttonLabel = !data.available ? 'Sold out' : !selectedVariant ? 'Select a size' : !selectedVariant.available ? 'Sold out' : addToCart.isPending ? 'Adding…' : <>Add to bag<span className="sf-hide-mobile"> · {formatPrice(Number(selectedVariant.price) * quantity)}</span></>
 
   return (
     <>
@@ -115,7 +116,10 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
 
         <div className="sf-pdp__info">
           <div className="sf-pdp__sticky">
-            <p className="sf-eyebrow">{data.category.name}</p>
+            <div className="sf-pdp__meta">
+              <p className="sf-eyebrow">{data.category.name}</p>
+              <ShareButton path={`/products/${data.slug}`} title={`${data.name} | ROGUEON`} text={`${data.name} · ${priceLabel} at ROGUEON`} />
+            </div>
             <h1 className="sf-pdp__title">{data.name}</h1>
             <p className="sf-pdp__price">{priceLabel}</p>
 
@@ -152,7 +156,7 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
             </div>
 
             <ul className="sf-assurances">
-              <li><Truck aria-hidden="true" /> Delivery across Nepal — fee shown at checkout</li>
+              <li><Truck aria-hidden="true" /> Delivery across Nepal, fee shown at checkout</li>
               <li><Banknote aria-hidden="true" /> Cash on delivery available</li>
               <li><QrCode aria-hidden="true" /> Or pay in full by QR</li>
             </ul>

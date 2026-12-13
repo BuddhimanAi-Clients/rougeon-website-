@@ -27,7 +27,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const search = single(params.search)
   const categories = categorySlug ? await fetchCategories() : null
   const category = categorySlug ? flattenCategories(categories ?? []).find((item) => item.slug === categorySlug) : undefined
-  const title = category ? `${category.name} — Shop` : 'Shop'
+  const title = category ? `${category.name} | Shop` : 'Shop'
   const description = category
     ? `Shop ${category.name} from ROGUEON. Streetwear from Nepal with delivery across the country and cash on delivery.`
     : 'Shop the full ROGUEON collection: hoodies, tees, jackets and more. Streetwear from Nepal with delivery across the country.'
