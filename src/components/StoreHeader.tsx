@@ -65,10 +65,10 @@ export function StoreHeader({ initialCategories }: { initialCategories?: Categor
             <Link to="/#story">Our story</Link>
           </nav>
           <div className="sf-header__actions">
-            <button className="sf-icon-button" type="button" aria-label="Search" aria-expanded={searchOpen} onClick={() => setSearchOpen((value) => !value)}><Search /></button>
-            <Link className="sf-icon-button sf-hide-mobile" to={session ? '/account?tab=wishlist' : '/auth/sign-in'} aria-label="Wishlist"><Heart /></Link>
-            <Link className="sf-icon-button sf-hide-mobile" to={session ? '/account' : '/auth/sign-in'} aria-label={session ? 'Account' : 'Sign in'}><UserRound /></Link>
-            <button className="sf-icon-button sf-bag" type="button" aria-label={`Open bag, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={openCartDrawer}>
+            <button className="sf-icon-button" type="button" aria-label="Search" data-tip="Search" aria-expanded={searchOpen} onClick={() => setSearchOpen((value) => !value)}><Search /></button>
+            <Link className="sf-icon-button sf-hide-mobile" to={session ? '/account?tab=wishlist' : '/auth/sign-in'} aria-label="Wishlist" data-tip="Wishlist"><Heart /></Link>
+            <Link className="sf-icon-button sf-hide-mobile" to={session ? '/account' : '/auth/sign-in'} aria-label={session ? 'Account' : 'Sign in'} data-tip={session ? 'Account' : 'Sign in'}><UserRound /></Link>
+            <button className="sf-icon-button sf-bag" type="button" aria-label={`Open bag, ${count} ${count === 1 ? 'item' : 'items'}`} data-tip={count ? `Bag (${count})` : 'Bag'} onClick={openCartDrawer}>
               <ShoppingBag />{count > 0 && <span className="sf-bag__count">{count}</span>}
             </button>
           </div>

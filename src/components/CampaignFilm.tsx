@@ -113,12 +113,47 @@ function useFilmControls(suspended: boolean, rememberKey?: string) {
   return [video, { allowed, muted, stopped, toggleSound, togglePause }] as const
 }
 
-/** The two round controls, the same on the hero and the film band. */
+/** How long the controls stay after the last movement while the film plays with sound. */
+const CONTROLS_IDLE_MS = 2600
+
+/**
+ * The two round controls, the same on the hero and the film band. While the
+ * film plays with sound they fade out after a moment of stillness, and come
+ * back when the pointer moves over the film, on a tap, or on keyboard focus.
+ * While muted or paused they stay, since they are the way in.
+ */
 function FilmControls({ className, controls }: { className: string; controls: ReturnType<typeof useFilmControls>[1] }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [idle, setIdle] = useState(false)
+  const autoHide = controls.allowed && !controls.muted && !controls.stopped
+
+  useEffect(() => {
+    const area = box.current?.parentElement
+    if (!autoHide || !area) return
+    let timer = window.setTimeout(() => setIdle(true), CONTROLS_IDLE_MS)
+    const wake = () => {
+      setIdle(false)
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setIdle(true), CONTROLS_IDLE_MS)
+    }
+    // Only a mouse leaving hides them at once; a finger 'leaves' after every tap.
+    const sleep = (event: PointerEvent) => { if (event.pointerType !== 'mouse') return; window.clearTimeout(timer); setIdle(true) }
+    area.addEventListener('pointermove', wake)
+    area.addEventListener('pointerdown', wake)
+    area.addEventListener('pointerleave', sleep)
+    return () => {
+      window.clearTimeout(timer)
+      area.removeEventListener('pointermove', wake)
+      area.removeEventListener('pointerdown', wake)
+      area.removeEventListener('pointerleave', sleep)
+      setIdle(false)
+    }
+  }, [autoHide])
+
   if (!controls.allowed) return null
   const { muted, stopped, toggleSound, togglePause } = controls
   return (
-    <div className={className}>
+    <div ref={box} className={`${className} ${autoHide && idle ? 'is-idle' : ''}`}>
       <button type="button" className={`sf-hero__sound ${muted ? 'is-muted' : ''}`} onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Turn sound on' : 'Mute'}>
         {muted ? <><VolumeX aria-hidden="true" /><span>Unmute</span></> : <><Volume2 aria-hidden="true" /><span>Mute</span></>}
       </button>

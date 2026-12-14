@@ -506,3 +506,17 @@ html.scroll-locked { overflow: hidden; }
 .sf-logo--mark:hover .brand-star { transform: rotate(-12deg) scale(1.06); }
 @media (max-width: 760px) { .sf-logo--mark { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { .sf-logo--mark .brand-star { transition: none; } }
+
+/* Header icon labels: a small dark tag under the icon on hover or keyboard focus (mouse devices only). */
+@media (hover: hover) and (pointer: fine) {
+  .sf-icon-button[data-tip] { position: relative; }
+  .sf-icon-button[data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; z-index: 60; padding: 6px 10px; border-radius: 4px; background: var(--ink, #0b0b0d); color: #fff; font: 600 10.5px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, -4px); transition: opacity .16s ease, transform .16s ease; }
+  .sf-icon-button[data-tip]:hover::after, .sf-icon-button[data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .25s; }
+}
+
+/* Film controls step back while the film plays with sound: they fade after a few
+   seconds without movement and return on mouse movement, a tap or keyboard focus. */
+.sf-hero__controls, .sf-filmband__controls { transition: opacity .45s ease, transform .45s ease; }
+.sf-hero__controls.is-idle, .sf-filmband__controls.is-idle { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.sf-hero__controls.is-idle:has(:focus-visible), .sf-filmband__controls.is-idle:has(:focus-visible) { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .sf-hero__controls, .sf-filmband__controls { transition: opacity .2s; } .sf-hero__controls.is-idle, .sf-filmband__controls.is-idle { transform: none; } }
