@@ -142,18 +142,34 @@ html.scroll-locked { overflow: hidden; }
 .sf-hero__pause svg { width: 16px; height: 16px; }
 .sf-hero__content { position: relative; z-index: 2; }
 .sf-hero__watch { justify-self: start; margin-top: 6px; }
-/* Desktop: the film stands to the right; the headline stacks on the left and never covers the model. */
-@media (min-width: 761px) {
-  .sf-hero__frame { left: auto; right: max(var(--sf-gutter), 7vw); transform: none; }
-  .sf-hero__title > span { display: block; }
-  .sf-hero__title { font-size: clamp(64px, min(8.6vw, 17vh), 156px); }
-  .sf-hero__content { padding-right: calc(max(var(--sf-gutter), 7vw) + (100svh * 9 / 16) * .55); }
-}
 .sf-hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, .15) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, .65) 100%); }
 .sf-hero__content { align-self: end; width: 100%; max-width: var(--sf-max); margin: 0 auto; padding: 0 var(--sf-gutter) clamp(32px, 6vh, 64px); display: grid; gap: 18px; }
-.sf-hero__title { margin: 0; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(56px, 10.5vw, 168px); line-height: .86; letter-spacing: -.005em; text-shadow: 0 2px 30px rgba(0, 0, 0, .25); }
-.sf-hero__title i { font-style: normal; font-size: .55em; vertical-align: .32em; }
+.sf-hero__title { margin: 0; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(56px, 10.5vw, 168px); line-height: .93; letter-spacing: -.005em; text-shadow: 0 2px 30px rgba(0, 0, 0, .25); }
+.sf-hero__title i { display: inline-block; margin-left: -.06em; font-style: normal; font-size: .42em; vertical-align: .62em; opacity: .9; }
+.sf-hero__lead { margin: -4px 0 4px; max-width: 34ch; color: rgba(255, 255, 255, .74); font-size: 16px; line-height: 1.55; }
 .sf-hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Desktop: headline and film form one centred composition, a fixed gap apart, so
+   there is never a dead gap between them on wide screens. Sizes come from the
+   hero height so the film keeps its 9:16 shape and the title scales with it. */
+@media (min-width: 761px) {
+  .sf-hero {
+    --hero-h: min(860px, calc(100svh - var(--sf-header-h) - var(--sf-ann-h)));
+    --hero-f: clamp(60px, min(6.8vw, 14.5vh), 148px);
+    --hero-text: max(calc(var(--hero-f) * 4.15), 500px);
+    --hero-gap: clamp(40px, 5.5vw, 120px);
+    --hero-film: min(calc(var(--hero-h) * 9 / 16), calc(100% - var(--hero-text) - var(--hero-gap) - 2 * var(--sf-gutter)));
+    --hero-start: max(var(--sf-gutter), calc((100% - var(--hero-text) - var(--hero-gap) - var(--hero-film)) / 2));
+    height: var(--hero-h); min-height: 560px;
+  }
+  .sf-hero__frame { left: calc(var(--hero-start) + var(--hero-text) + var(--hero-gap)); width: var(--hero-film); aspect-ratio: auto; transform: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
+  .sf-hero__controls { right: auto; left: calc(var(--hero-start) + var(--hero-text) + var(--hero-gap) + var(--hero-film) - 16px); transform: translateX(-100%); }
+  .sf-hero__content { align-self: center; max-width: none; margin: 0; box-sizing: border-box; width: calc(var(--hero-start) + var(--hero-text)); padding: 0 0 0 var(--hero-start); gap: 22px; }
+  .sf-hero__title > span { display: block; }
+  .sf-hero__title { font-size: var(--hero-f); line-height: .94; }
+  .sf-hero__title > span + span { margin-top: .04em; }
+  .sf-hero__content .sf-eyebrow { margin: 0; }
+}
 
 /* USP strip */
 .sf-usp { margin: 0; padding: 0 var(--sf-gutter); list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--sf-line); background: var(--white); }
