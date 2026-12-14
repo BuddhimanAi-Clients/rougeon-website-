@@ -1,39 +1,58 @@
 'use client'
 
-import { ArrowUpRight } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { Link } from '../lib/router'
+import { apiRequest } from '../lib/api'
+import { cartQueryKey } from '../hooks/useCart'
+import { openCartDrawer } from '../lib/cart-drawer'
+import { bySize, formatPrice } from '../lib/format'
 import type { Product } from '../types/catalog'
+import type { ApiData, Cart } from '../types/commerce'
 
-const money = new Intl.NumberFormat('en-NP', {
-  style: 'currency',
-  currency: 'NPR',
-  maximumFractionDigits: 0,
-})
+const NEW_FOR_DAYS = 21
 
-export function ProductCard({ product }: { product: Product }) {
-  const image = product.images[0]
+export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+  const queryClient = useQueryClient()
+  const [first, second] = product.images
+  const colours = [...new Set(product.variants.map((variant) => variant.color))]
+  const prices = product.variants.map((variant) => Number(variant.price))
+  const hasRange = prices.length > 1 && Math.min(...prices) !== Math.max(...prices)
+  const lowStock = product.available && product.variants.filter((variant) => variant.available).every((variant) => variant.stockQty <= 3)
+  const isNew = Date.now() - new Date(product.createdAt).getTime() < NEW_FOR_DAYS * 86_400_000
+  // Quick add only when one tap is unambiguous: a single colour.
+  const quickSizes = colours.length === 1 ? [...product.variants].sort(bySize) : []
 
+  const quickAdd = useMutation({
+    mutationFn: async (variantId: string) => (await apiRequest<ApiData<Cart>>('/api/v1/cart/items', { method: 'POST', body: JSON.stringify({ variantId, qty: 1 }) })).data,
+    onSuccess: (cart) => { queryClient.setQueryData(cartQueryKey, cart); openCartDrawer() },
+    onError: (error) => toast.error(error.message),
+  })
+
+  const href = `/products/${product.slug}`
   return (
-    <article className="product-card">
-      <Link className="product-visual" to={`/products/${product.slug}`}>
-        {image ? (
-          <img src={image} alt={product.name} loading="lazy" />
-        ) : (
-          <div className="product-fallback" aria-hidden="true">
-            <span>R</span>
+    <article className={`sf-card ${!product.available ? 'is-sold-out' : ''}`}>
+      <div className="sf-card__media">
+        <Link to={href} tabIndex={-1} aria-hidden="true">
+          {first ? <img className="sf-card__img" src={first} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" /> : <span className="sf-card__fallback">R</span>}
+          {second && <img className="sf-card__img sf-card__img--hover" src={second} alt="" loading="lazy" decoding="async" />}
+        </Link>
+        <div className="sf-card__badges">
+          {!product.available ? <span className="sf-badge sf-badge--dark">Sold out</span> : lowStock ? <span className="sf-badge">Low stock</span> : isNew ? <span className="sf-badge">New</span> : null}
+        </div>
+        {product.available && quickSizes.length > 0 && (
+          <div className="sf-card__quick" aria-label={`Quick add ${product.name}`}>
+            <span>Quick add</span>
+            <div>{quickSizes.map((variant) => (
+              <button type="button" key={variant.id} disabled={!variant.available || quickAdd.isPending} onClick={() => quickAdd.mutate(variant.id)} aria-label={`Add size ${variant.size} to bag`}>{variant.size}</button>
+            ))}</div>
           </div>
         )}
-        {!product.available && <span className="availability sold-out">Sold out</span>}
-      </Link>
-      <div className="product-meta">
-        <div>
-          <p>{product.category.name}</p>
-          <h3>{product.name}</h3>
-        </div>
-        <div className="product-price">
-          <span>{product.minPrice ? money.format(Number(product.minPrice)) : '—'}</span>
-          <ArrowUpRight aria-hidden="true" />
-        </div>
+      </div>
+      <div className="sf-card__info">
+        <h3><Link to={href}>{product.name}</Link></h3>
+        <p className="sf-card__price">{hasRange ? 'From ' : ''}{formatPrice(product.minPrice)}</p>
+        <p className="sf-card__meta">{product.category.name}{colours.length > 1 ? ` · ${colours.length} colours` : ''}</p>
       </div>
     </article>
   )

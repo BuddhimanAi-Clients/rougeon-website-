@@ -27,7 +27,7 @@ function photos(product: Product) {
 /** First sentences of the description, cut at a word boundary for search snippets. */
 function summary(product: Product) {
   const text = product.description.replace(/\s+/g, ' ').trim()
-  const fallback = `${product.name} by ROGUEON — ${product.category.name}. Streetwear from Nepal with delivery across the country.`
+  const fallback = `${product.name} by ROGUEON, ${product.category.name}. Streetwear from Nepal with delivery across the country.`
   if (!text) return fallback
   if (text.length <= 160) return text
   return `${text.slice(0, 157).replace(/\s+\S*$/, '')}…`
@@ -38,21 +38,23 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const product = await loadProduct(slug)
   if (product === null) return { title: 'Product not found', robots: { index: false, follow: true } }
   if (!product) return { title: 'Product', alternates: { canonical: `/products/${encodeURIComponent(slug)}` } }
-  const images = photos(product)
   const description = summary(product)
   const canonical = `/products/${encodeURIComponent(product.slug)}`
+  // The preview picture comes from opengraph-image.tsx (photo, name, price and
+  // sizes on one card). Setting images here would override it, so leave them out.
+  const { images: _storeImage, ...openGraphDefaults } = defaultOpenGraph
+  void _storeImage
   return {
     title: product.name,
     description,
     alternates: { canonical },
     openGraph: {
-      ...defaultOpenGraph,
+      ...openGraphDefaults,
       title: `${product.name} | ${SITE_NAME}`,
       description,
       url: canonical,
-      ...(images.length ? { images: images.slice(0, 4).map((url) => ({ url, alt: product.name })) } : {}),
     },
-    twitter: { card: 'summary_large_image', title: `${product.name} | ${SITE_NAME}`, description, images: images.slice(0, 1) },
+    twitter: { card: 'summary_large_image', title: `${product.name} | ${SITE_NAME}`, description },
     other: product.minPrice ? { 'product:price:amount': product.minPrice, 'product:price:currency': 'NPR' } : undefined,
   }
 }
@@ -89,7 +91,7 @@ function productJsonLd(product: Product) {
         variesBy: ['https://schema.org/size', 'https://schema.org/color'],
         hasVariant: product.variants.map((variant, index) => ({
           '@type': 'Product',
-          name: `${product.name} — ${variant.color} / ${variant.size}`,
+          name: `${product.name}, ${variant.color} / ${variant.size}`,
           sku: variant.sku,
           color: variant.color,
           size: variant.size,

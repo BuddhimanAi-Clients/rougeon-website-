@@ -3,17 +3,40 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { ArrowDown, Search, SlidersHorizontal } from 'lucide-react'
-import { useLocation, useSearchParams } from '../lib/router'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { Link, useSearchParams } from '../lib/router'
 import { ProductCard } from '../components/ProductCard'
 import { apiRequest } from '../lib/api'
+import { formatPrice } from '../lib/format'
 import type { PaginatedProducts } from '../types/catalog'
 import type { ApiData, Category } from '../types/commerce'
 
+const PRICE_RANGES = [
+  { label: 'Under NPR 2,000', min: '', max: '2000' },
+  { label: 'NPR 2,000 – 5,000', min: '2000', max: '5000' },
+  { label: 'Over NPR 5,000', min: '5000', max: '' },
+]
+const SORTS = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'price_asc', label: 'Price: low to high' },
+  { value: 'price_desc', label: 'Price: high to low' },
+]
+
 export function CatalogPage({ initialCategories, initialPage, initialQuery }: { initialCategories?: Category[]; initialPage?: PaginatedProducts; initialQuery?: string }) {
-  const focusSearch = useLocation().hash === '#search'
-  const [params, setParams] = useSearchParams(); const [search, setSearch] = useState(params.get('search') ?? '')
+  const [params, setParams] = useSearchParams()
+  const [search, setSearch] = useState(params.get('search') ?? '')
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [minDraft, setMinDraft] = useState(params.get('minPrice') ?? '')
+  const [maxDraft, setMaxDraft] = useState(params.get('maxPrice') ?? '')
   const queryString = params.toString()
+
+  // When the URL changes (a pill, the header search, back/forward), the inputs follow it.
+  const [syncedQuery, setSyncedQuery] = useState(queryString)
+  if (syncedQuery !== queryString) {
+    setSyncedQuery(queryString)
+    setSearch(params.get('search') ?? ''); setMinDraft(params.get('minPrice') ?? ''); setMaxDraft(params.get('maxPrice') ?? '')
+  }
+
   const products = useInfiniteQuery({
     queryKey: ['products', 'infinite', queryString], initialPageParam: 1,
     queryFn: ({ pageParam }) => apiRequest<PaginatedProducts>(`/api/v1/products?${new URLSearchParams({ limit: '12', page: String(pageParam), ...Object.fromEntries(params) })}`),
@@ -23,9 +46,100 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
     initialDataUpdatedAt: 0,
   })
   const categories = useQuery({ queryKey: ['categories'], queryFn: async () => (await apiRequest<ApiData<Category[]>>('/api/v1/categories')).data, initialData: initialCategories, initialDataUpdatedAt: 0 })
-  function updateParam(name: string, value: string) { const next = new URLSearchParams(params); value ? next.set(name, value) : next.delete(name); setParams(next) }
-  function submitSearch(event: FormEvent) { event.preventDefault(); updateParam('search', search.trim()) }
-  const list = products.data?.pages.flatMap((page) => page.data) ?? []; const first = products.data?.pages[0]
-  const activeCategory = categories.data?.flatMap((category) => [category, ...category.children]).find((category) => category.slug === params.get('categorySlug'))
-  return <div className="page-shell catalog-page"><header className="page-hero compact"><p>ROGUEON / SHOP{activeCategory ? ` / ${activeCategory.name.toUpperCase()}` : ''}</p><h1>{activeCategory ? <>{activeCategory.name.toUpperCase()}.</> : <>SHOP THE<br />COLLECTION.</>}</h1></header><section className="catalog-controls" aria-label="Product filters"><form onSubmit={submitSearch} className="catalog-search" id="search"><Search aria-hidden="true"/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products" aria-label="Search products" autoFocus={focusSearch}/><button type="submit">Search</button></form><label><SlidersHorizontal aria-hidden="true"/><span>Category</span><select value={params.get('categorySlug') ?? ''} onChange={(event) => updateParam('categorySlug', event.target.value)}><option value="">All categories</option>{categories.data?.flatMap((category) => [category, ...category.children]).map((category) => <option value={category.slug} key={category.id}>{category.name}</option>)}</select></label><label><span>Sort</span><select value={params.get('sort') ?? 'newest'} onChange={(event) => updateParam('sort', event.target.value)}><option value="newest">Newest</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></label></section>{products.isPending ? <div className="catalog-product-grid">{Array.from({ length: 8 }).map((_, index) => <div className="product-skeleton" key={index}/>)}</div> : products.isError && !products.data ? <div className="collection-state"><p>WE COULDN'T LOAD THE SHOP</p><span>Please check your connection and try again.</span><button onClick={() => products.refetch()}>Try again</button></div> : list.length === 0 ? <div className="collection-state"><p>NO MATCHES FOUND</p><span>Try a broader category or search phrase.</span><button onClick={() => { setSearch(''); setParams({}) }}>Clear filters</button></div> : <><div className="catalog-summary"><span>{first?.pagination.total} pieces</span><span>{list.length} loaded</span></div><div className="catalog-product-grid">{list.map((product) => <ProductCard product={product} key={product.id}/>)}</div>{products.hasNextPage && <div className="catalog-load-more"><button className="outline-button" disabled={products.isFetchingNextPage} onClick={() => products.fetchNextPage()}>{products.isFetchingNextPage ? 'Loading more…' : <>Load more <ArrowDown /></>}</button></div>}</>}</div>
+  const allCategories = (categories.data ?? []).flatMap((category) => [category, ...category.children])
+  const activeCategory = allCategories.find((category) => category.slug === params.get('categorySlug'))
+
+  function setParam(changes: Record<string, string>) {
+    const next = new URLSearchParams(params)
+    Object.entries(changes).forEach(([name, value]) => value ? next.set(name, value) : next.delete(name))
+    setParams(next)
+  }
+  function submitSearch(event: FormEvent) { event.preventDefault(); setParam({ search: search.trim() }) }
+  function applyPrice(min: string, max: string) { setParam({ minPrice: min, maxPrice: max }); setFiltersOpen(false) }
+
+  const list = products.data?.pages.flatMap((page) => page.data) ?? []
+  const total = products.data?.pages[0]?.pagination.total ?? 0
+  const minPrice = params.get('minPrice'); const maxPrice = params.get('maxPrice'); const term = params.get('search')
+  type Chip = { label: string; clear: Record<string, string> }
+  const chips: Chip[] = []
+  if (term) chips.push({ label: `“${term}”`, clear: { search: '' } })
+  if (minPrice || maxPrice) chips.push({ label: minPrice && maxPrice ? `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}` : minPrice ? `Over ${formatPrice(minPrice)}` : `Under ${formatPrice(maxPrice)}`, clear: { minPrice: '', maxPrice: '' } })
+
+  return (
+    <div className="sf-collection">
+      <header className="sf-collection__head">
+        <nav className="sf-breadcrumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span>{activeCategory ? <><Link to="/shop">Shop</Link><span aria-hidden="true">/</span><span aria-current="page">{activeCategory.name}</span></> : <span aria-current="page">Shop</span>}</nav>
+        <h1 className="sf-display">{term ? 'Search results' : activeCategory ? activeCategory.name : 'Shop all'}</h1>
+        {!products.isPending && <p className="sf-muted">{total} {total === 1 ? 'product' : 'products'}</p>}
+      </header>
+
+      <div className="sf-pills" role="list" aria-label="Categories">
+        <Link role="listitem" className={`sf-pill ${!activeCategory ? 'active' : ''}`} to={`/shop${term ? `?search=${encodeURIComponent(term)}` : ''}`}>All</Link>
+        {allCategories.map((category) => (
+          <Link role="listitem" key={category.id} className={`sf-pill ${activeCategory?.id === category.id ? 'active' : ''}`} to={`/shop?categorySlug=${encodeURIComponent(category.slug)}`}>{category.name}</Link>
+        ))}
+      </div>
+
+      <div className="sf-toolbar">
+        <button className="sf-toolbar__filter" type="button" onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen}><SlidersHorizontal /> Filter{minPrice || maxPrice ? ' (1)' : ''}</button>
+        <form className="sf-toolbar__search" onSubmit={submitSearch} role="search">
+          <Search aria-hidden="true" />
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products" aria-label="Search products" />
+        </form>
+        <label className="sf-toolbar__sort"><span>Sort by</span>
+          <select value={params.get('sort') ?? 'newest'} onChange={(event) => setParam({ sort: event.target.value === 'newest' ? '' : event.target.value })}>
+            {SORTS.map((sort) => <option value={sort.value} key={sort.value}>{sort.label}</option>)}
+          </select>
+        </label>
+      </div>
+
+      {chips.length > 0 && (
+        <div className="sf-chips">
+          {chips.map((chip) => <button type="button" className="sf-chip" key={chip.label} onClick={() => setParam(chip.clear)}>{chip.label} <X aria-label="Remove filter" /></button>)}
+          <button type="button" className="sf-text-button" onClick={() => setParams(activeCategory ? { categorySlug: activeCategory.slug } : {})}>Clear all</button>
+        </div>
+      )}
+
+      {products.isPending ? (
+        <div className="sf-grid">{Array.from({ length: 8 }).map((_, index) => <div className="sf-skeleton" key={index} />)}</div>
+      ) : products.isError && !products.data ? (
+        <div className="sf-empty"><p>We couldn&apos;t load the shop.</p><span>Please check your connection and try again.</span><button className="sf-button" type="button" onClick={() => products.refetch()}>Try again</button></div>
+      ) : list.length === 0 ? (
+        <div className="sf-empty"><p>No matches found.</p><span>Try a broader search or remove a filter.</span><button className="sf-button" type="button" onClick={() => { setSearch(''); setParams({}) }}>Clear filters</button></div>
+      ) : (
+        <>
+          <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}</div>
+          <div className="sf-load-more">
+            <p>Showing {list.length} of {total}</p>
+            <div className="sf-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, (list.length / Math.max(total, 1)) * 100)}%` }} /></div>
+            {products.hasNextPage && <button className="sf-button sf-button--ghost" type="button" disabled={products.isFetchingNextPage} onClick={() => products.fetchNextPage()}>{products.isFetchingNextPage ? 'Loading…' : 'Load more'}</button>}
+          </div>
+        </>
+      )}
+
+      <div className={`sf-drawer-backdrop ${filtersOpen ? 'open' : ''}`} onClick={() => setFiltersOpen(false)} aria-hidden="true" />
+      <aside className={`sf-filter-drawer ${filtersOpen ? 'open' : ''}`} role="dialog" aria-modal="true" aria-label="Filters" aria-hidden={!filtersOpen} inert={!filtersOpen}>
+        <header><h2>Filter</h2><button className="sf-icon-button" type="button" aria-label="Close filters" onClick={() => setFiltersOpen(false)}><X /></button></header>
+        <fieldset>
+          <legend>Category</legend>
+          <div className="sf-filter-options">
+            <button type="button" className={!activeCategory ? 'active' : ''} onClick={() => { setParam({ categorySlug: '' }); setFiltersOpen(false) }}>All</button>
+            {allCategories.map((category) => <button type="button" key={category.id} className={activeCategory?.id === category.id ? 'active' : ''} onClick={() => { setParam({ categorySlug: category.slug }); setFiltersOpen(false) }}>{category.name}</button>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Price</legend>
+          <div className="sf-filter-options">
+            {PRICE_RANGES.map((range) => <button type="button" key={range.label} className={(minPrice ?? '') === range.min && (maxPrice ?? '') === range.max ? 'active' : ''} onClick={() => applyPrice(range.min, range.max)}>{range.label}</button>)}
+          </div>
+          <form className="sf-price-inputs" onSubmit={(event) => { event.preventDefault(); applyPrice(minDraft, maxDraft) }}>
+            <label><span>Min (NPR)</span><input inputMode="numeric" pattern="[0-9]*" value={minDraft} onChange={(event) => setMinDraft(event.target.value.replace(/\D/g, ''))} placeholder="0" /></label>
+            <label><span>Max (NPR)</span><input inputMode="numeric" pattern="[0-9]*" value={maxDraft} onChange={(event) => setMaxDraft(event.target.value.replace(/\D/g, ''))} placeholder="Any" /></label>
+            <button className="sf-button sf-button--block" type="submit" disabled={Boolean(minDraft && maxDraft && Number(minDraft) > Number(maxDraft))}>Apply price</button>
+          </form>
+        </fieldset>
+        <footer><button className="sf-button sf-button--ghost sf-button--block" type="button" onClick={() => { setParams({}); setFiltersOpen(false) }}>Clear all filters</button></footer>
+      </aside>
+    </div>
+  )
 }

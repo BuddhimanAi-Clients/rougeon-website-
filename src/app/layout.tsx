@@ -2,10 +2,18 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import '../index.css'
 import '../App.css'
+import '../storefront.css'
+import { Anton, Inter } from 'next/font/google'
 import { Providers } from './providers'
 import { StoreLayout } from '../components/StoreLayout'
 import { JsonLd } from '../components/seo/JsonLd'
+import { fetchCategories } from '../lib/server-api'
 import { DEFAULT_OG_IMAGE, defaultOpenGraph, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, STORE, absoluteUrl } from '../lib/site'
+
+// Anton matches the brand's Impact-style headlines on every device (phones do not
+// ship Impact); Inter is the body face. Both are self-hosted by Next.js.
+const display = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton', display: 'swap' })
+const body = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -14,7 +22,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   openGraph: defaultOpenGraph,
   twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION, images: [DEFAULT_OG_IMAGE] },
-  icons: { icon: [{ url: '/favicon.png', type: 'image/png' }, { url: '/favicon.svg', type: 'image/svg+xml' }], apple: '/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/favicon.png', type: 'image/png', sizes: '64x64' }], apple: '/apple-touch-icon.png' },
   formatDetection: { telephone: false },
 }
 
@@ -52,13 +60,15 @@ const organization = {
   ],
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Server-rendered navigation: the category links are in the HTML for search engines.
+  const categories = (await fetchCategories()) ?? undefined
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <JsonLd data={organization} />
         <Providers>
-          <StoreLayout>{children}</StoreLayout>
+          <StoreLayout categories={categories}>{children}</StoreLayout>
         </Providers>
       </body>
     </html>

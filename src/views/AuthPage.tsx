@@ -66,7 +66,7 @@ export function AuthPage() {
         localStorage.setItem('rogueon-pending-membership-profile', membershipProfile)
         sessionStorage.removeItem('rogueon-pending-membership-profile')
         await apiRequest('/api/v1/auth/send-verification-email', { method: 'POST', body: JSON.stringify({ email: form.email.trim(), callbackURL: window.location.origin + '/auth/sign-in?verified=1' }) })
-        toast.success('Account created. Verification email queued — check your inbox shortly.')
+        toast.success('Account created. We sent you a verification email. Check your inbox.')
         navigate('/auth/sign-in?verification=sent')
         return
       }
@@ -120,7 +120,7 @@ export function AuthPage() {
         await apiRequest('/api/v1/auth/send-verification-email', { method: 'POST', body: JSON.stringify({ email: form.email.trim(), callbackURL: `${window.location.origin}/auth/sign-in?verified=1` }) })
       }
       if (action === 'reset') toast.success('Password reset email queued')
-      else if (signUp) toast.success('Verification email queued — check your inbox shortly')
+      else if (signUp) toast.success('We sent you a verification email. Check your inbox.')
       else toast.success('If this account still needs verification, a link will arrive shortly.')
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not send the email')
@@ -159,7 +159,7 @@ export function AuthPage() {
 
   return (
     <div className="auth-page">
-      <section className="auth-art" aria-hidden="true"><span>RGN</span><p>IDENTITY / ACCESS</p></section>
+      <section className="auth-art auth-art--photo" aria-hidden="true"><img src="/media/look/7108.jpg" alt="" /><p>Track orders · Save your wishlist</p></section>
       <section className="auth-panel">
         <div className="auth-panel-inner">
           <p className="eyebrow">Secure account access</p>
