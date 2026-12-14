@@ -520,3 +520,10 @@ html.scroll-locked { overflow: hidden; }
 .sf-hero__controls.is-idle, .sf-filmband__controls.is-idle { opacity: 0; transform: translateY(-6px); pointer-events: none; }
 .sf-hero__controls.is-idle:has(:focus-visible), .sf-filmband__controls.is-idle:has(:focus-visible) { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .sf-hero__controls, .sf-filmband__controls { transition: opacity .2s; } .sf-hero__controls.is-idle, .sf-filmband__controls.is-idle { transform: none; } }
+
+/* Phones zoom the whole page in when a field with text under 16px is tapped,
+   and stay zoomed (the page then looks cut off and off-centre). Every field
+   uses 16px on phones so that never happens. */
+@media (max-width: 760px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea { font-size: 16px !important; }
+}
