@@ -1,7 +1,7 @@
 'use client'
 
-import { useId, useMemo, useState } from 'react'
-import { Check, Search } from 'lucide-react'
+import { useId, useMemo, useRef, useState } from 'react'
+import { Check, Search, X } from 'lucide-react'
 import { useDeliveryBranches } from '../hooks/useDelivery'
 import type { DeliveryBranch } from '../types/commerce'
 
@@ -9,6 +9,8 @@ type Props = {
   value: string | null
   onChange: (branch: DeliveryBranch | null) => void
   required?: boolean
+  /** Shows a button that empties the picked area. Off where an area can only be changed, not removed. */
+  clearable?: boolean
 }
 
 const MAX_RESULTS = 40
@@ -26,8 +28,9 @@ export function deliveryAreaLabel(name: string | null | undefined) {
  * district or neighbourhood and pick a match, so the area is always one the
  * courier recognises and delivery can be priced exactly.
  */
-export function DeliveryAreaSelect({ value, onChange, required }: Props) {
+export function DeliveryAreaSelect({ value, onChange, required, clearable = true }: Props) {
   const listId = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
   const branches = useDeliveryBranches()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -64,9 +67,10 @@ export function DeliveryAreaSelect({ value, onChange, required }: Props) {
 
   return (
     <div className="area-select">
-      <div className="area-select-input">
+      <div className={`area-select-input${clearable && value ? ' can-clear' : ''}`}>
         <Search aria-hidden="true" />
         <input
+          ref={inputRef}
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}
@@ -83,6 +87,16 @@ export function DeliveryAreaSelect({ value, onChange, required }: Props) {
           onBlur={() => { setOpen(false); setQuery('') }}
           onKeyDown={onKeyDown}
         />
+        {clearable && value && (
+          <button
+            type="button"
+            className="area-select-clear"
+            aria-label={`Remove delivery area ${deliveryAreaLabel(value)}`}
+            onClick={() => { onChange(null); setQuery(''); inputRef.current?.focus() }}
+          >
+            <X aria-hidden="true" />
+          </button>
+        )}
       </div>
       {branches.isError && <small className="area-select-note" role="alert">We could not load delivery areas. <button type="button" onClick={() => branches.refetch()}>Try again</button></small>}
       {open && !branches.isPending && !branches.isError && (

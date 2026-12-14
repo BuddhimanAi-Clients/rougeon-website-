@@ -97,7 +97,7 @@ export function CheckoutPage() {
                   <input type="radio" name="address" value={address.id} checked={selectedAddressId === address.id} onChange={() => setAddressId(address.id)} />
                   <MapPin /><span><strong>{address.label}{address.isDefault && <em>Default</em>}</strong>{address.fullAddress}<small>{address.ncmBranch ? `${deliveryAreaLabel(address.ncmBranch)}, ${address.city}` : address.city} / {address.phone}</small></span>{selectedAddressId === address.id && <CheckCircle2 />}
                 </label>
-              ))}{selectedAddress && !selectedAddress.ncmBranch && <div className="address-area-prompt"><strong>Choose the delivery area for this address</strong><p>We need it to work out your delivery charge.</p><DeliveryAreaSelect value={null} onChange={(branch) => { if (branch) setAddressArea.mutate({ id: selectedAddress.id, branch }) }} /></div>}</div>
+              ))}{selectedAddress && !selectedAddress.ncmBranch && <div className="address-area-prompt"><strong>Choose the delivery area for this address</strong><p>We need it to work out your delivery charge.</p><DeliveryAreaSelect clearable={false} value={null} onChange={(branch) => { if (branch) setAddressArea.mutate({ id: selectedAddress.id, branch }) }} /></div>}</div>
             ) : (
               <div className="inline-empty"><MapPin /><p>No saved delivery address.</p><Link to="/account?tab=addresses">Add an address</Link></div>
             )
