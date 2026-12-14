@@ -626,8 +626,11 @@
 .area-select-list li strong { font-size: 13px; }
 .area-select-list li em { font-style: normal; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .65; }
 .area-select-list li small { font-size: 11px; opacity: .6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.area-select-list li small.area-match { opacity: .85; font-weight: 700; }
 .area-select-list li svg { width: 15px; height: 15px; flex: none; }
 .area-select-note, .summary-note { display: block; margin-top: 8px; font-size: 11px; }
+.field-hint { display: block; margin-top: 6px; font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; opacity: .75; }
+.field-hint .link-button { padding: 0; border: 0; background: none; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
 .area-select-note button, .summary-note button { padding: 0; border: 0; background: none; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
 .address-area-prompt { display: grid !important; gap: 8px; padding: 18px; border: 1px solid var(--ink); background: #fbfaf7; cursor: default; }
 .address-area-prompt strong { font-size: 12px; }

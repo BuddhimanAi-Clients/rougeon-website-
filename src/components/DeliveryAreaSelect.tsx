@@ -4,6 +4,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { Check, Search, X } from 'lucide-react'
 import { useDeliveryBranches } from '../hooks/useDelivery'
 import type { DeliveryBranch } from '../types/commerce'
+import { indexBranches, searchAreas, type AreaMatch } from '../lib/area-search'
 
 type Props = {
   value: string | null
@@ -36,19 +37,13 @@ export function DeliveryAreaSelect({ value, onChange, required, clearable = true
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
 
-  const results = useMemo(() => {
-    const term = query.trim().toLowerCase()
-    const all = branches.data ?? []
-    if (!term) return all.slice(0, MAX_RESULTS)
-    const starts: DeliveryBranch[] = []
-    const contains: DeliveryBranch[] = []
-    for (const branch of all) {
-      const name = branch.name.toLowerCase()
-      if (name.startsWith(term)) starts.push(branch)
-      else if (name.includes(term) || branch.district?.toLowerCase().includes(term) || branch.areas?.toLowerCase().includes(term)) contains.push(branch)
-    }
-    return [...starts, ...contains].slice(0, MAX_RESULTS)
-  }, [branches.data, query])
+  const index = useMemo(() => indexBranches(branches.data ?? []), [branches.data])
+  // Matches by branch, by any neighbourhood it covers and by sound, so
+  // "Boudha" finds Chabahil, which lists it as "Bauddha".
+  const results = useMemo<AreaMatch[]>(() => {
+    if (!query.trim()) return (branches.data ?? []).slice(0, MAX_RESULTS).map((branch) => ({ branch, via: null, score: 0 }))
+    return searchAreas(index, query, MAX_RESULTS)
+  }, [branches.data, index, query])
 
   function choose(branch: DeliveryBranch) {
     onChange(branch)
@@ -59,7 +54,7 @@ export function DeliveryAreaSelect({ value, onChange, required, clearable = true
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); setActive((index) => Math.min(index + 1, results.length - 1)) }
     else if (event.key === 'ArrowUp') { event.preventDefault(); setActive((index) => Math.max(index - 1, 0)) }
-    else if (event.key === 'Enter' && open) { event.preventDefault(); const branch = results[active]; if (branch) choose(branch) }
+    else if (event.key === 'Enter' && open) { event.preventDefault(); const match = results[active]; if (match) choose(match.branch) }
     else if (event.key === 'Escape') setOpen(false)
   }
 
@@ -101,8 +96,8 @@ export function DeliveryAreaSelect({ value, onChange, required, clearable = true
       {branches.isError && <small className="area-select-note" role="alert">We could not load delivery areas. <button type="button" onClick={() => branches.refetch()}>Try again</button></small>}
       {open && !branches.isPending && !branches.isError && (
         <ul className="area-select-list" id={listId} role="listbox">
-          {results.length === 0 && <li className="empty">No match. Try your district or the nearest town.</li>}
-          {results.map((branch, index) => (
+          {results.length === 0 && <li className="empty">No match for "{query.trim()}". Try another spelling, your district or the nearest town. We deliver all over Nepal.</li>}
+          {results.map(({ branch, via }, index) => (
             <li
               key={branch.name}
               role="option"
@@ -112,7 +107,7 @@ export function DeliveryAreaSelect({ value, onChange, required, clearable = true
               onMouseDown={(event) => { event.preventDefault(); choose(branch) }}
               onMouseEnter={() => setActive(index)}
             >
-              <span><strong>{pretty(branch.name)}</strong>{branch.district && <em>{branch.district}</em>}{branch.areas && <small>{pretty(branch.areas)}</small>}</span>
+              <span><strong>{pretty(branch.name)}</strong>{branch.district && <em>{branch.district}</em>}{via ? <small className="area-match">Includes {pretty(via)}</small> : branch.areas && <small>{pretty(branch.areas)}</small>}</span>
               {branch.name === value && <Check aria-hidden="true" />}
             </li>
           ))}

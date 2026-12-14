@@ -10,6 +10,7 @@ import { apiRequest } from '../lib/api'
 import { authClient } from '../lib/auth-client'
 import type { Address, ApiData, CheckoutResult, DeliveryBranch, DeliveryType } from '../types/commerce'
 import { DeliveryAreaSelect, deliveryAreaLabel } from '../components/DeliveryAreaSelect'
+import { NEPAL_MOBILE_HINT, NEPAL_MOBILE_PATTERN, cleanPhone, emailSuggestion } from '../lib/contact-fields'
 import { useDeliveryQuote } from '../hooks/useDelivery'
 
 type MembershipInfo = { eligibleNetSpend: string; tier: { name: string; discountPercent: string; activatedAt: string | null } | null; nextTier: { name: string; remaining: string } | null }
@@ -104,8 +105,8 @@ export function CheckoutPage() {
           ) : (
             <div className="guest-grid">
               <label><span>Full name</span><input required maxLength={120} value={guest.name} onChange={(event) => setGuest({ ...guest, name: event.target.value })} /></label>
-              <label><span>Email for receipt</span><input required type="email" maxLength={320} value={guest.email} onChange={(event) => setGuest({ ...guest, email: event.target.value })} /></label>
-              <label><span>Phone</span><input required minLength={5} maxLength={30} inputMode="tel" value={guest.phone} onChange={(event) => setGuest({ ...guest, phone: event.target.value })} /></label>
+              <label><span>Email for receipt</span><input required type="email" autoComplete="email" maxLength={320} value={guest.email} onChange={(event) => setGuest({ ...guest, email: event.target.value.trim() })} />{emailSuggestion(guest.email) && <small className="field-hint">Did you mean <button type="button" className="link-button" onClick={() => setGuest({ ...guest, email: emailSuggestion(guest.email) ?? guest.email })}>{emailSuggestion(guest.email)}</button>?</small>}</label>
+              <label><span>Phone</span><input required type="tel" inputMode="tel" autoComplete="tel" maxLength={16} pattern={NEPAL_MOBILE_PATTERN} title={NEPAL_MOBILE_HINT} placeholder="98XXXXXXXX" value={guest.phone} onChange={(event) => setGuest({ ...guest, phone: cleanPhone(event.target.value) })} /><small className="field-hint">The courier calls this number on delivery.</small></label>
               <label className="wide"><span>Full address</span><textarea required minLength={5} maxLength={2000} rows={4} value={guest.fullAddress} onChange={(event) => setGuest({ ...guest, fullAddress: event.target.value })} /></label>
               <label className="wide"><span>Delivery area</span><DeliveryAreaSelect required value={guest.ncmBranch || null} onChange={(branch) => setGuest({ ...guest, ncmBranch: branch?.name ?? '', city: branch ? deliveryAreaLabel(branch.district ?? branch.name) : '' })} /></label>
             </div>
