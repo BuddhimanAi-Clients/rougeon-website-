@@ -145,7 +145,6 @@ html.scroll-locked { overflow: hidden; }
 .sf-hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, .15) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, .65) 100%); }
 .sf-hero__content { align-self: end; width: 100%; max-width: var(--sf-max); margin: 0 auto; padding: 0 var(--sf-gutter) clamp(32px, 6vh, 64px); display: grid; gap: 18px; }
 .sf-hero__title { margin: 0; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(56px, 10.5vw, 168px); line-height: .93; letter-spacing: -.005em; text-shadow: 0 2px 30px rgba(0, 0, 0, .25); }
-.sf-hero__title i { display: inline-block; margin-left: -.06em; font-style: normal; font-size: .42em; vertical-align: .62em; opacity: .9; }
 .sf-hero__lead { margin: -4px 0 4px; max-width: 34ch; color: rgba(255, 255, 255, .74); font-size: 16px; line-height: 1.55; }
 .sf-hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; }
 /* Desktop: headline and film form one centred composition, a fixed gap apart, so

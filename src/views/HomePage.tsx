@@ -44,7 +44,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
         <HeroLoop suspended={filmOpen} />
         <div className="sf-hero__content">
           <p className="sf-eyebrow sf-eyebrow--light">New season · Kathmandu</p>
-          <h1 className="sf-hero__title"><span>Break <i aria-hidden="true">★</i></span> <span>Rules <i aria-hidden="true">★</i></span> <span>Repeat</span></h1>
+          <h1 className="sf-hero__title"><span>Break</span> <span>Rules</span> <span>Repeat</span></h1>
           <p className="sf-hero__lead">Streetwear made in Kathmandu. Shells built for the rain, hoodies cut for the street.</p>
           <div className="sf-hero__ctas">
             <Link className="sf-button sf-button--light" to="/shop">Shop new arrivals <ArrowRight /></Link>
