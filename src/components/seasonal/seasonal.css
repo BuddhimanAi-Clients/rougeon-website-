@@ -1,0 +1,83 @@
+/* Seasonal effects: above the page, below the menu and cart drawers, never in the way of a tap. */
+.ss { position: fixed; inset: 0; z-index: 45; overflow: hidden; pointer-events: none; animation: ss-in 1.2s ease both; }
+.ss canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@keyframes ss-in { from { opacity: 0; } }
+.ss-off { position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 46; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: rgba(12,13,17,.78); color: #fff; font: 600 11px var(--font-body); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(8px); }
+.ss-off svg { width: 15px; height: 15px; }
+@media (max-width: 760px) { .ss-off { width: 36px; padding: 0; justify-content: center; bottom: calc(84px + env(safe-area-inset-bottom)); left: 10px; } .ss-off span { display: none; } }
+
+/* Christmas: string lights along the header, Santa across the sky. */
+.ss-lights { position: absolute; left: -10px; right: -10px; top: var(--ss-top, 0); height: 34px; display: flex; justify-content: space-between; border-top: 2px solid rgba(30,45,35,.7); min-width: 100%; }
+.ss-lights i { position: relative; flex: none; width: 11px; height: 17px; margin-top: 3px; border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%; background: currentColor; box-shadow: 0 0 10px 3px currentColor; animation: ss-twinkle 2.8s ease-in-out infinite; transform-origin: top; }
+.ss-lights i::before { content: ""; position: absolute; left: 2px; top: -5px; width: 7px; height: 6px; border-radius: 2px; background: #24352a; }
+@media (max-width: 760px) { .ss-lights i:nth-child(n+17) { display: none; } .ss-lights i { width: 9px; height: 14px; } }
+@keyframes ss-twinkle { 50% { opacity: .38; box-shadow: 0 0 3px 0 currentColor; } }
+.ss-santa { position: absolute; top: 17%; left: 0; width: clamp(250px, 34vw, 470px); animation: ss-fly 24s linear 1.5s infinite both; }
+.ss-santa svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0,0,0,.28)); }
+@keyframes ss-fly {
+  0% { transform: translate(-110%, 30px) rotate(-3deg); }
+  13% { transform: translate(22vw, -18px) rotate(2deg); }
+  26% { transform: translate(60vw, 26px) rotate(-2deg); }
+  40%, 100% { transform: translate(105vw, -30px) rotate(2deg); }
+}
+.ss-deer { animation: ss-bob 1.1s ease-in-out infinite; }
+.ss-sleigh { animation: ss-bob 1.5s ease-in-out infinite; }
+@keyframes ss-bob { 50% { transform: translateY(-7px); } }
+.ss-leg { animation: ss-run .7s ease-in-out infinite alternate; }
+.ss-leg--b { animation-direction: alternate-reverse; }
+@keyframes ss-run { to { transform: translate(5px, -6px); } }
+.ss-nose { animation: ss-twinkle-svg 1.6s ease-in-out infinite; }
+@keyframes ss-twinkle-svg { 50% { opacity: .75; } }
+.ss-wave { transform-origin: 118px 34px; animation: ss-wave 1.2s ease-in-out infinite; }
+@keyframes ss-wave { 50% { transform: rotate(-22deg); } }
+
+/* Tihar: marigold strings from the header, diyas along the bottom. */
+.ss-garland { position: absolute; left: 0; right: 0; top: var(--ss-top, 0); display: flex; justify-content: space-between; border-top: 5px solid #f77f00; }
+.ss-garland span { display: grid; justify-items: center; transform-origin: top; animation: ss-sway 4.5s ease-in-out infinite; }
+.ss-garland i { width: 17px; height: 17px; margin-top: -2px; border-radius: 50%; background: radial-gradient(circle, #d96c00 0 22%, #ff9f1c 26% 58%, #ffbf1f 62%); box-shadow: 0 1px 3px rgba(0,0,0,.22); }
+.ss-garland b { width: 13px; height: 22px; margin-top: -2px; border-radius: 4px 4px 50% 50%; background: #2f7d32; }
+@media (max-width: 760px) { .ss-garland span:nth-child(n+9) { display: none; } .ss-garland i { width: 13px; height: 13px; } .ss-garland b { width: 10px; height: 16px; } }
+@keyframes ss-sway { 25% { transform: rotate(4deg); } 75% { transform: rotate(-4deg); } }
+.ss-diyas { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; align-items: end; padding: 0 56px 4px; }
+.ss-diyas svg { width: clamp(34px, 4.2vw, 58px); height: auto; overflow: visible; }
+@media (max-width: 760px) { .ss-diyas { padding: 0 8px 2px; } .ss-diyas svg:nth-child(n+6) { display: none; } }
+.ss-halo { opacity: .2; filter: blur(10px); animation: ss-halo 2.3s ease-in-out infinite; }
+@keyframes ss-halo { 50% { opacity: .42; } }
+.ss-flame { transform-origin: 32px 42px; animation: ss-flicker 1.3s ease-in-out infinite; }
+@keyframes ss-flicker { 30% { transform: scale(.92, 1.1) rotate(4deg); } 65% { transform: scale(1.06, .92) rotate(-4deg); } }
+
+/* Dashain: kites riding the wind. */
+.ss-kite { position: absolute; width: clamp(48px, 6vw, 92px); animation: ss-kite 13s ease-in-out infinite; }
+.ss-kite svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 4px 6px rgba(0,0,0,.22)); }
+.ss-kite--a { left: 6%; top: 17%; }
+.ss-kite--b { right: 7%; top: 28%; width: clamp(42px, 5vw, 76px); animation-duration: 17s; animation-delay: -6s; }
+.ss-kite--c { left: 46%; top: 12%; width: clamp(34px, 3.6vw, 56px); animation-duration: 21s; animation-delay: -11s; }
+@media (max-width: 760px) { .ss-kite--c { display: none; } .ss-kite--a { left: 3%; } .ss-kite--b { right: 3%; } }
+@keyframes ss-kite {
+  0%, 100% { transform: translate(0, 0) rotate(-12deg); }
+  25% { transform: translate(34px, -38px) rotate(8deg); }
+  50% { transform: translate(70px, 6px) rotate(16deg); }
+  75% { transform: translate(24px, 40px) rotate(-4deg); }
+}
+.ss-tail { transform-origin: 50px 118px; animation: ss-sway 2.6s ease-in-out infinite; }
+
+/* Like the hero film, these keep moving under "reduce motion": Windows turns that on whenever
+   "Animation effects" is off, and shoppers have the Effects off button. This undoes the
+   site-wide reduced-motion reset for these elements only. */
+@media (prefers-reduced-motion: reduce) {
+  .ss *, .ss *::before { animation-iteration-count: infinite !important; }
+  .ss .ss-santa { animation-duration: 24s !important; }
+  .ss .ss-lights i { animation-duration: 2.8s !important; }
+  .ss .ss-deer { animation-duration: 1.1s !important; }
+  .ss .ss-sleigh { animation-duration: 1.5s !important; }
+  .ss .ss-leg { animation-duration: .7s !important; }
+  .ss .ss-nose { animation-duration: 1.6s !important; }
+  .ss .ss-wave { animation-duration: 1.2s !important; }
+  .ss .ss-garland span { animation-duration: 4.5s !important; }
+  .ss .ss-halo { animation-duration: 2.3s !important; }
+  .ss .ss-flame { animation-duration: 1.3s !important; }
+  .ss .ss-kite--a { animation-duration: 13s !important; }
+  .ss .ss-kite--b { animation-duration: 17s !important; }
+  .ss .ss-kite--c { animation-duration: 21s !important; }
+  .ss .ss-tail { animation-duration: 2.6s !important; }
+}

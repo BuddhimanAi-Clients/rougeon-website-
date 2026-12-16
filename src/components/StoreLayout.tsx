@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { CartDrawer } from './CartDrawer'
 import { StoreFooter } from './StoreFooter'
 import { StoreHeader } from './StoreHeader'
+import { SeasonalTheme } from './seasonal/SeasonalTheme'
 import { ServerSales, useSales, useSaleWatcher } from '../hooks/useSales'
 import type { Category } from '../types/commerce'
 import type { CurrentSale } from '../types/sale'
@@ -33,6 +34,7 @@ export function StoreLayout({ children, categories, sales: initialSales }: { chi
       <main id="main-content">{children}</main>
       <StoreFooter />
       <CartDrawer />
+      <SeasonalTheme />
     </div>
     </ServerSales>
   )
