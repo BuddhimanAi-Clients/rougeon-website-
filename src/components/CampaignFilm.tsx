@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react'
+import { Pause, Play, RotateCcw, X } from 'lucide-react'
 import { Link } from '../lib/router'
-import { FILMS, HERO_VOLUME } from '../lib/films'
+import { FILMS } from '../lib/films'
 import { useSitePhoto } from '../lib/site-images'
 
 const noSubscription = () => () => undefined
@@ -67,53 +67,31 @@ function FilmSources() {
   )
 }
 
-/** Mute and pause for the film band's autoplaying film. */
+/** Pause and play for the film band's muted, autoplaying film. */
 function useFilmControls(suspended: boolean) {
   const video = useRef<HTMLVideoElement>(null)
   const [paused, setPaused] = useState(false)
-  const [muted, setMuted] = useState(true)
   const { allowed, blocked } = useMutedAutoplay(video, !suspended && !paused)
-
-  // The video follows the mute state.
-  useEffect(() => {
-    const element = video.current
-    if (!element) return
-    element.volume = HERO_VOLUME
-    element.muted = muted
-  }, [muted])
-
-  function toggleSound() {
-    const next = !muted
-    setMuted(next)
-    if (!next) {
-      setPaused(false)
-      // Unmute inside the click itself, so the browser allows the sound.
-      const element = video.current
-      if (element) { element.volume = HERO_VOLUME; element.muted = false; element.play().catch(() => undefined) }
-    }
-  }
-
   const stopped = paused || blocked
   function togglePause() {
     if (blocked) video.current?.play().catch(() => undefined)
     setPaused(!stopped)
   }
-  return [video, { allowed, muted, stopped, toggleSound, togglePause }] as const
+  return [video, { allowed, stopped, togglePause }] as const
 }
 
 /** How long the controls stay after the last movement while the film plays with sound. */
 const CONTROLS_IDLE_MS = 2600
 
 /**
- * The film band's two round controls. While the
- * film plays with sound they fade out after a moment of stillness, and come
- * back when the pointer moves over the film, on a tap, or on keyboard focus.
- * While muted or paused they stay, since they are the way in.
+ * The film band's pause button. While the film plays it fades out after a
+ * moment of stillness, and comes back when the pointer moves over the film,
+ * on a tap, or on keyboard focus. While paused it stays.
  */
 function FilmControls({ className, controls }: { className: string; controls: ReturnType<typeof useFilmControls>[1] }) {
   const box = useRef<HTMLDivElement>(null)
   const [idle, setIdle] = useState(false)
-  const autoHide = controls.allowed && !controls.muted && !controls.stopped
+  const autoHide = controls.allowed && !controls.stopped
 
   useEffect(() => {
     const area = box.current?.parentElement
@@ -139,12 +117,9 @@ function FilmControls({ className, controls }: { className: string; controls: Re
   }, [autoHide])
 
   if (!controls.allowed) return null
-  const { muted, stopped, toggleSound, togglePause } = controls
+  const { stopped, togglePause } = controls
   return (
     <div ref={box} className={`${className} ${autoHide && idle ? 'is-idle' : ''}`}>
-      <button type="button" className={`sf-hero__sound ${muted ? 'is-muted' : ''}`} onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Turn sound on' : 'Mute'}>
-        {muted ? <><VolumeX aria-hidden="true" /><span>Unmute</span></> : <><Volume2 aria-hidden="true" /><span>Mute</span></>}
-      </button>
       <button type="button" className="sf-hero__pause" onClick={togglePause} aria-label={stopped ? 'Play video' : 'Pause video'}>
         {stopped ? <Play /> : <Pause />}
       </button>
@@ -185,7 +160,7 @@ export function HeroLoop({ suspended }: { suspended: boolean }) {
 
 /**
  * The film band's picture: the film itself, muted, playing while on screen,
- * with the same mute and pause buttons. The rest of the picture opens the
+ * with a pause button. The rest of the picture opens the
  * full film with sound.
  */
 export function FilmPreview({ onOpen, suspended }: { onOpen: (trigger: HTMLElement) => void; suspended: boolean }) {
@@ -216,7 +191,6 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
   const photo = useSitePhoto()
   const closeButton = useRef<HTMLButtonElement>(null)
   const [playing, setPlaying] = useState(false)
-  const [muted, setMuted] = useState(false)
   const [progress, setProgress] = useState(0)
   const [ended, setEnded] = useState(false)
 
@@ -227,7 +201,7 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
     if (element) {
       element.muted = false
       // Pressing "Watch" is a user gesture, so sound is allowed; fall back to muted if the browser says no.
-      element.play().catch((error) => { if (!isBlocked(error)) return; element.muted = true; setMuted(true); element.play().catch(() => undefined) })
+      element.play().catch((error) => { if (!isBlocked(error)) return; element.muted = true; element.play().catch(() => undefined) })
     }
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
@@ -242,7 +216,8 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
     const element = video.current
     if (!element) return
     if (ended) { element.currentTime = 0; setEnded(false) }
-    if (element.paused) element.play().catch(() => undefined)
+    // There is no sound button, so a tap on play also restores sound if the browser had muted it.
+    if (element.paused) { element.muted = false; element.play().catch(() => undefined) }
     else element.pause()
   }
 
@@ -285,7 +260,6 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
             onKeyDown={(event) => { const element = video.current; if (!element) return; if (event.key === 'ArrowRight') element.currentTime += 2; if (event.key === 'ArrowLeft') element.currentTime -= 2 }}>
             <i style={{ transform: `scaleX(${progress})` }} />
           </div>
-          <button type="button" onClick={() => { const element = video.current; if (!element) return; element.muted = !element.muted; setMuted(element.muted) }} aria-label={muted ? 'Turn sound on' : 'Mute'}>{muted ? <VolumeX /> : <Volume2 />}</button>
         </div>
       </div>
       <button ref={closeButton} type="button" className="sf-film__close" onClick={onClose} aria-label="Close film"><X /></button>
