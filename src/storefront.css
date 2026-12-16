@@ -429,15 +429,6 @@ html.scroll-locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sf-share__menu { animation: none; } }
 
 /* "Watch the film": round play mark, label, running time. */
-.sf-watch { display: inline-flex; align-items: center; gap: 12px; padding: 6px 18px 6px 6px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px; background: rgba(0, 0, 0, .28); color: #fff; font: 600 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(8px); transition: background .2s, border-color .2s; }
-.sf-watch:hover { background: rgba(0, 0, 0, .5); border-color: #fff; }
-.sf-watch__mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--ink); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
-.sf-watch:hover .sf-watch__mark { transform: scale(1.08); }
-.sf-watch__mark svg { width: 15px; height: 15px; margin-left: 2px; fill: currentColor; }
-.sf-watch__time { color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
-.sf-link--light { color: #fff; }
-
-/* The film player. */
 .sf-film { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; animation: sf-film-in .28s ease-out; }
 .sf-film__backdrop { position: absolute; inset: 0; border: 0; background: rgba(3, 4, 7, .94); backdrop-filter: blur(10px); cursor: zoom-out; }
 .sf-film__stage { position: relative; height: min(92svh, 100vw * 16 / 9); aspect-ratio: 9 / 16; max-width: 100vw; background: #000; box-shadow: 0 30px 120px rgba(0, 0, 0, .6); animation: sf-film-rise .4s cubic-bezier(.2, .8, .2, 1); }
