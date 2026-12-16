@@ -7,13 +7,15 @@ export type CartItem = {
   qty: number
   lineTotal: string
   variant: ProductVariant
-  product: Pick<Product, 'id' | 'name' | 'slug' | 'images' | 'category'> & { membershipDiscountEligible?: boolean }
+  product: Pick<Product, 'id' | 'name' | 'slug' | 'images' | 'category' | 'sale'> & { membershipDiscountEligible?: boolean }
 }
 
 export type Cart = {
   items: CartItem[]
   itemCount: number
   subtotal: string
+  /** What live sales take off; the subtotal already includes it. */
+  savings?: string
 }
 
 export type Address = {
@@ -54,6 +56,8 @@ export type OrderItem = {
   variantColor: string
   qty: number
   price: string
+  originalPrice?: string | null
+  saleName?: string | null
   lineTotal: string
   currentStockQty: number
   stockAvailable: boolean

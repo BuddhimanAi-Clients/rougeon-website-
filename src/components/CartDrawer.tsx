@@ -10,6 +10,7 @@ import { cartQueryKey, useCart } from '../hooks/useCart'
 import { ApiError, apiRequest } from '../lib/api'
 import { closeCartDrawer, useCartDrawerOpen } from '../lib/cart-drawer'
 import { formatPrice } from '../lib/format'
+import { Price } from './Price'
 import type { ApiData, Cart } from '../types/commerce'
 
 /** The slide-in bag: opens after "Add to bag" and from the bag icon. */
@@ -79,9 +80,10 @@ export function CartDrawer() {
                   <div className="sf-cart-line__body">
                     <div className="sf-cart-line__top">
                       <Link to={`/products/${item.product.slug}`} onClick={closeCartDrawer}>{item.product.name}</Link>
-                      <strong>{formatPrice(item.lineTotal)}</strong>
+                      <strong><Price price={item.lineTotal} original={item.variant.originalPrice && Number(item.variant.originalPrice) * item.qty} /></strong>
                     </div>
                     <p>{item.variant.color} / {item.variant.size.toUpperCase()}</p>
+                    {item.product.sale && <p className="sf-sale-note">{item.product.sale.name}, {item.product.sale.percent}% off</p>}
                     {!item.variant.available && <p className="sf-warning">Only {item.variant.stockQty} left. Lower the quantity to check out.</p>}
                     <div className="sf-cart-line__actions">
                       <div className="sf-qty" aria-label={`Quantity of ${item.product.name}`}>
@@ -97,6 +99,7 @@ export function CartDrawer() {
             </ul>
             <footer className="sf-cart-drawer__foot">
               <div className="sf-cart-drawer__subtotal"><span>Subtotal</span><strong>{formatPrice(cart.data?.subtotal)}</strong></div>
+              {Number(cart.data?.savings) > 0 && <p className="sf-savings">You save {formatPrice(cart.data?.savings)}</p>}
               <p className="sf-muted"><Truck aria-hidden="true" /> Delivery fee is calculated at checkout.</p>
               <Link className="sf-button sf-button--block" to="/checkout" onClick={closeCartDrawer}>Checkout <ArrowRight /></Link>
               <Link className="sf-button sf-button--ghost sf-button--block" to="/cart" onClick={closeCartDrawer}>View bag</Link>

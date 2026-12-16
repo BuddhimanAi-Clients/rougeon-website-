@@ -6,7 +6,9 @@ import { usePathname } from 'next/navigation'
 import { CartDrawer } from './CartDrawer'
 import { StoreFooter } from './StoreFooter'
 import { StoreHeader } from './StoreHeader'
+import { ServerSales, useSales, useSaleWatcher } from '../hooks/useSales'
 import type { Category } from '../types/commerce'
+import type { CurrentSale } from '../types/sale'
 
 // A new page starts at the top; a link such as /#story scrolls to that section.
 function useScrollOnNavigate() {
@@ -19,15 +21,19 @@ function useScrollOnNavigate() {
   }, [pathname])
 }
 
-export function StoreLayout({ children, categories }: { children: ReactNode; categories?: Category[] }) {
+export function StoreLayout({ children, categories, sales: initialSales }: { children: ReactNode; categories?: Category[]; sales?: CurrentSale[] }) {
   useScrollOnNavigate()
+  const sales = useSales(initialSales)
+  useSaleWatcher(sales)
   return (
-    <div className="store-shell">
+    <ServerSales value={initialSales}>
+    <div className={`store-shell ${sales.length ? 'has-sale' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <StoreHeader initialCategories={categories} />
+      <StoreHeader initialCategories={categories} sale={sales[0]} />
       <main id="main-content">{children}</main>
       <StoreFooter />
       <CartDrawer />
     </div>
+    </ServerSales>
   )
 }

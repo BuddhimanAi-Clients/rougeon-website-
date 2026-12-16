@@ -1,9 +1,14 @@
+import type { ProductSale } from './sale'
+
 export type ProductVariant = {
   id: string
   sku: string
   size: string
   color: string
+  /** What the customer pays, sale included. */
   price: string
+  /** The normal price while the variant is on sale. */
+  originalPrice?: string | null
   available: boolean
   stockQty: number
 }
@@ -24,6 +29,8 @@ export type Product = {
   }
   variants: ProductVariant[]
   minPrice: string | null
+  minOriginalPrice?: string | null
+  sale?: ProductSale | null
   available: boolean
 }
 

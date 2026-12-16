@@ -27,12 +27,15 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const search = single(params.search)
   const categories = categorySlug ? await fetchCategories() : null
   const category = categorySlug ? flattenCategories(categories ?? []).find((item) => item.slug === categorySlug) : undefined
-  const title = category ? `${category.name} | Shop` : 'Shop'
+  const onSale = single(params.onSale) === 'true'
+  const title = category ? `${category.name} | Shop` : onSale ? 'Sale' : 'Shop'
   const description = category
     ? `Shop ${category.name} from ROGUEON. Streetwear from Nepal with delivery across the country and cash on delivery.`
+    : onSale
+    ? 'ROGUEON sale: hoodies, tees, jackets and more at reduced prices, with delivery across Nepal and cash on delivery.'
     : 'Shop the full ROGUEON collection: hoodies, tees, jackets and more. Streetwear from Nepal with delivery across the country.'
   // A category is its own page; search results, sorting and other filters are not.
-  const canonical = category ? `/shop?categorySlug=${encodeURIComponent(category.slug)}` : '/shop'
+  const canonical = category ? `/shop?categorySlug=${encodeURIComponent(category.slug)}` : onSale ? '/shop?onSale=true' : '/shop'
   return {
     title,
     description,

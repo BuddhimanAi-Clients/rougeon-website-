@@ -21,6 +21,7 @@ export const revalidate = 300
 const INK = '#0b0b0d'
 const PAPER = '#f4f3ef'
 const MUTED = '#6f706f'
+const SALE = '#c4161f'
 
 async function fonts() {
   const [anton, inter, interBold] = await Promise.all([
@@ -90,7 +91,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           <div style={{ display: 'flex', flexDirection: 'column', marginTop: 'auto' }}>
             {product && <div style={{ display: 'flex', fontSize: 20, fontWeight: 700, letterSpacing: 4, color: MUTED, textTransform: 'uppercase' }}>{product.category.name}</div>}
             <div style={{ display: 'flex', marginTop: 10, fontFamily: 'Anton', fontSize: nameSize, lineHeight: 1.02, textTransform: 'uppercase' }}>{name}</div>
-            {product && <div style={{ display: 'flex', marginTop: 18, fontSize: 34, fontWeight: 700 }}>{priceLine(product)}</div>}
+            {product && <div style={{ display: 'flex', marginTop: 18, alignItems: 'center', gap: 16, fontSize: 34, fontWeight: 700, color: product.sale ? SALE : INK }}>{priceLine(product)}{product.sale && product.minOriginalPrice && <div style={{ display: 'flex', fontSize: 24, fontWeight: 400, color: MUTED, textDecoration: 'line-through' }}>{formatPrice(product.minOriginalPrice)}</div>}{product.sale && <div style={{ display: 'flex', padding: '6px 14px', background: SALE, color: '#fff', fontSize: 24 }}>{`-${product.sale.percent}%`}</div>}</div>}
             {product && <div style={{ display: 'flex', gap: 8, marginTop: 22 }}>
               {sizes(product).map(([label, inStock]) => (
                 <div key={label} style={{ display: 'flex', minWidth: 52, height: 44, padding: '0 10px', alignItems: 'center', justifyContent: 'center', border: `2px solid ${inStock ? INK : '#c9c9c6'}`, color: inStock ? INK : '#a9a9a6', fontSize: 18, fontWeight: 700, textDecoration: inStock ? 'none' : 'line-through' }}>{label}</div>
