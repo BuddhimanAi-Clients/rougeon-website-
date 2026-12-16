@@ -87,7 +87,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
         </section>
       )}
 
-      <section className="sf-section" id="new-arrivals" aria-labelledby="new-arrivals-title">
+      <section className="sf-section sf-section--closed" id="new-arrivals" aria-labelledby="new-arrivals-title">
         <div className="sf-section__head">
           <div><p className="sf-eyebrow">Just dropped</p><h2 id="new-arrivals-title" className="sf-display">New arrivals</h2></div>
           <Link className="sf-link" to="/shop">View all <ArrowRight /></Link>
