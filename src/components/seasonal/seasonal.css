@@ -60,3 +60,24 @@
   75% { transform: translate(24px, 40px) rotate(-4deg); }
 }
 .ss-tail { transform-origin: 50px 118px; animation: ss-sway 2.6s ease-in-out infinite; }
+
+/* Like the hero film, these keep moving under "reduce motion": Windows turns that on whenever
+   "Animation effects" is off, and shoppers have the Effects off button. This undoes the
+   site-wide reduced-motion reset for these elements only. */
+@media (prefers-reduced-motion: reduce) {
+  .ss *, .ss *::before { animation-iteration-count: infinite !important; }
+  .ss .ss-santa { animation-duration: 24s !important; }
+  .ss .ss-lights i { animation-duration: 2.8s !important; }
+  .ss .ss-deer { animation-duration: 1.1s !important; }
+  .ss .ss-sleigh { animation-duration: 1.5s !important; }
+  .ss .ss-leg { animation-duration: .7s !important; }
+  .ss .ss-nose { animation-duration: 1.6s !important; }
+  .ss .ss-wave { animation-duration: 1.2s !important; }
+  .ss .ss-garland span { animation-duration: 4.5s !important; }
+  .ss .ss-halo { animation-duration: 2.3s !important; }
+  .ss .ss-flame { animation-duration: 1.3s !important; }
+  .ss .ss-kite--a { animation-duration: 13s !important; }
+  .ss .ss-kite--b { animation-duration: 17s !important; }
+  .ss .ss-kite--c { animation-duration: 21s !important; }
+  .ss .ss-tail { animation-duration: 2.6s !important; }
+}
