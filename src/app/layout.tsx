@@ -7,23 +7,27 @@ import { Anton, Inter } from 'next/font/google'
 import { Providers } from './providers'
 import { StoreLayout } from '../components/StoreLayout'
 import { JsonLd } from '../components/seo/JsonLd'
-import { fetchCategories, fetchCurrentSales } from '../lib/server-api'
-import { DEFAULT_OG_IMAGE, defaultOpenGraph, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, STORE, absoluteUrl } from '../lib/site'
+import { fetchCategories, fetchCurrentSales, fetchSiteImages } from '../lib/server-api'
+import { SiteImagesProvider } from '../lib/site-images'
+import { DEFAULT_OG_IMAGE, openGraphWith, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, STORE, absoluteUrl } from '../lib/site'
 
 // Anton matches the brand's Impact-style headlines on every device (phones do not
 // ship Impact); Inter is the body face. Both are self-hosted by Next.js.
 const display = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton', display: 'swap' })
 const body = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const share = (await fetchSiteImages())?.['share-preview']
+  return {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  openGraph: defaultOpenGraph,
-  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION, images: [DEFAULT_OG_IMAGE] },
+  openGraph: openGraphWith(share),
+  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION, images: [share ?? DEFAULT_OG_IMAGE] },
   icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/favicon.png', type: 'image/png', sizes: '64x64' }], apple: '/apple-touch-icon.png' },
   formatDetection: { telephone: false },
+  }
 }
 
 export const viewport: Viewport = {
@@ -62,13 +66,15 @@ const organization = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Server-rendered navigation: the category links are in the HTML for search engines.
-  const [categories, sales] = await Promise.all([fetchCategories(), fetchCurrentSales()])
+  const [categories, sales, siteImages] = await Promise.all([fetchCategories(), fetchCurrentSales(), fetchSiteImages()])
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <JsonLd data={organization} />
         <Providers>
-          <StoreLayout categories={categories ?? undefined} sales={sales}>{children}</StoreLayout>
+          <SiteImagesProvider initial={siteImages}>
+            <StoreLayout categories={categories ?? undefined} sales={sales}>{children}</StoreLayout>
+          </SiteImagesProvider>
         </Providers>
       </body>
     </html>

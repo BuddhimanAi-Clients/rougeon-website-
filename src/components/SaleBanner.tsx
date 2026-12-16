@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from '../lib/router'
 import { apiRequest } from '../lib/api'
 import { SALE_HREF, saleEnds, saleOffer } from '../lib/sale'
+import { useSitePhoto } from '../lib/site-images'
 import { ProductCard } from './ProductCard'
 import { SaleCountdown } from './SaleCountdown'
 import type { PaginatedProducts } from '../types/catalog'
@@ -24,9 +25,10 @@ export function SaleBar({ sale }: { sale: CurrentSale }) {
 
 /** The panel shared by the home page and the sale page: the percentage in huge type beside a campaign photo chosen by the theme. */
 export function SalePanel({ sale, heading: Heading, cta }: { sale: CurrentSale; heading: 'h1' | 'h2'; cta: boolean }) {
+  const photo = useSitePhoto()
   return (
     <div className="sf-sale-panel" data-sale-theme={sale.theme}>
-      <img className="sf-sale-panel__photo" src={`/media/sale/${sale.theme}.jpg`} alt="" decoding="async" />
+      <img className="sf-sale-panel__photo" src={photo(`sale-${sale.theme}`)} alt="" decoding="async" />
       <div className="sf-sale-panel__copy">
         <Heading className="sf-display">{sale.name}</Heading>
         <p className="sr-only">{saleOffer(sale)}</p>

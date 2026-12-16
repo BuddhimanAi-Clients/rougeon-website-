@@ -12,10 +12,9 @@ import { useCurrentSale } from '../hooks/useSales'
 import { apiRequest } from '../lib/api'
 import { SALE_HREF } from '../lib/sale'
 import { STORE } from '../lib/site'
+import { useSitePhoto } from '../lib/site-images'
 import type { PaginatedProducts } from '../types/catalog'
 import type { ApiData, Category } from '../types/commerce'
-
-const look = (id: string) => `/media/look/${id}.jpg`
 
 export function HomePage({ initialProducts, initialCategories }: { initialProducts?: PaginatedProducts; initialCategories?: Category[] }) {
   const products = useQuery({
@@ -31,6 +30,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
     initialDataUpdatedAt: 0,
   })
   const sale = useCurrentSale()
+  const photo = useSitePhoto()
   const shopCategories = (categories.data ?? []).flatMap((category) => category.children.length ? category.children : [category])
   const tiles = assignImages(shopCategories)
   const list = products.data?.data ?? []
@@ -44,19 +44,16 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
 
   return (
     <>
-      <section className="sf-hero" aria-label="New season">
+      <section className="sf-hero" aria-label="Break Rules Repeat">
         <HeroLoop suspended={filmOpen} />
         <div className="sf-hero__content">
-          <p className="sf-eyebrow sf-eyebrow--light">New season · Kathmandu</p>
           <h1 className="sf-hero__title"><span>Break</span> <span>Rules</span> <span>Repeat</span></h1>
-          <p className="sf-hero__lead">Streetwear made in Kathmandu. Shells built for the rain, hoodies cut for the street.</p>
           <div className="sf-hero__ctas">
             {sale
               ? <Link className="sf-button sf-button--sale" data-sale-theme={sale.theme} to={SALE_HREF}>Shop {sale.percent}% off <ArrowRight /></Link>
               : <Link className="sf-button sf-button--light" to="/shop">Shop new arrivals <ArrowRight /></Link>}
             {featured && <Link className="sf-button sf-button--outline-light" to={`/shop?categorySlug=${featured.category.slug}`}>Shop {featured.category.name}</Link>}
           </div>
-          <WatchFilmButton className="sf-hero__watch" onOpen={openFilm} />
         </div>
       </section>
       <FilmModal open={filmOpen} onClose={closeFilm} />
@@ -105,7 +102,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
         <FilmPreview onOpen={openFilm} suspended={filmOpen} />
         <div className="sf-filmband__copy">
           <p className="sf-eyebrow sf-eyebrow--light">The campaign film</p>
-          <h2 id="film-title" className="sf-display">Shot in the rain.<br />Made for the street.</h2>
+          <h2 id="film-title" className="sf-display"><span className="sf-filmband__title-wide">Shot in the rain.<br />Made for the street.</span><span className="sf-filmband__title-phone">Break<br />Rules<br />Repeat</span></h2>
           <p>Reflective logos, water-beaded shells and hoods up against the weather. Turn the sound on.</p>
           <div className="sf-filmband__ctas">
             <WatchFilmButton onOpen={openFilm} />
@@ -116,7 +113,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
 
       <section className="sf-editorial" aria-labelledby="lookbook-title">
         <Link className="sf-editorial__main" to="/shop" aria-label="Shop the lookbook">
-          <img src={look('6832')} alt="Model lying on a quilted surface in a ROGUEON tee and wide-leg denim" loading="lazy" />
+          <img src={photo('home-lookbook-main')} alt="Model lying on a quilted surface in a ROGUEON tee and wide-leg denim" loading="lazy" />
         </Link>
         <div className="sf-editorial__copy">
           <p className="sf-eyebrow">Lookbook</p>
@@ -124,14 +121,14 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
           <p>Heavyweight fabrics, oversized cuts and graphics that age with you. Built to be lived in, from the first wear to the hundredth.</p>
           <Link className="sf-button" to="/shop">Shop the collection <ArrowRight /></Link>
           <div className="sf-editorial__pair">
-            <img src={look('6624')} alt="Model seated in a green ROGUEON knit" loading="lazy" />
-            <img src={look('7108')} alt="Back view of a grey ROGUEON hoodie" loading="lazy" />
+            <img src={photo('home-lookbook-left')} alt="Model seated in a green ROGUEON knit" loading="lazy" />
+            <img src={photo('home-lookbook-right')} alt="Back view of a grey ROGUEON hoodie" loading="lazy" />
           </div>
         </div>
       </section>
 
       <section className="sf-story" id="story" aria-labelledby="story-title">
-        <div className="sf-story__photo"><img src={look('7107')} alt="" loading="lazy" /></div>
+        <div className="sf-story__photo"><img src={photo('home-story')} alt="" loading="lazy" /></div>
         <div className="sf-story__copy">
           <p className="sf-eyebrow sf-eyebrow--light">The ROGUEON syndicate</p>
           <h2 id="story-title" className="sf-display">Not made<br />to blend in.</h2>
@@ -146,8 +143,8 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
           <a className="sf-link" href={STORE.instagram} target="_blank" rel="noreferrer">Follow on Instagram <ArrowRight /></a>
         </div>
         <div className="sf-social__grid">
-          {['4371', '5158', '6527', '7105', '6077', '5439'].map((id) => (
-            <a href={STORE.instagram} target="_blank" rel="noreferrer" key={id} aria-label="View on Instagram"><img src={look(id)} alt="" loading="lazy" decoding="async" /></a>
+          {([1, 2, 3, 4, 5, 6] as const).map((n) => (
+            <a href={STORE.instagram} target="_blank" rel="noreferrer" key={n} aria-label="View on Instagram"><img src={photo(`home-street-${n}`)} alt="" loading="lazy" decoding="async" /></a>
           ))}
         </div>
       </section>

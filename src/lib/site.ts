@@ -14,6 +14,11 @@ export const STORE = {
   instagram: 'https://www.instagram.com/rogueonofficial/',
 }
 
+/** The link preview image: the admin's photo when there is one, else the built-in card. */
+export function openGraphWith(shareImage: string | null | undefined) {
+  return shareImage ? { ...defaultOpenGraph, images: [{ url: shareImage, alt: SITE_NAME }] } : defaultOpenGraph
+}
+
 export function absoluteUrl(path: string) {
   if (/^https?:\/\//i.test(path)) return path
   return `${SITE_URL}${path.startsWith('/') ? '' : '/'}${path}`
