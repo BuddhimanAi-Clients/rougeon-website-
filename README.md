@@ -50,7 +50,7 @@ Deployed on Vercel as a Next.js project. Set `NEXT_PUBLIC_API_URL` and
 | Path | Page |
 |---|---|
 | `/` | home: hero video, category tiles, campaign photos |
-| `/shop` | catalogue with category filter |
+| `/shop` | catalogue with category filter; `/shop?onSale=true` is the sale page |
 | `/products/:slug` | product page, photo gallery that follows the chosen colour |
 | `/cart` | bag |
 | `/checkout` | delivery details, Nepal Can Move delivery area, home delivery or branch collection, QR or cash on delivery |
@@ -72,8 +72,8 @@ Deployed on Vercel as a Next.js project. Set `NEXT_PUBLIC_API_URL` and
 src/
 ├── app/               Next.js routes: page.tsx per URL, layout.tsx, robots.ts, sitemap.ts
 ├── views/             page components (client), one per page
-├── components/        StoreLayout, StoreHeader, StoreFooter, ProductCard, ProductGallery, CategoryTiles, DeliveryAreaSelect, seo/JsonLd
-├── hooks/             useCart, useDelivery (delivery areas and quotes)
+├── components/        StoreLayout, StoreHeader, StoreFooter, ProductCard, ProductGallery, CategoryTiles, DeliveryAreaSelect, SaleBanner, SaleCountdown, Price, seo/JsonLd
+├── hooks/             useCart, useDelivery (delivery areas and quotes), useSales (live sales, countdown, refresh when a sale starts or ends)
 ├── lib/               api.ts (browser fetch), server-api.ts (server-side catalogue fetch), router.tsx (navigation helpers), site.ts (site URL, store details), auth-client.ts
 └── types/             catalog.ts, commerce.ts
 public/media/          hero video and campaign photos

@@ -13,6 +13,9 @@ import { openCartDrawer } from '../lib/cart-drawer'
 import { bySize, formatPrice } from '../lib/format'
 import type { PaginatedProducts, Product } from '../types/catalog'
 import type { ApiData, Cart } from '../types/commerce'
+import { Price, SaleTag } from '../components/Price'
+import { SaleCountdown } from '../components/SaleCountdown'
+import { saleEnds } from '../lib/sale'
 import { ProductGallery } from '../components/ProductGallery'
 import { ProductCard } from '../components/ProductCard'
 
@@ -48,6 +51,10 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
   const selectedVariant = sizesForColour.find((variant) => variant.id === variantId) ?? onlyOption
   const prices = variants.map((variant) => Number(variant.price))
   const priceLabel = selectedVariant ? formatPrice(selectedVariant.price) : prices.length && Math.min(...prices) !== Math.max(...prices) ? `From ${formatPrice(Math.min(...prices))}` : formatPrice(data?.minPrice)
+
+  const shownPrice = Number(selectedVariant?.price ?? data?.minPrice ?? 0)
+  const shownOriginal = selectedVariant ? selectedVariant.originalPrice : data?.minOriginalPrice
+  const pricePrefix = priceLabel.startsWith('From') ? 'From ' : ''
 
   // Photos follow the chosen colour: that colour's own photos first, then the
   // general ones. A colour without photos falls back to the general set.
@@ -121,7 +128,15 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
               <ShareButton path={`/products/${data.slug}`} title={`${data.name} | ROGUEON`} text={`${data.name} · ${priceLabel} at ROGUEON`} />
             </div>
             <h1 className="sf-pdp__title">{data.name}</h1>
-            <p className="sf-pdp__price">{priceLabel}</p>
+            <div className="sf-pdp__pricing">
+              <p className="sf-pdp__price"><Price price={shownPrice} original={shownOriginal} prefix={pricePrefix} />{data.sale && shownOriginal && <SaleTag percent={data.sale.percent} />}</p>
+              {data.sale && shownOriginal && (
+                <p className="sf-pdp__sale">
+                  <strong>{data.sale.name}: you save {formatPrice(Number(shownOriginal) - shownPrice)}</strong>
+                  {data.sale.endsAt && <span>{data.sale.showCountdown ? <>Ends in <SaleCountdown endsAt={data.sale.endsAt} compact /></> : saleEnds(data.sale.endsAt)}</span>}
+                </p>
+              )}
+            </div>
 
             {colours.length > 1 && (
               <fieldset className="sf-options">
@@ -179,7 +194,7 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
       )}
 
       <div className={`sf-sticky-buy ${showSticky ? 'show' : ''}`} aria-hidden={!showSticky} inert={!showSticky}>
-        <div><strong>{data.name}</strong><span>{selectedVariant ? `${selectedVariant.size} · ${formatPrice(selectedVariant.price)}` : priceLabel}</span></div>
+        <div><strong>{data.name}</strong><span>{selectedVariant ? `${selectedVariant.size} · ` : ''}<Price price={shownPrice} original={shownOriginal} prefix={pricePrefix} /></span></div>
         <button className="sf-button" type="button" disabled={!data.available || addToCart.isPending} onClick={add}>{selectedVariant ? 'Add to bag' : 'Select size'}</button>
       </div>
     </>

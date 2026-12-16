@@ -6,8 +6,12 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { Link, useSearchParams } from '../lib/router'
 import { ProductCard } from '../components/ProductCard'
+import { SaleTag } from '../components/Price'
+import { SalePanel } from '../components/SaleBanner'
+import { useCurrentSale } from '../hooks/useSales'
 import { apiRequest } from '../lib/api'
 import { formatPrice } from '../lib/format'
+import { SALE_HREF } from '../lib/sale'
 import type { PaginatedProducts } from '../types/catalog'
 import type { ApiData, Category } from '../types/commerce'
 
@@ -57,6 +61,11 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
   function submitSearch(event: FormEvent) { event.preventDefault(); setParam({ search: search.trim() }) }
   function applyPrice(min: string, max: string) { setParam({ minPrice: min, maxPrice: max }); setFiltersOpen(false) }
 
+  const sale = useCurrentSale()
+  const onSale = params.get('onSale') === 'true'
+  // Category pills stay inside the sale while browsing it.
+  const categoryHref = (slug: string) => `/shop?${onSale ? 'onSale=true&' : ''}categorySlug=${encodeURIComponent(slug)}`
+
   const list = products.data?.pages.flatMap((page) => page.data) ?? []
   const total = products.data?.pages[0]?.pagination.total ?? 0
   const minPrice = params.get('minPrice'); const maxPrice = params.get('maxPrice'); const term = params.get('search')
@@ -66,17 +75,20 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
   if (minPrice || maxPrice) chips.push({ label: minPrice && maxPrice ? `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}` : minPrice ? `Over ${formatPrice(minPrice)}` : `Under ${formatPrice(maxPrice)}`, clear: { minPrice: '', maxPrice: '' } })
 
   return (
+    <>
+    {onSale && sale && !term && <SalePanel sale={sale} heading="h1" cta={false} />}
     <div className="sf-collection">
       <header className="sf-collection__head">
-        <nav className="sf-breadcrumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span>{activeCategory ? <><Link to="/shop">Shop</Link><span aria-hidden="true">/</span><span aria-current="page">{activeCategory.name}</span></> : <span aria-current="page">Shop</span>}</nav>
-        <h1 className="sf-display">{term ? 'Search results' : activeCategory ? activeCategory.name : 'Shop all'}</h1>
+        <nav className="sf-breadcrumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span>{activeCategory ? <><Link to="/shop">Shop</Link><span aria-hidden="true">/</span><span aria-current="page">{activeCategory.name}</span></> : <span aria-current="page">{onSale ? 'Sale' : 'Shop'}</span>}</nav>
+        {onSale && sale && !term ? null : <h1 className="sf-display">{term ? 'Search results' : activeCategory ? activeCategory.name : onSale ? 'Sale' : 'Shop all'}</h1>}
         {!products.isPending && <p className="sf-muted">{total} {total === 1 ? 'product' : 'products'}</p>}
       </header>
 
       <div className="sf-pills" role="list" aria-label="Categories">
-        <Link role="listitem" className={`sf-pill ${!activeCategory ? 'active' : ''}`} to={`/shop${term ? `?search=${encodeURIComponent(term)}` : ''}`}>All</Link>
+        <Link role="listitem" className={`sf-pill ${!activeCategory && !onSale ? 'active' : ''}`} to={`/shop${term ? `?search=${encodeURIComponent(term)}` : ''}`}>All</Link>
+        {sale && <Link role="listitem" className={`sf-pill sf-pill--sale ${onSale ? 'active' : ''}`} to={SALE_HREF}>Sale <SaleTag percent={sale.percent} /></Link>}
         {allCategories.map((category) => (
-          <Link role="listitem" key={category.id} className={`sf-pill ${activeCategory?.id === category.id ? 'active' : ''}`} to={`/shop?categorySlug=${encodeURIComponent(category.slug)}`}>{category.name}</Link>
+          <Link role="listitem" key={category.id} className={`sf-pill ${activeCategory?.id === category.id ? 'active' : ''}`} to={categoryHref(category.slug)}>{category.name}</Link>
         ))}
       </div>
 
@@ -105,7 +117,7 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
       ) : products.isError && !products.data ? (
         <div className="sf-empty"><p>We couldn&apos;t load the shop.</p><span>Please check your connection and try again.</span><button className="sf-button" type="button" onClick={() => products.refetch()}>Try again</button></div>
       ) : list.length === 0 ? (
-        <div className="sf-empty"><p>No matches found.</p><span>Try a broader search or remove a filter.</span><button className="sf-button" type="button" onClick={() => { setSearch(''); setParams({}) }}>Clear filters</button></div>
+        <div className="sf-empty">{onSale && !sale ? <><p>This sale has ended.</p><span>New offers show up here as soon as they start.</span></> : <><p>No matches found.</p><span>Try a broader search or remove a filter.</span></>}<button className="sf-button" type="button" onClick={() => { setSearch(''); setParams({}) }}>{onSale && !sale ? 'Shop everything' : 'Clear filters'}</button></div>
       ) : (
         <>
           <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}</div>
@@ -141,5 +153,6 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
         <footer><button className="sf-button sf-button--ghost sf-button--block" type="button" onClick={() => { setParams({}); setFiltersOpen(false) }}>Clear all filters</button></footer>
       </aside>
     </div>
+    </>
   )
 }

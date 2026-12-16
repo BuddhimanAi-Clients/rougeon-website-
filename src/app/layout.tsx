@@ -7,7 +7,7 @@ import { Anton, Inter } from 'next/font/google'
 import { Providers } from './providers'
 import { StoreLayout } from '../components/StoreLayout'
 import { JsonLd } from '../components/seo/JsonLd'
-import { fetchCategories } from '../lib/server-api'
+import { fetchCategories, fetchCurrentSales } from '../lib/server-api'
 import { DEFAULT_OG_IMAGE, defaultOpenGraph, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, STORE, absoluteUrl } from '../lib/site'
 
 // Anton matches the brand's Impact-style headlines on every device (phones do not
@@ -62,13 +62,13 @@ const organization = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Server-rendered navigation: the category links are in the HTML for search engines.
-  const categories = (await fetchCategories()) ?? undefined
+  const [categories, sales] = await Promise.all([fetchCategories(), fetchCurrentSales()])
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <JsonLd data={organization} />
         <Providers>
-          <StoreLayout categories={categories}>{children}</StoreLayout>
+          <StoreLayout categories={categories ?? undefined} sales={sales}>{children}</StoreLayout>
         </Providers>
       </body>
     </html>

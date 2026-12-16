@@ -10,11 +10,15 @@ import { authClient } from '../lib/auth-client'
 import { apiRequest } from '../lib/api'
 import { useCart } from '../hooks/useCart'
 import { openCartDrawer } from '../lib/cart-drawer'
+import { SALE_HREF } from '../lib/sale'
+import { SaleBar } from './SaleBanner'
+import { SaleTag } from './Price'
 import type { ApiData, Category } from '../types/commerce'
+import type { CurrentSale } from '../types/sale'
 
 const ANNOUNCEMENTS = ['Delivery across Nepal', 'Cash on delivery available', 'Visit the store in Boudha, Kathmandu']
 
-export function StoreHeader({ initialCategories }: { initialCategories?: Category[] }) {
+export function StoreHeader({ initialCategories, sale }: { initialCategories?: Category[]; sale?: CurrentSale }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [term, setTerm] = useState('')
@@ -50,16 +54,19 @@ export function StoreHeader({ initialCategories }: { initialCategories?: Categor
 
   return (
     <>
-      <div className="sf-announcement" role="region" aria-label="Store information">
-        <div className="sf-announcement__track">
-          {[...ANNOUNCEMENTS, ...ANNOUNCEMENTS].map((text, index) => <span key={index} aria-hidden={index >= ANNOUNCEMENTS.length}>{text}<i aria-hidden="true">★</i></span>)}
+      {sale ? <SaleBar sale={sale} /> : (
+        <div className="sf-announcement" role="region" aria-label="Store information">
+          <div className="sf-announcement__track">
+            {[...ANNOUNCEMENTS, ...ANNOUNCEMENTS].map((text, index) => <span key={index} aria-hidden={index >= ANNOUNCEMENTS.length}>{text}<i aria-hidden="true">★</i></span>)}
+          </div>
         </div>
-      </div>
+      )}
       <header className="sf-header">
         <div className="sf-header__inner">
           <button className="sf-icon-button sf-header__menu" type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu /></button>
           <Link className="sf-logo sf-logo--mark" to="/" aria-label="ROGUEON home"><i className="brand-star" aria-hidden="true" /></Link>
           <nav className="sf-nav" aria-label="Primary navigation">
+            {sale && <Link className="sf-nav__sale" to={SALE_HREF}>Sale <SaleTag percent={sale.percent} /></Link>}
             <Link className={pathname === '/shop' ? 'active' : ''} to="/shop">Shop all</Link>
             {shopCategories.map((category) => <Link key={category.id} to={`/shop?categorySlug=${category.slug}`}>{category.name}</Link>)}
             <Link to="/#story">Our story</Link>
@@ -90,6 +97,7 @@ export function StoreHeader({ initialCategories }: { initialCategories?: Categor
           <button className="sf-icon-button" type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X /></button>
         </div>
         <nav className="sf-menu-drawer__nav" aria-label="Mobile navigation">
+          {sale && <Link className="sf-menu-drawer__sale" to={SALE_HREF}><span>Sale <SaleTag percent={sale.percent} /></span> <ArrowRight /></Link>}
           <Link to="/shop">Shop all <ArrowRight /></Link>
           {shopCategories.map((category) => <Link key={category.id} to={`/shop?categorySlug=${category.slug}`}>{category.name} <ArrowRight /></Link>)}
         </nav>

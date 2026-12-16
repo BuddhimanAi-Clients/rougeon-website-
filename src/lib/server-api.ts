@@ -1,6 +1,7 @@
 import 'server-only'
 import type { PaginatedProducts, Product } from '../types/catalog'
 import type { ApiData, Category } from '../types/commerce'
+import type { CurrentSale } from '../types/sale'
 
 // The Next.js server reads the public catalogue to render pages and SEO tags.
 // It never sends cookies, so the responses are the same for every visitor and
@@ -9,10 +10,12 @@ const API = (process.env.INTERNAL_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 
 
 /** How long a rendered catalogue page may be reused before it is refreshed. */
 export const CATALOG_REVALIDATE_SECONDS = 300
+/** The sale banner follows the admin panel more closely. */
+const SALES_REVALIDATE_SECONDS = 60
 
-async function get<T>(path: string): Promise<T | null> {
+async function get<T>(path: string, revalidate = CATALOG_REVALIDATE_SECONDS): Promise<T | null> {
   try {
-    const response = await fetch(`${API}${path}`, { next: { revalidate: CATALOG_REVALIDATE_SECONDS }, signal: AbortSignal.timeout(8_000) })
+    const response = await fetch(`${API}${path}`, { next: { revalidate }, signal: AbortSignal.timeout(8_000) })
     if (!response.ok) return null
     return (await response.json()) as T
   } catch {
@@ -35,6 +38,11 @@ export async function fetchProduct(slug: string): Promise<Product | null | undef
 
 export async function fetchCategories() {
   return (await get<ApiData<Category[]>>('/api/v1/categories'))?.data ?? null
+}
+
+export async function fetchCurrentSales() {
+  const sales = (await get<ApiData<CurrentSale[]>>('/api/v1/sales/current', SALES_REVALIDATE_SECONDS))?.data ?? []
+  return sales.filter((sale) => !sale.endsAt || new Date(sale.endsAt).getTime() > Date.now())
 }
 
 export async function fetchProducts(query: Record<string, string>) {

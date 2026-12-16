@@ -6,7 +6,8 @@ import { Link } from '../lib/router'
 import { apiRequest } from '../lib/api'
 import { cartQueryKey } from '../hooks/useCart'
 import { openCartDrawer } from '../lib/cart-drawer'
-import { bySize, formatPrice } from '../lib/format'
+import { bySize } from '../lib/format'
+import { Price, SaleTag } from './Price'
 import type { Product } from '../types/catalog'
 import type { ApiData, Cart } from '../types/commerce'
 
@@ -38,6 +39,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           {second && <img className="sf-card__img sf-card__img--hover" src={second} alt="" loading="lazy" decoding="async" />}
         </Link>
         <div className="sf-card__badges">
+          {product.sale && product.available && <SaleTag percent={product.sale.percent} />}
           {!product.available ? <span className="sf-badge sf-badge--dark">Sold out</span> : lowStock ? <span className="sf-badge">Low stock</span> : isNew ? <span className="sf-badge">New</span> : null}
         </div>
         {product.available && quickSizes.length > 0 && (
@@ -51,7 +53,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       </div>
       <div className="sf-card__info">
         <h3><Link to={href}>{product.name}</Link></h3>
-        <p className="sf-card__price">{hasRange ? 'From ' : ''}{formatPrice(product.minPrice)}</p>
+        <p className="sf-card__price"><Price price={product.minPrice} original={product.minOriginalPrice} prefix={hasRange ? 'From ' : ''} /></p>
         <p className="sf-card__meta">{product.category.name}{colours.length > 1 ? ` · ${colours.length} colours` : ''}</p>
       </div>
     </article>

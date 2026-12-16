@@ -11,6 +11,8 @@ import { authClient } from '../lib/auth-client'
 import type { Address, ApiData, CheckoutResult, DeliveryBranch, DeliveryType } from '../types/commerce'
 import { DeliveryAreaSelect, deliveryAreaLabel } from '../components/DeliveryAreaSelect'
 import { NEPAL_MOBILE_HINT, NEPAL_MOBILE_PATTERN, cleanPhone, emailSuggestion } from '../lib/contact-fields'
+import { Price } from '../components/Price'
+import { memberDiscount } from '../lib/sale'
 import { useDeliveryQuote } from '../hooks/useDelivery'
 
 type MembershipInfo = { eligibleNetSpend: string; tier: { name: string; discountPercent: string; activatedAt: string | null } | null; nextTier: { name: string; remaining: string } | null }
@@ -52,14 +54,15 @@ export function CheckoutPage() {
   })
   const membership = membershipProfile.data?.data && 'membership' in membershipProfile.data.data ? membershipProfile.data.data.membership : undefined
   const membershipRate = Number(membership?.tier?.discountPercent ?? 0)
-  // Products an administrator excluded from membership discounts stay at full price.
-  const membershipEligibleSubtotal = (cart.data?.items ?? []).reduce((sum, item) => item.product.membershipDiscountEligible === false ? sum : sum + Number(item.lineTotal), 0)
-  const membershipDiscountPreview = membershipEligibleSubtotal * membershipRate / 100
+  const membershipDiscountPreview = memberDiscount(cart.data?.items ?? [], membershipRate)
+  // Stops checkout when a sale starts or ends while this page is open. An API
+  // without sales support does not send `savings` and rejects the extra field.
+  const expectedSubtotal = cart.data?.savings === undefined ? {} : { expectedSubtotal: cart.data.subtotal }
 
   const checkout = useMutation({
     mutationFn: async () => (await apiRequest<ApiData<CheckoutResult>>('/api/v1/checkout', {
       method: 'POST',
-      body: JSON.stringify(session ? { shippingAddressId: selectedAddressId, paymentMethod, deliveryType } : { guest, paymentMethod, deliveryType }),
+      body: JSON.stringify({ ...(session ? { shippingAddressId: selectedAddressId } : { guest }), paymentMethod, deliveryType, ...expectedSubtotal }),
     })).data,
     onSuccess: (result) => {
       // Hand the result to the payment page so it shows at once, without a second request.
@@ -69,7 +72,7 @@ export function CheckoutPage() {
       void queryClient.invalidateQueries({ queryKey: ['orders'] })
       navigate(`/payment/${result.order.id}`)
     },
-    onError: (error: Error & { code?: string }) => { if (error.code === 'ADDRESS_CHANGED') queryClient.invalidateQueries({ queryKey: ['addresses'] }); if (error.code === 'CUSTOMER_PROFILE_REQUIRED') { navigate('/account?tab=profile&returnTo=%2Fcheckout'); return } toast.error(error.message) },
+    onError: (error: Error & { code?: string }) => { if (error.code === 'PRICES_CHANGED') queryClient.invalidateQueries({ queryKey: cartQueryKey }); if (error.code === 'ADDRESS_CHANGED') queryClient.invalidateQueries({ queryKey: ['addresses'] }); if (error.code === 'CUSTOMER_PROFILE_REQUIRED') { navigate('/account?tab=profile&returnTo=%2Fcheckout'); return } toast.error(error.message) },
   })
 
   // After a successful order the bag is empty on purpose; the payment page is next.
@@ -119,8 +122,8 @@ export function CheckoutPage() {
         </section>
         <aside className="order-summary checkout-summary">
           <p className="eyebrow">YOUR ORDER</p>
-          <div className="checkout-lines">{cart.data?.items.map((item) => <div key={item.id}><span>{item.qty} × {item.product.name}<small>{item.variant.size} / {item.variant.color}{membershipRate > 0 && item.product.membershipDiscountEligible === false ? ' · no member discount' : ''}</small></span><strong>{money.format(Number(item.lineTotal))}</strong></div>)}</div>
-          <dl><div><dt>Subtotal</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0))}</dd></div>{session && membership && <><div><dt>Membership</dt><dd>{membership.tier?.name ?? 'No membership'} · {membership.tier?.discountPercent ?? '0'}%</dd></div>{membershipDiscountPreview > 0 && <><div><dt>Member discount (estimated)</dt><dd>−{money.format(membershipDiscountPreview)}</dd></div><div><dt>Merchandise after discount</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0) - membershipDiscountPreview)}</dd></div></>}<div><dt>Eligible this year</dt><dd>{money.format(Number(membership.eligibleNetSpend ?? 0))}</dd></div>{membership.nextTier && <div><dt>Next tier</dt><dd>{membership.nextTier.name}: {money.format(Number(membership.nextTier.remaining))} to go</dd></div>}</>}<div><dt>{deliveryType === 'Door2Branch' ? 'Delivery (collect from branch)' : 'Delivery'}</dt><dd>{!deliveryBranch ? 'Choose delivery area' : deliveryFee !== null ? money.format(deliveryFee) : deliveryQuote.isError ? 'Unavailable right now' : 'Calculating…'}</dd></div>{deliveryFee !== null && <div className="delivery-total"><dt>{membershipDiscountPreview > 0 ? 'Total (estimated)' : 'Total'}</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0) - membershipDiscountPreview + deliveryFee)}</dd></div>}</dl>{deliveryBranch && deliveryQuote.isError && <small className="summary-note" role="alert">We could not calculate delivery right now. <button type="button" onClick={() => deliveryQuote.refetch()}>Try again</button></small>}
+          <div className="checkout-lines">{cart.data?.items.map((item) => <div key={item.id}><span>{item.qty} × {item.product.name}<small>{item.variant.size} / {item.variant.color}{membershipRate > 0 && item.product.membershipDiscountEligible === false ? ' · no member discount' : ''}</small></span><strong><Price price={item.lineTotal} original={item.variant.originalPrice && Number(item.variant.originalPrice) * item.qty} /></strong></div>)}</div>
+          <dl><div><dt>Subtotal</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0))}</dd></div>{Number(cart.data?.savings) > 0 && <div className="sf-savings"><dt>You save in the sale</dt><dd>{money.format(Number(cart.data?.savings))}</dd></div>}{session && membership && <><div><dt>Membership</dt><dd>{membership.tier?.name ?? 'No membership'} · {membership.tier?.discountPercent ?? '0'}%</dd></div>{membershipDiscountPreview > 0 && <><div><dt>Member discount (estimated)</dt><dd>−{money.format(membershipDiscountPreview)}</dd></div><div><dt>Merchandise after discount</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0) - membershipDiscountPreview)}</dd></div></>}<div><dt>Eligible this year</dt><dd>{money.format(Number(membership.eligibleNetSpend ?? 0))}</dd></div>{membership.nextTier && <div><dt>Next tier</dt><dd>{membership.nextTier.name}: {money.format(Number(membership.nextTier.remaining))} to go</dd></div>}</>}<div><dt>{deliveryType === 'Door2Branch' ? 'Delivery (collect from branch)' : 'Delivery'}</dt><dd>{!deliveryBranch ? 'Choose delivery area' : deliveryFee !== null ? money.format(deliveryFee) : deliveryQuote.isError ? 'Unavailable right now' : 'Calculating…'}</dd></div>{deliveryFee !== null && <div className="delivery-total"><dt>{membershipDiscountPreview > 0 ? 'Total (estimated)' : 'Total'}</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0) - membershipDiscountPreview + deliveryFee)}</dd></div>}</dl>{deliveryBranch && deliveryQuote.isError && <small className="summary-note" role="alert">We could not calculate delivery right now. <button type="button" onClick={() => deliveryQuote.refetch()}>Try again</button></small>}
           <button className="solid-button" type="submit" disabled={checkout.isPending || setAddressArea.isPending || (Boolean(session) && (!selectedAddressId || (membershipProfile.data?.data !== undefined && !('id' in membershipProfile.data.data))))}>{checkout.isPending ? 'Placing order…' : paymentMethod === 'cod' ? 'Place order & pay advance' : 'Place order & pay'} <ArrowRight /></button>
           <small>Your order is confirmed once we verify your payment.</small>
         </aside>

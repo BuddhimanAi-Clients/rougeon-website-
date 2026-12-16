@@ -68,6 +68,7 @@ function productJsonLd(product: Product) {
     sku: variant.sku,
     price: Number(variant.price).toFixed(2),
     priceCurrency: 'NPR',
+    ...(variant.originalPrice && product.sale?.endsAt ? { priceValidUntil: product.sale.endsAt } : {}),
     availability: variant.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     itemCondition: 'https://schema.org/NewCondition',
     url,
