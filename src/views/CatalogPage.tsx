@@ -11,7 +11,7 @@ import { SalePanel } from '../components/SaleBanner'
 import { useCurrentSale } from '../hooks/useSales'
 import { apiRequest } from '../lib/api'
 import { formatPrice } from '../lib/format'
-import { SALE_HREF, cutoutPhoto } from '../lib/sale'
+import { SALE_HREF } from '../lib/sale'
 import type { PaginatedProducts } from '../types/catalog'
 import type { ApiData, Category } from '../types/commerce'
 
@@ -76,7 +76,7 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
 
   return (
     <>
-    {onSale && sale && !term && <SalePanel sale={sale} image={cutoutPhoto(list)} heading="h1" cta={false} />}
+    {onSale && sale && !term && <SalePanel sale={sale} heading="h1" cta={false} />}
     <div className="sf-collection">
       <header className="sf-collection__head">
         <nav className="sf-breadcrumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span>{activeCategory ? <><Link to="/shop">Shop</Link><span aria-hidden="true">/</span><span aria-current="page">{activeCategory.name}</span></> : <span aria-current="page">{onSale ? 'Sale' : 'Shop'}</span>}</nav>

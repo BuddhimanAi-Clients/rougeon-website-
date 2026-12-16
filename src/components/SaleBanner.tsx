@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight } from 'lucide-react'
 import { Link } from '../lib/router'
 import { apiRequest } from '../lib/api'
-import { SALE_HREF, cutoutPhoto, saleEnds, saleOffer } from '../lib/sale'
+import { SALE_HREF, saleEnds, saleOffer } from '../lib/sale'
 import { ProductCard } from './ProductCard'
 import { SaleCountdown } from './SaleCountdown'
 import type { PaginatedProducts } from '../types/catalog'
@@ -22,25 +22,28 @@ export function SaleBar({ sale }: { sale: CurrentSale }) {
   )
 }
 
-/** The panel shared by the home page and the sale page: the percentage in huge type with a garment in front of it. */
-export function SalePanel({ sale, image, heading: Heading, cta }: { sale: CurrentSale; image?: string; heading: 'h1' | 'h2'; cta: boolean }) {
+/** The panel shared by the home page and the sale page: the percentage in huge type beside a campaign photo chosen by the theme. */
+export function SalePanel({ sale, heading: Heading, cta }: { sale: CurrentSale; heading: 'h1' | 'h2'; cta: boolean }) {
   return (
     <div className="sf-sale-panel" data-sale-theme={sale.theme}>
-      <div className="sf-sale-panel__figure" aria-hidden="true">
-        <span>{sale.percent}<em>%</em></span>
-        {image && <img src={image} alt="" decoding="async" />}
-      </div>
+      <img className="sf-sale-panel__photo" src={`/media/sale/${sale.theme}.jpg`} alt="" decoding="async" />
       <div className="sf-sale-panel__copy">
         <Heading className="sf-display">{sale.name}</Heading>
-        <p className="sf-sale-panel__offer">{saleOffer(sale)}</p>
-        {sale.headline && <p className="sf-sale-panel__headline">{sale.headline}</p>}
-        {sale.endsAt && (
-          <div className="sf-sale-panel__time">
-            {sale.showCountdown && <SaleCountdown endsAt={sale.endsAt} />}
-            <small>{saleEnds(sale.endsAt)}</small>
-          </div>
-        )}
-        {cta && <Link className="sf-button sf-sale-panel__cta" to={SALE_HREF}>Shop the sale <ArrowRight /></Link>}
+        <p className="sr-only">{saleOffer(sale)}</p>
+        <p className="sf-sale-panel__figure" aria-hidden="true">
+          <span>{sale.percent}</span>
+          <span><em>%</em><b>Off</b></span>
+        </p>
+        <p className="sf-sale-panel__headline"><strong>{sale.coversEverything ? 'On everything.' : 'On selected styles.'}</strong> {sale.headline}</p>
+        <div className="sf-sale-panel__foot">
+          {sale.endsAt && (
+            <div className="sf-sale-panel__time">
+              {sale.showCountdown && <SaleCountdown endsAt={sale.endsAt} />}
+              <small>{saleEnds(sale.endsAt)}</small>
+            </div>
+          )}
+          {cta && <Link className="sf-button sf-sale-panel__cta" to={SALE_HREF}>Shop the sale <ArrowRight /></Link>}
+        </div>
       </div>
     </div>
   )
@@ -54,7 +57,7 @@ export function HomeSale({ sale }: { sale: CurrentSale }) {
   const list = products.data?.data ?? []
   return (
     <section aria-label={`${sale.name} sale`}>
-      <SalePanel sale={sale} image={cutoutPhoto(list)} heading="h2" cta />
+      <SalePanel sale={sale} heading="h2" cta />
       {list.length > 0 && (
         <div className="sf-section sf-sale-rail">
           <div className="sf-grid">{list.map((product) => <ProductCard product={product} key={product.id} />)}</div>

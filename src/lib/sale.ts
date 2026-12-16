@@ -1,4 +1,3 @@
-import type { Product } from '../types/catalog'
 import type { CurrentSale } from '../types/sale'
 import type { CartItem } from '../types/commerce'
 
@@ -12,11 +11,6 @@ export function saleEnds(endsAt: string) {
 
 export function saleOffer(sale: CurrentSale) {
   return `${sale.percent}% off ${sale.coversEverything ? 'everything' : 'selected styles'}`
-}
-
-/** The first photo without a background; a plain JPG would cover the big number with a rectangle. */
-export function cutoutPhoto(products: Product[]) {
-  return products.flatMap((product) => product.images).find((image) => /\.(png|webp)(\?|$)/i.test(image))
 }
 
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100
