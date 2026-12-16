@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from '../components/Img'
 import { useSitePhoto } from '../lib/site-images'
 import { useEffect, useState } from 'react'
 import { ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react'
@@ -161,7 +162,7 @@ export function AuthPage() {
 
   return (
     <div className="auth-page">
-      <section className="auth-art auth-art--photo" aria-hidden="true"><img src={photo('auth-photo')} alt="" /><p>Track orders · Save your wishlist</p></section>
+      <section className="auth-art auth-art--photo" aria-hidden="true"><Img size="full" sizes="50vw" src={photo('auth-photo')} alt="" /><p>Track orders · Save your wishlist</p></section>
       <section className="auth-panel">
         <div className="auth-panel-inner">
           <p className="eyebrow">Secure account access</p>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from './Img'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight } from 'lucide-react'
 import { Link } from '../lib/router'
@@ -28,7 +29,7 @@ export function SalePanel({ sale, heading: Heading, cta }: { sale: CurrentSale; 
   const photo = useSitePhoto()
   return (
     <div className="sf-sale-panel" data-sale-theme={sale.theme}>
-      <img className="sf-sale-panel__photo" src={photo(`sale-${sale.theme}`)} alt="" decoding="async" />
+      <Img size="full" sizes="(max-width: 760px) 100vw, 50vw" className="sf-sale-panel__photo" src={photo(`sale-${sale.theme}`)} alt="" decoding="async" />
       <div className="sf-sale-panel__copy">
         <Heading className="sf-display">{sale.name}</Heading>
         <p className="sr-only">{saleOffer(sale)}</p>

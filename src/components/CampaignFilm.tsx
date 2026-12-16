@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from './Img'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { X } from 'lucide-react'
 import { FILMS } from '../lib/films'
@@ -93,7 +94,7 @@ function HeroPlayer({ suspended, custom }: { suspended: boolean; custom: string 
     <>
       {/* The film layer sits under the gradient and the text. On desktop the vertical film stands right, blending into a blurred backdrop made from the same footage. */}
       <div className="sf-hero__media">
-        <img className="sf-hero__ambient" src={photo('home-hero-backdrop')} alt="" aria-hidden="true" />
+        <Img size="small" className="sf-hero__ambient" src={photo('home-hero-backdrop')} alt="" aria-hidden="true" />
         <div className="sf-hero__frame">
           <video ref={video} className="sf-hero__film" muted loop playsInline preload={allowed ? 'auto' : 'none'} poster={posterFor(photo('home-hero-poster'), custom)} aria-hidden="true">
             <FilmSources custom={custom} />

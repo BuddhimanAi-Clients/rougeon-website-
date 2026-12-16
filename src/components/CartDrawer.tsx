@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from './Img'
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -75,7 +76,7 @@ export function CartDrawer() {
               {items.map((item) => (
                 <li className="sf-cart-line" key={item.id}>
                   <Link className="sf-cart-line__image" to={`/products/${item.product.slug}`} onClick={closeCartDrawer}>
-                    {item.product.images[0] ? <img src={item.product.images[0]} alt="" /> : <span aria-hidden="true">R</span>}
+                    {item.product.images[0] ? <Img size="small" src={item.product.images[0]} alt="" /> : <span aria-hidden="true">R</span>}
                   </Link>
                   <div className="sf-cart-line__body">
                     <div className="sf-cart-line__top">

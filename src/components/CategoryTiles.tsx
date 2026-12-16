@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from './Img'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -88,7 +89,7 @@ export function CategoryTiles({ categories }: { categories: Category[] }) {
       <div className="category-tiles" ref={rail} onScroll={measure}>
         {tiles.map(({ category, image }, index) => (
           <Link className="category-tile" style={{ '--reveal-delay': `${Math.min(index, 3) * 90}ms` } as CSSProperties} data-reveal to={`/shop?categorySlug=${encodeURIComponent(category.slug)}`} key={category.id}>
-            <img src={image} alt="" loading="lazy" draggable={false} />
+            <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" src={image} alt="" loading="lazy" draggable={false} />
             <span className="category-tile-label">
               <strong>{category.name}</strong>
               <em>Shop now <ArrowRight aria-hidden="true" /></em>
@@ -96,7 +97,7 @@ export function CategoryTiles({ categories }: { categories: Category[] }) {
           </Link>
         ))}
         <Link className="category-tile" data-reveal to="/shop">
-          <img src={allImage} alt="" loading="lazy" draggable={false} />
+          <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" src={allImage} alt="" loading="lazy" draggable={false} />
           <span className="category-tile-label">
             <strong>Shop all</strong>
             <em>View everything <ArrowRight aria-hidden="true" /></em>

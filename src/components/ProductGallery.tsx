@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from './Img'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -56,7 +57,7 @@ export function ProductGallery({ images, name }: Props) {
         <div className="carousel-track" ref={track} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={count > 1 ? 0 : -1}>
           {images.map((image, index) => (
             <div className="carousel-slide" key={image} aria-hidden={index !== active}>
-              <img src={image} alt={`${name} view ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} draggable={false} />
+              <Img size="full" sizes="(max-width: 900px) 100vw, 55vw" src={image} alt={`${name} view ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} draggable={false} />
             </div>
           ))}
         </div>
@@ -71,7 +72,7 @@ export function ProductGallery({ images, name }: Props) {
         <div className="carousel-thumbs">
           {images.map((image, index) => (
             <button type="button" className={index === active ? 'active' : ''} aria-label={`Show photo ${index + 1}`} aria-current={index === active} onClick={() => goTo(index)} key={image}>
-              <img src={image} alt="" loading="lazy" draggable={false} />
+              <Img size="thumb" src={image} alt="" loading="lazy" draggable={false} />
             </button>
           ))}
         </div>

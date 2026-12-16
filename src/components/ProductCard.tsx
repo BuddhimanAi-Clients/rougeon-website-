@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from './Img'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Link } from '../lib/router'
@@ -35,8 +36,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     <article className={`sf-card ${!product.available ? 'is-sold-out' : ''}`}>
       <div className="sf-card__media">
         <Link to={href} tabIndex={-1} aria-hidden="true">
-          {first ? <img className="sf-card__img" src={first} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" /> : <span className="sf-card__fallback">R</span>}
-          {second && <img className="sf-card__img sf-card__img--hover" src={second} alt="" loading="lazy" decoding="async" />}
+          {first ? <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" className="sf-card__img" src={first} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" /> : <span className="sf-card__fallback">R</span>}
+          {second && <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" className="sf-card__img sf-card__img--hover" src={second} alt="" loading="lazy" decoding="async" />}
         </Link>
         <div className="sf-card__badges">
           {product.sale && product.available && <SaleTag percent={product.sale.percent} />}

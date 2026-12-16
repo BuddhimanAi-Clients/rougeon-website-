@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from '../components/Img'
 import { useCallback, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Banknote, MapPin, QrCode, Truck } from 'lucide-react'
@@ -76,7 +77,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
           <div className="sf-categories">
             {tiles.map(({ category, image }) => (
               <Link className="sf-category" to={`/shop?categorySlug=${encodeURIComponent(category.slug)}`} key={category.id}>
-                <img src={image} alt="" loading="lazy" decoding="async" />
+                <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" src={image} alt="" loading="lazy" decoding="async" />
                 <span><strong>{category.name}</strong><em>Shop now <ArrowRight aria-hidden="true" /></em></span>
               </Link>
             ))}
@@ -112,7 +113,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
 
       <section className="sf-editorial" aria-labelledby="lookbook-title">
         <Link className="sf-editorial__main" to="/shop" aria-label="Shop the lookbook">
-          <img src={photo('home-lookbook-main')} alt="Model lying on a quilted surface in a ROGUEON tee and wide-leg denim" loading="lazy" />
+          <Img size="full" sizes="(max-width: 760px) 100vw, 50vw" src={photo('home-lookbook-main')} alt="Model lying on a quilted surface in a ROGUEON tee and wide-leg denim" loading="lazy" />
         </Link>
         <div className="sf-editorial__copy">
           <p className="sf-eyebrow">Lookbook</p>
@@ -120,14 +121,14 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
           <p>Heavyweight fabrics, oversized cuts and graphics that age with you. Built to be lived in, from the first wear to the hundredth.</p>
           <Link className="sf-button" to="/shop">Shop the collection <ArrowRight /></Link>
           <div className="sf-editorial__pair">
-            <img src={photo('home-lookbook-left')} alt="Model seated in a green ROGUEON knit" loading="lazy" />
-            <img src={photo('home-lookbook-right')} alt="Back view of a grey ROGUEON hoodie" loading="lazy" />
+            <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" src={photo('home-lookbook-left')} alt="Model seated in a green ROGUEON knit" loading="lazy" />
+            <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" src={photo('home-lookbook-right')} alt="Back view of a grey ROGUEON hoodie" loading="lazy" />
           </div>
         </div>
       </section>
 
       <section className="sf-story" id="story" aria-labelledby="story-title">
-        <div className="sf-story__photo"><img src={photo('home-story')} alt="" loading="lazy" /></div>
+        <div className="sf-story__photo"><Img size="full" sizes="(max-width: 760px) 100vw, 50vw" src={photo('home-story')} alt="" loading="lazy" /></div>
         <div className="sf-story__copy">
           <p className="sf-eyebrow sf-eyebrow--light">The ROGUEON syndicate</p>
           <h2 id="story-title" className="sf-display">Not made<br />to blend in.</h2>
@@ -143,7 +144,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
         </div>
         <div className="sf-social__grid">
           {([1, 2, 3, 4, 5, 6] as const).map((n) => (
-            <a href={STORE.instagram} target="_blank" rel="noreferrer" key={n} aria-label="View on Instagram"><img src={photo(`home-street-${n}`)} alt="" loading="lazy" decoding="async" /></a>
+            <a href={STORE.instagram} target="_blank" rel="noreferrer" key={n} aria-label="View on Instagram"><Img size="small" src={photo(`home-street-${n}`)} alt="" loading="lazy" decoding="async" /></a>
           ))}
         </div>
       </section>
