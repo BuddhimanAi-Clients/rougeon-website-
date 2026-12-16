@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Banknote, MapPin, QrCode, Truck } from 'lucide-react'
 import { Link } from '../lib/router'
 import { assignImages } from '../components/CategoryTiles'
-import { FilmModal, FilmPreview, HeroLoop, WatchFilmButton } from '../components/CampaignFilm'
+import { FilmModal, FilmPreview, HeroLoop } from '../components/CampaignFilm'
 import { ProductCard } from '../components/ProductCard'
 import { HomeSale } from '../components/SaleBanner'
 import { useCurrentSale } from '../hooks/useSales'
@@ -105,7 +105,6 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
           <h2 id="film-title" className="sf-display"><span className="sf-filmband__title-wide">Shot in the rain.<br />Made for the street.</span><span className="sf-filmband__title-phone">Break<br />Rules<br />Repeat</span></h2>
           <p>Reflective logos, water-beaded shells and hoods up against the weather. Turn the sound on.</p>
           <div className="sf-filmband__ctas">
-            <WatchFilmButton onOpen={openFilm} />
             <Link className="sf-link sf-link--light" to="/shop">Shop the collection <ArrowRight /></Link>
           </div>
         </div>

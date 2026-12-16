@@ -202,17 +202,6 @@ export function FilmPreview({ onOpen, suspended }: { onOpen: (trigger: HTMLEleme
   )
 }
 
-/** The trigger: a round play mark, the label and the running time. */
-export function WatchFilmButton({ onOpen, className = '' }: { onOpen: (trigger: HTMLElement) => void; className?: string }) {
-  return (
-    <button type="button" className={`sf-watch ${className}`} onClick={(event) => onOpen(event.currentTarget)}>
-      <span className="sf-watch__mark" aria-hidden="true"><Play /></span>
-      <span className="sf-watch__label">Watch the film</span>
-      <span className="sf-watch__time">{FILMS.full.length}</span>
-    </button>
-  )
-}
-
 /**
  * The full film with sound, over a dark backdrop. Escape or ✕ closes it and
  * focus returns to the button that opened it. At the end it offers the shop.
