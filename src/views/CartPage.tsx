@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from '../components/Img'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
@@ -53,7 +54,7 @@ export function CartPage() {
             <div className="cart-list-head"><span>{cart.data.itemCount} {cart.data.itemCount === 1 ? 'item' : 'items'}</span><button type="button" className={confirmClear ? 'confirming' : ''} onClick={() => { if (confirmClear) clear.mutate(); else setConfirmClear(true) }} onBlur={() => setConfirmClear(false)} disabled={clear.isPending}>{confirmClear ? 'Tap again to clear' : 'Clear bag'}</button></div>
             {cart.data.items.map((item) => (
               <article className="cart-line" key={item.id}>
-                <Link className="cart-line-image" to={`/products/${item.product.slug}`}>{item.product.images[0] ? <img src={item.product.images[0]} alt={item.product.name} /> : <span>R</span>}</Link>
+                <Link className="cart-line-image" to={`/products/${item.product.slug}`}>{item.product.images[0] ? <Img size="small" src={item.product.images[0]} alt={item.product.name} /> : <span>R</span>}</Link>
                 <div className="cart-line-copy"><p>{item.product.category.name}</p><h2><Link to={`/products/${item.product.slug}`}>{item.product.name}</Link></h2><span>Size {item.variant.size.toUpperCase()} / {item.variant.color}</span>{item.product.sale && <em className="sf-sale-note">{item.product.sale.name}, {item.product.sale.percent}% off</em>}{!item.variant.available && <strong>Only {item.variant.stockQty} units are currently available</strong>}</div>
                 <div className="quantity-stepper"><button type="button" aria-label="Decrease quantity" disabled={item.qty <= 1 || update.isPending} onClick={() => update.mutate({ id: item.id, qty: item.qty - 1 })}><Minus /></button><span>{item.qty}</span><button type="button" aria-label="Increase quantity" disabled={update.isPending} onClick={() => { if (item.qty >= item.variant.stockQty) toast.error(`Only ${item.variant.stockQty} units are available`); else update.mutate({ id: item.id, qty: item.qty + 1 }) }}><Plus /></button></div>
                 <strong className="cart-line-total"><Price price={item.lineTotal} original={item.variant.originalPrice && Number(item.variant.originalPrice) * item.qty} /></strong>

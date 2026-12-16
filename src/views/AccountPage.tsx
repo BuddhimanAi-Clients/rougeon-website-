@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from '../components/Img'
 import { Price } from '../components/Price'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -56,7 +57,7 @@ export function AccountPage() {
           {!addresses.isPending && !addresses.data?.length && !showAddressForm && <div className="inline-empty"><MapPin /><p>No saved addresses.</p></div>}
         </section>
       ) : (
-        <section className="account-section"><div className="account-section-head"><div><p>SAVED FOR LATER</p><h2>Your wishlist</h2></div></div>{wishlist.data?.length ? <div className="wishlist-grid">{wishlist.data.map((item) => <article key={item.id}><Link className="wishlist-image" to={`/products/${item.product.slug}`}>{item.product.images[0] ? <img src={item.product.images[0]} alt={item.product.name} /> : <span>R</span>}</Link><div><p>{item.variant.size} / {item.variant.color}</p><h3>{item.product.name}</h3><strong><Price price={item.variant.price} original={item.variant.originalPrice} /></strong></div><button type="button" aria-label={`Remove ${item.product.name} from wishlist`} onClick={() => removeWishlist.mutate(item.variant.id)}><Heart fill="currentColor" /></button></article>)}</div> : !wishlist.isPending && <div className="inline-empty"><Heart /><p>Your wishlist is empty.</p><Link to="/shop">Browse products</Link></div>}</section>
+        <section className="account-section"><div className="account-section-head"><div><p>SAVED FOR LATER</p><h2>Your wishlist</h2></div></div>{wishlist.data?.length ? <div className="wishlist-grid">{wishlist.data.map((item) => <article key={item.id}><Link className="wishlist-image" to={`/products/${item.product.slug}`}>{item.product.images[0] ? <Img size="small" src={item.product.images[0]} alt={item.product.name} /> : <span>R</span>}</Link><div><p>{item.variant.size} / {item.variant.color}</p><h3>{item.product.name}</h3><strong><Price price={item.variant.price} original={item.variant.originalPrice} /></strong></div><button type="button" aria-label={`Remove ${item.product.name} from wishlist`} onClick={() => removeWishlist.mutate(item.variant.id)}><Heart fill="currentColor" /></button></article>)}</div> : !wishlist.isPending && <div className="inline-empty"><Heart /><p>Your wishlist is empty.</p><Link to="/shop">Browse products</Link></div>}</section>
       )}
     </div>
   )

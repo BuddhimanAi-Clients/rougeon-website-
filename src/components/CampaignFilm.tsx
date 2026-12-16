@@ -1,8 +1,8 @@
 'use client'
 
+import { Img } from './Img'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Pause, Play, RotateCcw, X } from 'lucide-react'
-import { Link } from '../lib/router'
+import { X } from 'lucide-react'
 import { FILMS } from '../lib/films'
 import { useSitePhoto, useSiteVideo } from '../lib/site-images'
 
@@ -29,8 +29,8 @@ function useMotionAllowed() {
  * Muted, inline autoplay that every browser allows (Chrome, Safari on iPhone,
  * Firefox, Edge, Brave): the video starts muted and plays only while at least
  * a quarter of it is on screen. If the browser still refuses (iPhone Low Power
- * Mode, or a browser set to block all autoplay), `blocked` is true and the
- * caller shows a play button instead.
+ * Mode, or a browser set to block all autoplay), the first touch or click
+ * anywhere on the page starts it. No video has a pause or play button.
  */
 function useMutedAutoplay(video: React.RefObject<HTMLVideoElement | null>, active: boolean) {
   const allowed = useMotionAllowed()
@@ -52,7 +52,15 @@ function useMutedAutoplay(video: React.RefObject<HTMLVideoElement | null>, activ
     if (element.paused) element.play().then(() => setBlocked(false)).catch((error) => { if (isBlocked(error)) setBlocked(true) })
   }, [video, allowed, active, inView])
 
-  return { allowed, blocked }
+  useEffect(() => {
+    if (!blocked || !active || !inView) return
+    const start = () => { video.current?.play().then(() => setBlocked(false)).catch(() => undefined) }
+    const events = ['touchend', 'click'] as const
+    events.forEach((name) => document.addEventListener(name, start))
+    return () => events.forEach((name) => document.removeEventListener(name, start))
+  }, [video, blocked, active, inView])
+
+  return { allowed }
 }
 
 /** The admin's video when there is one; otherwise phones get the 540p file (about 2.4 MB) and larger screens the 720p one. */
@@ -68,70 +76,9 @@ function FilmSources({ custom }: { custom: string | null }) {
   )
 }
 
-/** Pause and play for the film band's muted, autoplaying film. */
-function useFilmControls(suspended: boolean) {
-  const video = useRef<HTMLVideoElement>(null)
-  const [paused, setPaused] = useState(false)
-  const { allowed, blocked } = useMutedAutoplay(video, !suspended && !paused)
-  const stopped = paused || blocked
-  function togglePause() {
-    if (blocked) video.current?.play().catch(() => undefined)
-    setPaused(!stopped)
-  }
-  return [video, { allowed, stopped, togglePause }] as const
-}
-
-/** How long the controls stay after the last movement while the film plays with sound. */
-const CONTROLS_IDLE_MS = 2600
-
-/**
- * The film band's pause button. While the film plays it fades out after a
- * moment of stillness, and comes back when the pointer moves over the film,
- * on a tap, or on keyboard focus. While paused it stays.
- */
-function FilmControls({ className, controls }: { className: string; controls: ReturnType<typeof useFilmControls>[1] }) {
-  const box = useRef<HTMLDivElement>(null)
-  const [idle, setIdle] = useState(false)
-  const autoHide = controls.allowed && !controls.stopped
-
-  useEffect(() => {
-    const area = box.current?.parentElement
-    if (!autoHide || !area) return
-    let timer = window.setTimeout(() => setIdle(true), CONTROLS_IDLE_MS)
-    const wake = () => {
-      setIdle(false)
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => setIdle(true), CONTROLS_IDLE_MS)
-    }
-    // Only a mouse leaving hides them at once; a finger 'leaves' after every tap.
-    const sleep = (event: PointerEvent) => { if (event.pointerType !== 'mouse') return; window.clearTimeout(timer); setIdle(true) }
-    area.addEventListener('pointermove', wake)
-    area.addEventListener('pointerdown', wake)
-    area.addEventListener('pointerleave', sleep)
-    return () => {
-      window.clearTimeout(timer)
-      area.removeEventListener('pointermove', wake)
-      area.removeEventListener('pointerdown', wake)
-      area.removeEventListener('pointerleave', sleep)
-      setIdle(false)
-    }
-  }, [autoHide])
-
-  if (!controls.allowed) return null
-  const { stopped, togglePause } = controls
-  return (
-    <div ref={box} className={`${className} ${autoHide && idle ? 'is-idle' : ''}`}>
-      <button type="button" className="sf-hero__pause" onClick={togglePause} aria-label={stopped ? 'Play video' : 'Pause video'}>
-        {stopped ? <Play /> : <Pause />}
-      </button>
-    </div>
-  )
-}
-
 /**
  * The hero film: muted, looping, no controls. It pauses off screen and while
- * the full film is open. If the browser refuses autoplay (iPhone Low Power
- * Mode), the first touch or click anywhere on the page starts it.
+ * the full film is open.
  */
 export function HeroLoop({ suspended }: { suspended: boolean }) {
   // A <video> does not pick up new sources by itself, so a new file gets a new player.
@@ -142,19 +89,12 @@ export function HeroLoop({ suspended }: { suspended: boolean }) {
 function HeroPlayer({ suspended, custom }: { suspended: boolean; custom: string | null }) {
   const video = useRef<HTMLVideoElement>(null)
   const photo = useSitePhoto()
-  const { allowed, blocked } = useMutedAutoplay(video, !suspended)
-  useEffect(() => {
-    if (!blocked || suspended) return
-    const start = () => { video.current?.play().catch(() => undefined) }
-    const events = ['touchend', 'click'] as const
-    events.forEach((name) => document.addEventListener(name, start, { once: true }))
-    return () => events.forEach((name) => document.removeEventListener(name, start))
-  }, [blocked, suspended])
+  const { allowed } = useMutedAutoplay(video, !suspended)
   return (
     <>
       {/* The film layer sits under the gradient and the text. On desktop the vertical film stands right, blending into a blurred backdrop made from the same footage. */}
       <div className="sf-hero__media">
-        <img className="sf-hero__ambient" src={photo('home-hero-backdrop')} alt="" aria-hidden="true" />
+        <Img size="small" className="sf-hero__ambient" src={photo('home-hero-backdrop')} alt="" aria-hidden="true" />
         <div className="sf-hero__frame">
           <video ref={video} className="sf-hero__film" muted loop playsInline preload={allowed ? 'auto' : 'none'} poster={posterFor(photo('home-hero-poster'), custom)} aria-hidden="true">
             <FilmSources custom={custom} />
@@ -172,8 +112,7 @@ function posterFor(still: string, custom: string | null) {
 
 /**
  * The film band's picture: the film itself, muted, playing while on screen,
- * with a pause button. The rest of the picture opens the
- * full film with sound.
+ * Tapping the picture opens the full film.
  */
 export function FilmPreview(props: { onOpen: (trigger: HTMLElement) => void; suspended: boolean }) {
   const custom = useSiteVideo('home-film-preview-video')
@@ -181,22 +120,22 @@ export function FilmPreview(props: { onOpen: (trigger: HTMLElement) => void; sus
 }
 
 function FilmPreviewPlayer({ onOpen, suspended, custom }: { onOpen: (trigger: HTMLElement) => void; suspended: boolean; custom: string | null }) {
-  const [video, controls] = useFilmControls(suspended)
+  const video = useRef<HTMLVideoElement>(null)
+  useMutedAutoplay(video, !suspended)
   const photo = useSitePhoto()
   return (
     <div className="sf-filmband__poster">
       <video ref={video} muted loop playsInline preload="none" poster={posterFor(photo('home-film-poster'), custom)} aria-hidden="true" tabIndex={-1}>
         <FilmSources custom={custom} />
       </video>
-      <button type="button" className="sf-filmband__open" onClick={(event) => onOpen(event.currentTarget)} aria-label="Watch the ROGUEON campaign film with sound" />
-      <FilmControls className="sf-filmband__controls" controls={controls} />
+      <button type="button" className="sf-filmband__open" onClick={(event) => onOpen(event.currentTarget)} aria-label="Watch the ROGUEON campaign film" />
     </div>
   )
 }
 
 /**
- * The full film with sound, over a dark backdrop. Escape or ✕ closes it and
- * focus returns to the button that opened it. At the end it offers the shop.
+ * The full film over a dark backdrop: muted, looping, no player controls.
+ * Escape or ✕ closes it and focus returns to the button that opened it.
  */
 export function FilmModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   // Mounted fresh on every open, so the player always starts from the beginning.
@@ -208,44 +147,27 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
   const photo = useSitePhoto()
   const custom = useSiteVideo('home-film-video')
   const closeButton = useRef<HTMLButtonElement>(null)
-  const [playing, setPlaying] = useState(false)
-  const [progress, setProgress] = useState(0)
-  const [ended, setEnded] = useState(false)
 
   useEffect(() => {
     document.documentElement.classList.add('scroll-locked')
     closeButton.current?.focus()
     const element = video.current
+    const start = () => { element?.play().catch(() => undefined) }
     if (element) {
-      element.muted = false
-      // Pressing "Watch" is a user gesture, so sound is allowed; fall back to muted if the browser says no.
-      element.play().catch((error) => { if (!isBlocked(error)) return; element.muted = true; element.play().catch(() => undefined) })
+      element.muted = true
+      start()
     }
+    // If the browser refused autoplay, a tap on the film starts it.
+    element?.addEventListener('click', start)
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
       document.documentElement.classList.remove('scroll-locked')
+      element?.removeEventListener('click', start)
       element?.pause()
     }
   }, [onClose])
-
-  function toggle() {
-    const element = video.current
-    if (!element) return
-    if (ended) { element.currentTime = 0; setEnded(false) }
-    // There is no sound button, so a tap on play also restores sound if the browser had muted it.
-    if (element.paused) { element.muted = false; element.play().catch(() => undefined) }
-    else element.pause()
-  }
-
-  function seek(event: React.PointerEvent<HTMLDivElement>) {
-    const element = video.current
-    if (!element || !element.duration) return
-    const box = event.currentTarget.getBoundingClientRect()
-    element.currentTime = Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1) * element.duration
-    setEnded(false)
-  }
 
   return (
     <div className="sf-film" role="dialog" aria-modal="true" aria-label="ROGUEON campaign film">
@@ -256,29 +178,12 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
           className="sf-film__video"
           src={custom ?? FILMS.full.mp4}
           poster={posterFor(photo('home-film-poster'), custom)}
+          autoPlay
+          muted
+          loop
           playsInline
           preload="auto"
-          onClick={toggle}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onEnded={() => { setEnded(true); setPlaying(false) }}
-          onTimeUpdate={(event) => { const element = event.currentTarget; if (element.duration) setProgress(element.currentTime / element.duration) }}
         />
-        {!playing && !ended && <button type="button" className="sf-film__bigplay" onClick={toggle} aria-label="Play film"><Play /></button>}
-        {ended && (
-          <div className="sf-film__end">
-            <p>Break ★ Rules ★ Repeat</p>
-            <Link className="sf-button sf-button--light" to="/shop" onClick={onClose}>Shop the collection</Link>
-            <button type="button" className="sf-film__again" onClick={toggle}><RotateCcw aria-hidden="true" /> Watch again</button>
-          </div>
-        )}
-        <div className="sf-film__bar">
-          <button type="button" onClick={toggle} aria-label={playing ? 'Pause film' : 'Play film'}>{playing ? <Pause /> : <Play />}</button>
-          <div className="sf-film__progress" onPointerDown={seek} role="slider" aria-label="Film position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} tabIndex={0}
-            onKeyDown={(event) => { const element = video.current; if (!element) return; if (event.key === 'ArrowRight') element.currentTime += 2; if (event.key === 'ArrowLeft') element.currentTime -= 2 }}>
-            <i style={{ transform: `scaleX(${progress})` }} />
-          </div>
-        </div>
       </div>
       <button ref={closeButton} type="button" className="sf-film__close" onClick={onClose} aria-label="Close film"><X /></button>
     </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Img } from '../components/Img'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ShareButton } from '../components/ShareButton'
@@ -117,7 +118,7 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
         <div className="sf-pdp__media">
           <div className="sf-pdp__carousel"><ProductGallery images={galleryImages} name={data.name} /></div>
           <div className="sf-pdp__stack">
-            {galleryImages.length === 0 ? <div className="sf-card__fallback">R</div> : galleryImages.map((image, index) => <img key={image} src={image} alt={`${data.name} view ${index + 1}`} loading={index < 2 ? 'eager' : 'lazy'} />)}
+            {galleryImages.length === 0 ? <div className="sf-card__fallback">R</div> : galleryImages.map((image, index) => <Img size="full" sizes="(max-width: 900px) 100vw, 55vw" key={image} src={image} alt={`${data.name} view ${index + 1}`} loading={index < 2 ? 'eager' : 'lazy'} />)}
           </div>
         </div>
 
