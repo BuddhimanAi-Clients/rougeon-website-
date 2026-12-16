@@ -103,7 +103,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
         <div className="sf-filmband__copy">
           <p className="sf-eyebrow sf-eyebrow--light">The campaign film</p>
           <h2 id="film-title" className="sf-display"><span className="sf-filmband__title-wide">Shot in the rain.<br />Made for the street.</span><span className="sf-filmband__title-phone">Break<br />Rules<br />Repeat</span></h2>
-          <p>Reflective logos, water-beaded shells and hoods up against the weather. Turn the sound on.</p>
+          <p>Reflective logos, water-beaded shells and hoods up against the weather.</p>
           <div className="sf-filmband__ctas">
             <Link className="sf-link sf-link--light" to="/shop">Shop the collection <ArrowRight /></Link>
           </div>
