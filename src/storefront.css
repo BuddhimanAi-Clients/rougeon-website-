@@ -600,10 +600,9 @@ html.scroll-locked { overflow: hidden; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
-/* Phones: the hero is just the film and its two buttons; the slogan moves down to the campaign film. */
+/* Phones: the campaign film section carries the slogan too. */
 .sf-filmband__title-phone { display: none; }
 @media (max-width: 760px) {
-  .sf-hero__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sf-filmband__title-wide { display: none; }
   .sf-filmband__title-phone { display: block; font-size: clamp(52px, 17vw, 96px); line-height: .93; }
 }
