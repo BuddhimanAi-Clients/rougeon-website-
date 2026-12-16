@@ -22,4 +22,5 @@ export const BUILT_IN_PHOTOS = {
 }
 
 export type SiteImageSlot = keyof typeof BUILT_IN_PHOTOS
-export type SiteImageMap = Partial<Record<SiteImageSlot, string>>
+export type SiteVideoSlot = 'home-hero-video' | 'home-film-preview-video' | 'home-film-video'
+export type SiteImageMap = Partial<Record<SiteImageSlot | SiteVideoSlot, string>>

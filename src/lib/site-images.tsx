@@ -5,7 +5,7 @@ import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
 import { apiRequest } from './api'
 import { BUILT_IN_PHOTOS } from './site-photos'
-import type { SiteImageMap, SiteImageSlot } from './site-photos'
+import type { SiteImageMap, SiteImageSlot, SiteVideoSlot } from './site-photos'
 
 const Context = createContext<SiteImageMap>({})
 
@@ -19,6 +19,11 @@ export function SiteImagesProvider({ initial, children }: { initial: SiteImageMa
     retry: false,
   })
   return <Context.Provider value={images.data}>{children}</Context.Provider>
+}
+
+/** The admin's video for a place, or null while the built-in one is used. */
+export function useSiteVideo(slot: SiteVideoSlot) {
+  return useContext(Context)[slot] ?? null
 }
 
 /** `photo(slot)` is the admin's photo for that place, or the built-in one. */

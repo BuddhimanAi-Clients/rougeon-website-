@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Pause, Play, RotateCcw, X } from 'lucide-react'
 import { Link } from '../lib/router'
 import { FILMS } from '../lib/films'
-import { useSitePhoto } from '../lib/site-images'
+import { useSitePhoto, useSiteVideo } from '../lib/site-images'
 
 const noSubscription = () => () => undefined
 
@@ -55,8 +55,9 @@ function useMutedAutoplay(video: React.RefObject<HTMLVideoElement | null>, activ
   return { allowed, blocked }
 }
 
-/** Phones get the 540p file (about 2.4 MB); larger screens the 720p one. */
-function FilmSources() {
+/** The admin's video when there is one; otherwise phones get the 540p file (about 2.4 MB) and larger screens the 720p one. */
+function FilmSources({ custom }: { custom: string | null }) {
+  if (custom) return <source src={custom} />
   return (
     <>
       <source src={FILMS.hero.webm540} type="video/webm" media="(max-width: 760px)" />
@@ -133,6 +134,12 @@ function FilmControls({ className, controls }: { className: string; controls: Re
  * Mode), the first touch or click anywhere on the page starts it.
  */
 export function HeroLoop({ suspended }: { suspended: boolean }) {
+  // A <video> does not pick up new sources by itself, so a new file gets a new player.
+  const custom = useSiteVideo('home-hero-video')
+  return <HeroPlayer suspended={suspended} custom={custom} key={custom ?? 'built-in'} />
+}
+
+function HeroPlayer({ suspended, custom }: { suspended: boolean; custom: string | null }) {
   const video = useRef<HTMLVideoElement>(null)
   const photo = useSitePhoto()
   const { allowed, blocked } = useMutedAutoplay(video, !suspended)
@@ -149,8 +156,8 @@ export function HeroLoop({ suspended }: { suspended: boolean }) {
       <div className="sf-hero__media">
         <img className="sf-hero__ambient" src={photo('home-hero-backdrop')} alt="" aria-hidden="true" />
         <div className="sf-hero__frame">
-          <video ref={video} className="sf-hero__film" muted loop playsInline preload={allowed ? 'auto' : 'none'} poster={photo('home-hero-poster')} aria-hidden="true">
-            <FilmSources />
+          <video ref={video} className="sf-hero__film" muted loop playsInline preload={allowed ? 'auto' : 'none'} poster={posterFor(photo('home-hero-poster'), custom)} aria-hidden="true">
+            <FilmSources custom={custom} />
           </video>
         </div>
       </div>
@@ -158,20 +165,30 @@ export function HeroLoop({ suspended }: { suspended: boolean }) {
   )
 }
 
+/** A built-in still belongs to the built-in video, so it is not shown in front of a replacement. */
+function posterFor(still: string, custom: string | null) {
+  return custom && still.startsWith('/media/') ? undefined : still
+}
+
 /**
  * The film band's picture: the film itself, muted, playing while on screen,
  * with a pause button. The rest of the picture opens the
  * full film with sound.
  */
-export function FilmPreview({ onOpen, suspended }: { onOpen: (trigger: HTMLElement) => void; suspended: boolean }) {
+export function FilmPreview(props: { onOpen: (trigger: HTMLElement) => void; suspended: boolean }) {
+  const custom = useSiteVideo('home-film-preview-video')
+  return <FilmPreviewPlayer {...props} custom={custom} key={custom ?? 'built-in'} />
+}
+
+function FilmPreviewPlayer({ onOpen, suspended, custom }: { onOpen: (trigger: HTMLElement) => void; suspended: boolean; custom: string | null }) {
   const [video, controls] = useFilmControls(suspended)
   const photo = useSitePhoto()
   return (
     <div className="sf-filmband__poster">
-      <video ref={video} muted loop playsInline preload="none" poster={photo('home-film-poster')} aria-hidden="true" tabIndex={-1}>
-        <FilmSources />
+      <video ref={video} muted loop playsInline preload="none" poster={posterFor(photo('home-film-poster'), custom)} aria-hidden="true" tabIndex={-1}>
+        <FilmSources custom={custom} />
       </video>
-      <button type="button" className="sf-filmband__open" onClick={(event) => onOpen(event.currentTarget)} aria-label={`Watch the ROGUEON campaign film with sound, ${FILMS.full.length}`} />
+      <button type="button" className="sf-filmband__open" onClick={(event) => onOpen(event.currentTarget)} aria-label="Watch the ROGUEON campaign film with sound" />
       <FilmControls className="sf-filmband__controls" controls={controls} />
     </div>
   )
@@ -189,6 +206,7 @@ export function FilmModal({ open, onClose }: { open: boolean; onClose: () => voi
 function FilmPlayer({ onClose }: { onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const photo = useSitePhoto()
+  const custom = useSiteVideo('home-film-video')
   const closeButton = useRef<HTMLButtonElement>(null)
   const [playing, setPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -236,8 +254,8 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
         <video
           ref={video}
           className="sf-film__video"
-          src={FILMS.full.mp4}
-          poster={photo('home-film-poster')}
+          src={custom ?? FILMS.full.mp4}
+          poster={posterFor(photo('home-film-poster'), custom)}
           playsInline
           preload="auto"
           onClick={toggle}
