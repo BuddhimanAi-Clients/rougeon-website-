@@ -1,5 +1,6 @@
 'use client'
 
+import { useSitePhoto } from '../lib/site-images'
 import { useEffect, useState } from 'react'
 import { ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react'
 import { Link, safeNextPath, useLocation, useNavigate, useSearchParams } from '../lib/router'
@@ -17,6 +18,7 @@ function isValidAdDate(year: string, month: string, day: string) {
 }
 
 export function AuthPage() {
+  const photo = useSitePhoto()
   const location = useLocation()
   const navigate = useNavigate()
   const [query] = useSearchParams()
@@ -159,7 +161,7 @@ export function AuthPage() {
 
   return (
     <div className="auth-page">
-      <section className="auth-art auth-art--photo" aria-hidden="true"><img src="/media/look/7108.jpg" alt="" /><p>Track orders · Save your wishlist</p></section>
+      <section className="auth-art auth-art--photo" aria-hidden="true"><img src={photo('auth-photo')} alt="" /><p>Track orders · Save your wishlist</p></section>
       <section className="auth-panel">
         <div className="auth-panel-inner">
           <p className="eyebrow">Secure account access</p>

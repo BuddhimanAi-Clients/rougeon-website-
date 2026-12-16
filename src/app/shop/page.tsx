@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { CatalogPage } from '../../views/CatalogPage'
-import { fetchCategories, fetchProducts, flattenCategories } from '../../lib/server-api'
+import { fetchCategories, fetchProducts, flattenCategories, fetchSiteImages } from '../../lib/server-api'
 import { JsonLd } from '../../components/seo/JsonLd'
-import { SITE_URL, absoluteUrl, defaultOpenGraph } from '../../lib/site'
+import { SITE_URL, absoluteUrl, openGraphWith } from '../../lib/site'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -41,7 +41,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     description,
     alternates: { canonical },
     robots: search || (categorySlug && !category) ? { index: false, follow: true } : undefined,
-    openGraph: { ...defaultOpenGraph, title: `${title} | ROGUEON`, description, url: canonical, ...(category?.imageUrl ? { images: [{ url: category.imageUrl, alt: category.name }] } : {}) },
+    openGraph: { ...openGraphWith((await fetchSiteImages())?.['share-preview']), title: `${title} | ROGUEON`, description, url: canonical, ...(category?.imageUrl ? { images: [{ url: category.imageUrl, alt: category.name }] } : {}) },
   }
 }
 

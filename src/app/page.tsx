@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
 import { HomePage } from '../views/HomePage'
-import { fetchCategories, fetchProducts } from '../lib/server-api'
-import { defaultOpenGraph } from '../lib/site'
+import { fetchCategories, fetchProducts, fetchSiteImages } from '../lib/server-api'
+import { openGraphWith } from '../lib/site'
 
 export const revalidate = 300
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/' },
-  openGraph: { ...defaultOpenGraph, url: '/' },
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    alternates: { canonical: '/' },
+    openGraph: { ...openGraphWith((await fetchSiteImages())?.['share-preview']), url: '/' },
+  }
 }
 
 export default async function Home() {

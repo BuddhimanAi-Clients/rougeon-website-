@@ -2,6 +2,7 @@ import 'server-only'
 import type { PaginatedProducts, Product } from '../types/catalog'
 import type { ApiData, Category } from '../types/commerce'
 import type { CurrentSale } from '../types/sale'
+import type { SiteImageMap } from './site-photos'
 
 // The Next.js server reads the public catalogue to render pages and SEO tags.
 // It never sends cookies, so the responses are the same for every visitor and
@@ -43,6 +44,11 @@ export async function fetchCategories() {
 export async function fetchCurrentSales() {
   const sales = (await get<ApiData<CurrentSale[]>>('/api/v1/sales/current', SALES_REVALIDATE_SECONDS))?.data ?? []
   return sales.filter((sale) => !sale.endsAt || new Date(sale.endsAt).getTime() > Date.now())
+}
+
+/** Photos replaced from the admin panel; checked as often as the sale banner. */
+export async function fetchSiteImages() {
+  return (await get<ApiData<SiteImageMap>>('/api/v1/site-images', SALES_REVALIDATE_SECONDS))?.data ?? null
 }
 
 export async function fetchProducts(query: Record<string, string>) {

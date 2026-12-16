@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react'
 import { Link } from '../lib/router'
 import { FILMS, HERO_VOLUME } from '../lib/films'
+import { useSitePhoto } from '../lib/site-images'
 
 const noSubscription = () => () => undefined
 
@@ -13,8 +14,7 @@ const isBlocked = (error: unknown) => (error as DOMException)?.name === 'NotAllo
 /**
  * Only data saving keeps the still frame. Reduced motion does not: Windows
  * turns it on whenever "Animation effects" is off (common on laptops), which
- * would hide the film from many visitors. The film is muted and slow, and the
- * pause button is always there, so anyone can stop it.
+ * would hide the film from many visitors. The film is muted and slow.
  */
 function prefersStill() {
   return (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
@@ -67,22 +67,11 @@ function FilmSources() {
   )
 }
 
-const SOUND_KEY = 'rogueon-hero-sound'
-
-/**
- * Mute and pause for an autoplaying film. Sound that plays by itself must be
- * stoppable, so both buttons are always there. `rememberKey` keeps a sound
- * choice for the rest of the visit.
- */
-function useFilmControls(suspended: boolean, rememberKey?: string) {
+/** Mute and pause for the film band's autoplaying film. */
+function useFilmControls(suspended: boolean) {
   const video = useRef<HTMLVideoElement>(null)
   const [paused, setPaused] = useState(false)
-  // Muted unless, earlier in this visit, they turned sound on and the browser counts them as active.
-  const [muted, setMuted] = useState(() => {
-    if (typeof window === 'undefined' || !rememberKey) return true
-    const active = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive
-    return !(sessionStorage.getItem(rememberKey) === 'on' && active)
-  })
+  const [muted, setMuted] = useState(true)
   const { allowed, blocked } = useMutedAutoplay(video, !suspended && !paused)
 
   // The video follows the mute state.
@@ -95,7 +84,6 @@ function useFilmControls(suspended: boolean, rememberKey?: string) {
 
   function toggleSound() {
     const next = !muted
-    if (rememberKey) sessionStorage.setItem(rememberKey, next ? 'off' : 'on')
     setMuted(next)
     if (!next) {
       setPaused(false)
@@ -117,7 +105,7 @@ function useFilmControls(suspended: boolean, rememberKey?: string) {
 const CONTROLS_IDLE_MS = 2600
 
 /**
- * The two round controls, the same on the hero and the film band. While the
+ * The film band's two round controls. While the
  * film plays with sound they fade out after a moment of stillness, and come
  * back when the pointer moves over the film, on a tap, or on keyboard focus.
  * While muted or paused they stay, since they are the way in.
@@ -165,25 +153,32 @@ function FilmControls({ className, controls }: { className: string; controls: Re
 }
 
 /**
- * The hero film: starts muted so browsers let it autoplay; "Unmute" brings
- * the soundtrack in at medium volume. It pauses off screen and while the full
- * film is open.
+ * The hero film: muted, looping, no controls. It pauses off screen and while
+ * the full film is open. If the browser refuses autoplay (iPhone Low Power
+ * Mode), the first touch or click anywhere on the page starts it.
  */
 export function HeroLoop({ suspended }: { suspended: boolean }) {
-  const [video, controls] = useFilmControls(suspended, SOUND_KEY)
+  const video = useRef<HTMLVideoElement>(null)
+  const photo = useSitePhoto()
+  const { allowed, blocked } = useMutedAutoplay(video, !suspended)
+  useEffect(() => {
+    if (!blocked || suspended) return
+    const start = () => { video.current?.play().catch(() => undefined) }
+    const events = ['touchend', 'click'] as const
+    events.forEach((name) => document.addEventListener(name, start, { once: true }))
+    return () => events.forEach((name) => document.removeEventListener(name, start))
+  }, [blocked, suspended])
   return (
     <>
       {/* The film layer sits under the gradient and the text. On desktop the vertical film stands right, blending into a blurred backdrop made from the same footage. */}
       <div className="sf-hero__media">
-        <img className="sf-hero__ambient" src={FILMS.hero.ambient} alt="" aria-hidden="true" />
+        <img className="sf-hero__ambient" src={photo('home-hero-backdrop')} alt="" aria-hidden="true" />
         <div className="sf-hero__frame">
-          <video ref={video} className="sf-hero__film" muted loop playsInline preload={controls.allowed ? 'auto' : 'none'} poster={FILMS.hero.poster} aria-hidden="true">
+          <video ref={video} className="sf-hero__film" muted loop playsInline preload={allowed ? 'auto' : 'none'} poster={photo('home-hero-poster')} aria-hidden="true">
             <FilmSources />
           </video>
         </div>
       </div>
-      {/* The buttons live outside that layer, above the gradient, so they can be clicked. */}
-      <FilmControls className="sf-hero__controls" controls={controls} />
     </>
   )
 }
@@ -195,9 +190,10 @@ export function HeroLoop({ suspended }: { suspended: boolean }) {
  */
 export function FilmPreview({ onOpen, suspended }: { onOpen: (trigger: HTMLElement) => void; suspended: boolean }) {
   const [video, controls] = useFilmControls(suspended)
+  const photo = useSitePhoto()
   return (
     <div className="sf-filmband__poster">
-      <video ref={video} muted loop playsInline preload="none" poster={FILMS.full.poster} aria-hidden="true" tabIndex={-1}>
+      <video ref={video} muted loop playsInline preload="none" poster={photo('home-film-poster')} aria-hidden="true" tabIndex={-1}>
         <FilmSources />
       </video>
       <button type="button" className="sf-filmband__open" onClick={(event) => onOpen(event.currentTarget)} aria-label={`Watch the ROGUEON campaign film with sound, ${FILMS.full.length}`} />
@@ -228,6 +224,7 @@ export function FilmModal({ open, onClose }: { open: boolean; onClose: () => voi
 
 function FilmPlayer({ onClose }: { onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
+  const photo = useSitePhoto()
   const closeButton = useRef<HTMLButtonElement>(null)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(false)
@@ -276,7 +273,7 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
           ref={video}
           className="sf-film__video"
           src={FILMS.full.mp4}
-          poster={FILMS.full.poster}
+          poster={photo('home-film-poster')}
           playsInline
           preload="auto"
           onClick={toggle}
