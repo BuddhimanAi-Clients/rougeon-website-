@@ -1,0 +1,116 @@
+'use client'
+
+import { useQuery } from '@tanstack/react-query'
+import { Sparkles } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { CSSProperties } from 'react'
+import { apiRequest } from '../../lib/api'
+import { isTheme } from '../../lib/themes'
+import type { ThemeName } from '../../lib/themes'
+import { Decorations } from './decorations'
+import { sceneFor } from './particles'
+import './seasonal.css'
+
+const PREVIEW_KEY = 'rogueon-theme-preview'
+const OFF_KEY = 'rogueon-effects-off'
+// Nothing should move while someone is paying.
+const QUIET_PAGES = /^\/(checkout|payment)(\/|$)/
+
+/** `?theme=christmas` shows a theme to this tab only, which is how the admin previews one. */
+function previewTheme(): ThemeName | null {
+  const asked = new URLSearchParams(window.location.search).get('theme')
+  if (isTheme(asked)) { sessionStorage.setItem(PREVIEW_KEY, asked); return asked }
+  if (asked === 'off') { sessionStorage.removeItem(PREVIEW_KEY); return null }
+  const kept = sessionStorage.getItem(PREVIEW_KEY)
+  return isTheme(kept) ? kept : null
+}
+
+const noSubscription = () => () => undefined
+
+function Effects({ theme }: { theme: ThemeName }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [top, setTop] = useState(0)
+
+  useEffect(() => {
+    const element = canvas.current
+    const context = element?.getContext('2d')
+    if (!element || !context) return
+    const scene = sceneFor(theme)
+    let width = 0
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      const w = element.clientWidth, h = element.clientHeight
+      element.width = w * ratio
+      element.height = h * ratio
+      context.setTransform(ratio, 0, 0, ratio, 0, 0)
+      // Phone browsers resize as their address bar hides; only a new width rebuilds the scene.
+      if (w !== width) { width = w; scene.resize(w, h) }
+    }
+    resize()
+    let request = 0, last = performance.now()
+    const loop = (time: number) => {
+      const dt = Math.min((time - last) / 1000, .05)
+      last = time
+      context.clearRect(0, 0, element.clientWidth, element.clientHeight)
+      scene.frame(context, dt, time)
+      request = requestAnimationFrame(loop)
+    }
+    const visibility = () => {
+      cancelAnimationFrame(request)
+      if (!document.hidden) { last = performance.now(); request = requestAnimationFrame(loop) }
+    }
+    visibility()
+    window.addEventListener('resize', resize)
+    document.addEventListener('visibilitychange', visibility)
+    return () => {
+      cancelAnimationFrame(request)
+      window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', visibility)
+    }
+  }, [theme])
+
+  // Lights and garlands hang from the bottom edge of the header, wherever that is.
+  useEffect(() => {
+    const measure = () => setTop(Math.max(0, document.querySelector('.sf-header')?.getBoundingClientRect().bottom ?? 0))
+    measure()
+    window.addEventListener('scroll', measure, { passive: true })
+    window.addEventListener('resize', measure)
+    return () => { window.removeEventListener('scroll', measure); window.removeEventListener('resize', measure) }
+  }, [])
+
+  return (
+    <div className="ss" aria-hidden="true" data-theme-effect={theme} style={{ '--ss-top': `${top}px` } as CSSProperties}>
+      <canvas ref={canvas} />
+      <Decorations theme={theme} />
+    </div>
+  )
+}
+
+/** The seasonal look chosen in the admin panel, with a way for a shopper to switch it off. */
+export function SeasonalTheme() {
+  const pathname = usePathname()
+  const inBrowser = useSyncExternalStore(noSubscription, () => true, () => false)
+  const [off, setOff] = useState(() => typeof window !== 'undefined' && localStorage.getItem(OFF_KEY) === '1')
+  const setting = useQuery({
+    queryKey: ['site-theme'],
+    queryFn: async () => (await apiRequest<{ data: { theme: string | null } }>('/api/v1/site-theme')).data.theme,
+    retry: false,
+  })
+  if (!inBrowser || QUIET_PAGES.test(pathname)) return null
+  const theme = previewTheme() ?? (isTheme(setting.data) ? setting.data : null)
+  if (!theme) return null
+
+  function toggle() {
+    localStorage.setItem(OFF_KEY, off ? '0' : '1')
+    setOff(!off)
+  }
+  return (
+    <>
+      {!off && <Effects theme={theme} key={theme} />}
+      <button type="button" className="ss-off" onClick={toggle} aria-label={off ? 'Turn festive effects on' : 'Turn festive effects off'}>
+        <Sparkles aria-hidden="true" /><span>{off ? 'Effects on' : 'Effects off'}</span>
+      </button>
+    </>
+  )
+}
