@@ -9,7 +9,7 @@ import { assignImages } from '../components/CategoryTiles'
 import { FilmModal, FilmPreview, HeroLoop } from '../components/CampaignFilm'
 import { ProductCard } from '../components/ProductCard'
 import { HomeSale } from '../components/SaleBanner'
-import { useCurrentSale } from '../hooks/useSales'
+import { useSales } from '../hooks/useSales'
 import { apiRequest } from '../lib/api'
 import { SALE_HREF } from '../lib/sale'
 import { STORE } from '../lib/site'
@@ -30,7 +30,8 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
     initialData: initialCategories,
     initialDataUpdatedAt: 0,
   })
-  const sale = useCurrentSale()
+  const sales = useSales()
+  const sale = sales[0]
   const photo = useSitePhoto()
   const shopCategories = (categories.data ?? []).flatMap((category) => category.children.length ? category.children : [category])
   const tiles = assignImages(shopCategories)
@@ -49,14 +50,14 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
           <h1 className="sf-hero__title"><span>Break</span> <span>Rules</span> <span>Repeat</span></h1>
           <div className="sf-hero__ctas">
             {sale
-              ? <Link className="sf-button sf-button--sale" data-sale-theme={sale.theme} to={SALE_HREF}>Shop {sale.percent}% off <ArrowRight /></Link>
+              ? <Link className="sf-button sf-button--sale" data-sale-theme={sale.theme} to={SALE_HREF}>Shop {sales.length > 1 ? 'up to ' : ''}{sale.percent}% off <ArrowRight /></Link>
               : <Link className="sf-button sf-button--light" to="/shop">Shop new arrivals <ArrowRight /></Link>}
           </div>
         </div>
       </section>
       <FilmModal open={filmOpen} onClose={closeFilm} />
 
-      {sale && <HomeSale sale={sale} />}
+      {sale && <HomeSale sales={sales} />}
 
       <ul className="sf-usp" aria-label="Why shop with us">
         <li><Truck aria-hidden="true" /><span><strong>Delivery across Nepal</strong>Door-to-door or branch pick-up</span></li>

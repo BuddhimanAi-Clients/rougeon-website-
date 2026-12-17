@@ -30,10 +30,11 @@ export function useSales(initialSales?: CurrentSale[]) {
     staleTime: 30_000,
     refetchInterval: 120_000,
   })
-  return (hydrated ? query.data : serverSales) ?? []
+  // Biggest discount first, so the best offer leads; equal ones keep the API's order (widest first).
+  return [...((hydrated ? query.data : serverSales) ?? [])].sort((a, b) => b.percent - a.percent)
 }
 
-/** The sale the banner shows: the widest one, then the biggest. */
+/** The leading sale: the biggest discount on right now. */
 export function useCurrentSale() {
   return useSales()[0] as CurrentSale | undefined
 }

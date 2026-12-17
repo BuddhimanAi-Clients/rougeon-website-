@@ -7,8 +7,8 @@ import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { Link, useSearchParams } from '../lib/router'
 import { ProductCard } from '../components/ProductCard'
 import { SaleTag } from '../components/Price'
-import { SalePanel } from '../components/SaleBanner'
-import { useCurrentSale } from '../hooks/useSales'
+import { SalePanels } from '../components/SaleBanner'
+import { useSales } from '../hooks/useSales'
 import { apiRequest } from '../lib/api'
 import { formatPrice } from '../lib/format'
 import { SALE_HREF } from '../lib/sale'
@@ -61,7 +61,8 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
   function submitSearch(event: FormEvent) { event.preventDefault(); setParam({ search: search.trim() }) }
   function applyPrice(min: string, max: string) { setParam({ minPrice: min, maxPrice: max }); setFiltersOpen(false) }
 
-  const sale = useCurrentSale()
+  const sales = useSales()
+  const sale = sales[0]
   const onSale = params.get('onSale') === 'true'
   // Category pills stay inside the sale while browsing it.
   const categoryHref = (slug: string) => `/shop?${onSale ? 'onSale=true&' : ''}categorySlug=${encodeURIComponent(slug)}`
@@ -76,7 +77,7 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
 
   return (
     <>
-    {onSale && sale && !term && <SalePanel sale={sale} heading="h1" cta={false} />}
+    {onSale && sale && !term && <SalePanels sales={sales} heading="h1" cta={false} />}
     <div className="sf-collection">
       <header className="sf-collection__head">
         <nav className="sf-breadcrumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span>{activeCategory ? <><Link to="/shop">Shop</Link><span aria-hidden="true">/</span><span aria-current="page">{activeCategory.name}</span></> : <span aria-current="page">{onSale ? 'Sale' : 'Shop'}</span>}</nav>
