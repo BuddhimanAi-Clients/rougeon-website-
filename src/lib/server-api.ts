@@ -4,6 +4,7 @@ import type { ApiData, Category } from '../types/commerce'
 import type { CurrentSale } from '../types/sale'
 import type { SiteImageMap } from './site-photos'
 import type { SiteTextMap } from './site-text'
+import type { MembershipTier } from '../types/membership'
 
 // The Next.js server reads the public catalogue to render pages and SEO tags.
 // It never sends cookies, so the responses are the same for every visitor and
@@ -55,6 +56,11 @@ export async function fetchSiteImages() {
 /** Wording changed from the admin panel; checked as often as the photos. */
 export async function fetchSiteTexts() {
   return (await get<ApiData<SiteTextMap>>('/api/v1/site-texts', SALES_REVALIDATE_SECONDS))?.data ?? null
+}
+
+/** The membership tiers an administrator set up. */
+export async function fetchMembershipTiers() {
+  return (await get<ApiData<MembershipTier[]>>('/api/v1/membership-tiers'))?.data ?? null
 }
 
 export async function fetchProducts(query: Record<string, string>) {

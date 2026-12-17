@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: absoluteUrl('/'), lastModified: now, changeFrequency: 'daily', priority: 1 },
     { url: absoluteUrl('/shop'), lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: absoluteUrl('/membership'), lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     ...flattenCategories(categories ?? []).map((category) => ({
       url: absoluteUrl(`/shop?categorySlug=${encodeURIComponent(category.slug)}`),
       lastModified: now,
