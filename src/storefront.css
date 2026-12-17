@@ -164,7 +164,7 @@ html.scroll-locked { overflow: hidden; }
 }
 
 /* USP strip */
-.sf-usp { margin: 0; padding: 0 var(--sf-gutter); list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--sf-line); background: var(--white); }
+.sf-usp { margin: 0; padding: 0 var(--sf-gutter); list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--sf-line); background: var(--white); }
 .sf-usp li { padding: 22px 16px; display: flex; align-items: center; gap: 14px; border-right: 1px solid var(--sf-line); }
 .sf-usp li:last-child { border-right: 0; }
 .sf-usp svg { width: 24px; height: 24px; flex: none; stroke-width: 1.5; }
