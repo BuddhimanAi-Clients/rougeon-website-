@@ -3,7 +3,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from '../lib/router'
 import { authClient } from '../lib/auth-client'
-import { TierGrid, useMembershipTiers } from '../components/MembershipTiers'
+import { TierGrid, finishOf, useMembershipTiers } from '../components/MembershipTiers'
 import type { MembershipTier } from '../types/membership'
 
 const STEPS = [
@@ -31,7 +31,7 @@ export function MembershipPage({ initialTiers }: { initialTiers?: MembershipTier
           </div>
           {tiers.length > 1 && (
             <ol className="sf-member-hero__ladder" aria-hidden="true">
-              {[...tiers].reverse().map((tier, index) => <li style={{ '--step': tiers.length - 1 - index } as React.CSSProperties} key={tier.name}><span>{tier.name}</span></li>)}
+              {[...tiers].reverse().map((tier, index) => <li className={`sf-lad sf-lad--${finishOf(tier.name) ?? 'plain'}`} style={{ '--step': tiers.length - 1 - index } as React.CSSProperties} key={tier.name}><span>{tier.name}</span></li>)}
             </ol>
           )}
         </div>
