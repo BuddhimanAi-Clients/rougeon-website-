@@ -4,9 +4,11 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '../lib/router'
 import { apiRequest } from '../lib/api'
 import { STORE } from '../lib/site'
+import { useSiteText } from '../lib/site-text'
 import type { ApiData, Category } from '../types/commerce'
 
 export function StoreFooter() {
+  const t = useSiteText()
   // Shares the cached category list with the header.
   const categories = useQuery({ queryKey: ['categories'], queryFn: async () => (await apiRequest<ApiData<Category[]>>('/api/v1/categories')).data })
   const shopCategories = (categories.data ?? []).flatMap((category) => category.children.length ? category.children : [category]).slice(0, 6)
@@ -17,7 +19,7 @@ export function StoreFooter() {
       <div className="sf-footer__grid">
         <div className="sf-footer__brand">
           <Link className="sf-logo" to="/"><i className="brand-star" aria-hidden="true" />ROGUEON<sup aria-hidden="true">®</sup></Link>
-          <p>Independent streetwear from Kathmandu. Built for city days, late nights and everything after.</p>
+          <p>{t('footer.about')}</p>
           <a className="sf-footer__social" href={STORE.instagram} target="_blank" rel="noreferrer">Instagram: @rogueonofficial</a>
         </div>
         <nav aria-label="Shop">
@@ -41,7 +43,7 @@ export function StoreFooter() {
       </div>
       <div className="sf-footer__bottom">
         <span>© {new Date().getFullYear()} ROGUEON. All rights reserved.</span>
-        <span>Pay by QR or cash on delivery · Delivery across Nepal</span>
+        <span>{t('footer.note')}</span>
       </div>
     </footer>
   )
