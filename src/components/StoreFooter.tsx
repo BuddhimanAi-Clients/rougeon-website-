@@ -30,6 +30,7 @@ export function StoreFooter() {
         </nav>
         <nav aria-label="Help">
           <h2>Help</h2>
+          <Link to="/membership">Membership perks</Link>
           <Link to="/orders">Track your order</Link>
           <Link to="/account">My account</Link>
           <a href="https://wa.me/9779761846811" target="_blank" rel="noreferrer">WhatsApp us</a>

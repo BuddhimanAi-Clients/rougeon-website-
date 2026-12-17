@@ -9,6 +9,7 @@ import { assignImages } from '../components/CategoryTiles'
 import { FilmModal, FilmPreview, HeroLoop } from '../components/CampaignFilm'
 import { ProductCard } from '../components/ProductCard'
 import { HomeSale } from '../components/SaleBanner'
+import { MembershipTeaser } from '../components/MembershipTiers'
 import { useSales } from '../hooks/useSales'
 import { apiRequest } from '../lib/api'
 import { SALE_HREF } from '../lib/sale'
@@ -16,9 +17,10 @@ import { STORE } from '../lib/site'
 import { useSitePhoto } from '../lib/site-images'
 import { Lines, useSiteText } from '../lib/site-text'
 import type { PaginatedProducts } from '../types/catalog'
+import type { MembershipTier } from '../types/membership'
 import type { ApiData, Category } from '../types/commerce'
 
-export function HomePage({ initialProducts, initialCategories }: { initialProducts?: PaginatedProducts; initialCategories?: Category[] }) {
+export function HomePage({ initialProducts, initialCategories, initialTiers }: { initialProducts?: PaginatedProducts; initialCategories?: Category[]; initialTiers?: MembershipTier[] }) {
   const products = useQuery({
     queryKey: ['products', 'newest', 8],
     queryFn: () => apiRequest<PaginatedProducts>('/api/v1/products?sort=newest&limit=8'),
@@ -136,6 +138,8 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
           <Link className="sf-button sf-button--light" to="/shop">{t('home.story.button')} <ArrowRight /></Link>
         </div>
       </section>
+
+      <MembershipTeaser initialTiers={initialTiers} />
 
       <section className="sf-section sf-social" aria-labelledby="social-title">
         <div className="sf-section__head">
