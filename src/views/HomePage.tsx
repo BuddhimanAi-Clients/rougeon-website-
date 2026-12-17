@@ -1,7 +1,7 @@
 'use client'
 
 import { Img } from '../components/Img'
-import { useCallback, useRef, useState } from 'react'
+import { Fragment, useCallback, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Banknote, MapPin, QrCode, Truck } from 'lucide-react'
 import { Link } from '../lib/router'
@@ -14,6 +14,7 @@ import { apiRequest } from '../lib/api'
 import { SALE_HREF } from '../lib/sale'
 import { STORE } from '../lib/site'
 import { useSitePhoto } from '../lib/site-images'
+import { Lines, useSiteText } from '../lib/site-text'
 import type { PaginatedProducts } from '../types/catalog'
 import type { ApiData, Category } from '../types/commerce'
 
@@ -33,6 +34,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
   const sales = useSales()
   const sale = sales[0]
   const photo = useSitePhoto()
+  const t = useSiteText()
   const shopCategories = (categories.data ?? []).flatMap((category) => category.children.length ? category.children : [category])
   const tiles = assignImages(shopCategories)
   const list = products.data?.data ?? []
@@ -47,11 +49,11 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
       <section className="sf-hero" aria-label="Break Rules Repeat">
         <HeroLoop suspended={filmOpen} />
         <div className="sf-hero__content">
-          <h1 className="sf-hero__title"><span>Break</span> <span>Rules</span> <span>Repeat</span></h1>
+          <h1 className="sf-hero__title">{t('home.hero.title').split(/\s+/).map((word, index) => <Fragment key={index}>{index > 0 && ' '}<span>{word}</span></Fragment>)}</h1>
           <div className="sf-hero__ctas">
             {sale
               ? <Link className="sf-button sf-button--sale" data-sale-theme={sale.theme} to={SALE_HREF}>Shop {sales.length > 1 ? 'up to ' : ''}{sale.percent}% off <ArrowRight /></Link>
-              : <Link className="sf-button sf-button--light" to="/shop">Shop new arrivals <ArrowRight /></Link>}
+              : <Link className="sf-button sf-button--light" to="/shop">{t('home.hero.cta')} <ArrowRight /></Link>}
           </div>
         </div>
       </section>
@@ -62,8 +64,8 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
       {tiles.length > 0 && (
         <section className="sf-section" aria-labelledby="shop-by-category">
           <div className="sf-section__head">
-            <div><p className="sf-eyebrow">The collection</p><h2 id="shop-by-category" className="sf-display">Shop by category</h2></div>
-            <Link className="sf-link" to="/shop">Shop all <ArrowRight /></Link>
+            <div><p className="sf-eyebrow">{t('home.categories.eyebrow')}</p><h2 id="shop-by-category" className="sf-display">{t('home.categories.title')}</h2></div>
+            <Link className="sf-link" to="/shop">{t('home.categories.link')} <ArrowRight /></Link>
           </div>
           <div className="sf-categories">
             {tiles.map(({ category, image }) => (
@@ -78,8 +80,8 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
 
       <section className="sf-section sf-section--closed" id="new-arrivals" aria-labelledby="new-arrivals-title">
         <div className="sf-section__head">
-          <div><p className="sf-eyebrow">Just dropped</p><h2 id="new-arrivals-title" className="sf-display">New arrivals</h2></div>
-          <Link className="sf-link" to="/shop">View all <ArrowRight /></Link>
+          <div><p className="sf-eyebrow">{t('home.arrivals.eyebrow')}</p><h2 id="new-arrivals-title" className="sf-display">{t('home.arrivals.title')}</h2></div>
+          <Link className="sf-link" to="/shop">{t('home.arrivals.link')} <ArrowRight /></Link>
         </div>
         {products.isPending ? (
           <div className="sf-grid">{Array.from({ length: 8 }).map((_, index) => <div className="sf-skeleton" key={index} />)}</div>
@@ -91,20 +93,20 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
       </section>
 
       <ul className="sf-usp" aria-label="Why shop with us">
-        <li><Truck aria-hidden="true" /><span><strong>Delivery across Nepal</strong>Door-to-door or branch pick-up</span></li>
-        <li><Banknote aria-hidden="true" /><span><strong>Cash on delivery</strong>Pay the balance when it arrives</span></li>
-        <li><QrCode aria-hidden="true" /><span><strong>Pay by QR</strong>Scan and pay in full online</span></li>
-        <li><MapPin aria-hidden="true" /><span><strong>Visit the store</strong>{STORE.address}</span></li>
+        <li><Truck aria-hidden="true" /><span><strong>{t('usp.1.title')}</strong>{t('usp.1.text')}</span></li>
+        <li><Banknote aria-hidden="true" /><span><strong>{t('usp.2.title')}</strong>{t('usp.2.text')}</span></li>
+        <li><QrCode aria-hidden="true" /><span><strong>{t('usp.3.title')}</strong>{t('usp.3.text')}</span></li>
+        <li><MapPin aria-hidden="true" /><span><strong>{t('usp.4.title')}</strong>{t('usp.4.text')}</span></li>
       </ul>
 
       <section className="sf-filmband" aria-labelledby="film-title">
         <FilmPreview onOpen={openFilm} suspended={filmOpen} />
         <div className="sf-filmband__copy">
-          <p className="sf-eyebrow sf-eyebrow--light">The campaign film</p>
-          <h2 id="film-title" className="sf-display"><span className="sf-filmband__title-wide">Shot in the rain.<br />Made for the street.</span><span className="sf-filmband__title-phone">Break<br />Rules<br />Repeat</span></h2>
-          <p>Reflective logos, water-beaded shells and hoods up against the weather.</p>
+          <p className="sf-eyebrow sf-eyebrow--light">{t('home.film.eyebrow')}</p>
+          <h2 id="film-title" className="sf-display"><span className="sf-filmband__title-wide"><Lines text={t('home.film.title')} /></span><span className="sf-filmband__title-phone"><Lines text={t('home.film.titlePhone')} /></span></h2>
+          <p>{t('home.film.text')}</p>
           <div className="sf-filmband__ctas">
-            <Link className="sf-link sf-link--light" to="/shop">Shop the collection <ArrowRight /></Link>
+            <Link className="sf-link sf-link--light" to="/shop">{t('home.film.link')} <ArrowRight /></Link>
           </div>
         </div>
       </section>
@@ -114,10 +116,10 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
           <Img size="full" sizes="(max-width: 760px) 100vw, 50vw" src={photo('home-lookbook-main')} alt="Model lying on a quilted surface in a ROGUEON tee and wide-leg denim" loading="lazy" />
         </Link>
         <div className="sf-editorial__copy">
-          <p className="sf-eyebrow">Lookbook</p>
-          <h2 id="lookbook-title" className="sf-display">Worn in.<br />Not worn out.</h2>
-          <p>Heavyweight fabrics, oversized cuts and graphics that age with you. Built to be lived in, from the first wear to the hundredth.</p>
-          <Link className="sf-button" to="/shop">Shop the collection <ArrowRight /></Link>
+          <p className="sf-eyebrow">{t('home.lookbook.eyebrow')}</p>
+          <h2 id="lookbook-title" className="sf-display"><Lines text={t('home.lookbook.title')} /></h2>
+          <p>{t('home.lookbook.text')}</p>
+          <Link className="sf-button" to="/shop">{t('home.lookbook.button')} <ArrowRight /></Link>
           <div className="sf-editorial__pair">
             <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" src={photo('home-lookbook-left')} alt="Model seated in a green ROGUEON knit" loading="lazy" />
             <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" src={photo('home-lookbook-right')} alt="Back view of a grey ROGUEON hoodie" loading="lazy" />
@@ -128,17 +130,17 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
       <section className="sf-story" id="story" aria-labelledby="story-title">
         <div className="sf-story__photo"><Img size="full" sizes="(max-width: 760px) 100vw, 50vw" src={photo('home-story')} alt="" loading="lazy" /></div>
         <div className="sf-story__copy">
-          <p className="sf-eyebrow sf-eyebrow--light">The ROGUEON syndicate</p>
-          <h2 id="story-title" className="sf-display">Not made<br />to blend in.</h2>
-          <p>ROGUEON is an independent clothing project from Kathmandu, built around attitude, restraint and useful form. No costumes. No borrowed identity. Just pieces designed to become yours.</p>
-          <Link className="sf-button sf-button--light" to="/shop">Shop the collection <ArrowRight /></Link>
+          <p className="sf-eyebrow sf-eyebrow--light">{t('home.story.eyebrow')}</p>
+          <h2 id="story-title" className="sf-display"><Lines text={t('home.story.title')} /></h2>
+          <p>{t('home.story.text')}</p>
+          <Link className="sf-button sf-button--light" to="/shop">{t('home.story.button')} <ArrowRight /></Link>
         </div>
       </section>
 
       <section className="sf-section sf-social" aria-labelledby="social-title">
         <div className="sf-section__head">
-          <div><p className="sf-eyebrow">@rogueonofficial</p><h2 id="social-title" className="sf-display">Seen on the street</h2></div>
-          <a className="sf-link" href={STORE.instagram} target="_blank" rel="noreferrer">Follow on Instagram <ArrowRight /></a>
+          <div><p className="sf-eyebrow">@rogueonofficial</p><h2 id="social-title" className="sf-display">{t('home.social.title')}</h2></div>
+          <a className="sf-link" href={STORE.instagram} target="_blank" rel="noreferrer">{t('home.social.link')} <ArrowRight /></a>
         </div>
         <div className="sf-social__grid">
           {([1, 2, 3, 4, 5, 6] as const).map((n) => (

@@ -7,8 +7,9 @@ import { Anton, Inter } from 'next/font/google'
 import { Providers } from './providers'
 import { StoreLayout } from '../components/StoreLayout'
 import { JsonLd } from '../components/seo/JsonLd'
-import { fetchCategories, fetchCurrentSales, fetchSiteImages } from '../lib/server-api'
+import { fetchCategories, fetchCurrentSales, fetchSiteImages, fetchSiteTexts } from '../lib/server-api'
 import { SiteImagesProvider } from '../lib/site-images'
+import { SiteTextProvider } from '../lib/site-text'
 import { DEFAULT_OG_IMAGE, openGraphWith, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, STORE, absoluteUrl } from '../lib/site'
 
 // Anton matches the brand's Impact-style headlines on every device (phones do not
@@ -66,14 +67,16 @@ const organization = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Server-rendered navigation: the category links are in the HTML for search engines.
-  const [categories, sales, siteImages] = await Promise.all([fetchCategories(), fetchCurrentSales(), fetchSiteImages()])
+  const [categories, sales, siteImages, siteTexts] = await Promise.all([fetchCategories(), fetchCurrentSales(), fetchSiteImages(), fetchSiteTexts()])
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <JsonLd data={organization} />
         <Providers>
           <SiteImagesProvider initial={siteImages}>
-            <StoreLayout categories={categories ?? undefined} sales={sales}>{children}</StoreLayout>
+            <SiteTextProvider initial={siteTexts}>
+              <StoreLayout categories={categories ?? undefined} sales={sales}>{children}</StoreLayout>
+            </SiteTextProvider>
           </SiteImagesProvider>
         </Providers>
       </body>

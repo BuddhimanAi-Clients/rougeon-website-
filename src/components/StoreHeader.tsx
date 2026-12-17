@@ -11,15 +11,17 @@ import { apiRequest } from '../lib/api'
 import { useCart } from '../hooks/useCart'
 import { openCartDrawer } from '../lib/cart-drawer'
 import { SALE_HREF } from '../lib/sale'
+import { useSiteText } from '../lib/site-text'
 import { SaleBar } from './SaleBanner'
 import { SaleTag } from './Price'
 import type { ApiData, Category } from '../types/commerce'
 import type { CurrentSale } from '../types/sale'
 
-const ANNOUNCEMENTS = ['Delivery across Nepal', 'Cash on delivery available', 'Visit the store in Boudha, Kathmandu']
 
 export function StoreHeader({ initialCategories, sales }: { initialCategories?: Category[]; sales: CurrentSale[] }) {
   const sale = sales[0] as CurrentSale | undefined
+  const t = useSiteText()
+  const announcements = [t('bar.1'), t('bar.2'), t('bar.3')]
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [term, setTerm] = useState('')
@@ -58,7 +60,7 @@ export function StoreHeader({ initialCategories, sales }: { initialCategories?: 
       {sales.length > 0 ? <SaleBar sales={sales} /> : (
         <div className="sf-announcement" role="region" aria-label="Store information">
           <div className="sf-announcement__track">
-            {[...ANNOUNCEMENTS, ...ANNOUNCEMENTS].map((text, index) => <span key={index} aria-hidden={index >= ANNOUNCEMENTS.length}>{text}<i aria-hidden="true">★</i></span>)}
+            {[...announcements, ...announcements].map((text, index) => <span key={index} aria-hidden={index >= announcements.length}>{text}<i aria-hidden="true">★</i></span>)}
           </div>
         </div>
       )}
