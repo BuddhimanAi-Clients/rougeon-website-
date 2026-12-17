@@ -23,10 +23,17 @@ export function MembershipPage({ initialTiers }: { initialTiers?: MembershipTier
     <>
       <section className="sf-member-hero" aria-labelledby="member-page-title">
         <div className="sf-member-hero__inner">
-          <p className="sf-eyebrow sf-eyebrow--light">ROGUEON Membership</p>
-          <h1 id="member-page-title" className="sf-display">Shop more.<br />Unlock more.</h1>
-          <p>Every order you place, online or in the store, moves you up. The higher your tier, the bigger your discount and the better your birthday gift.</p>
-          <div className="sf-member-hero__cta">{join}</div>
+          <div className="sf-member-hero__copy">
+            <p className="sf-eyebrow sf-eyebrow--light">ROGUEON Membership</p>
+            <h1 id="member-page-title" className="sf-display">Shop more.<br />Unlock more.</h1>
+            <p>Every order you place, online or in the store, moves you up. The higher your tier, the bigger your discount and the better your birthday gift.</p>
+            <div className="sf-member-hero__cta">{join}</div>
+          </div>
+          {tiers.length > 1 && (
+            <ol className="sf-member-hero__ladder" aria-hidden="true">
+              {[...tiers].reverse().map((tier, index) => <li style={{ '--step': tiers.length - 1 - index } as React.CSSProperties} key={tier.name}><span>{tier.name}</span></li>)}
+            </ol>
+          )}
         </div>
       </section>
 

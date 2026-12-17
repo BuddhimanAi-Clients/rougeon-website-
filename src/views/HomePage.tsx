@@ -10,6 +10,7 @@ import { FilmModal, FilmPreview, HeroLoop } from '../components/CampaignFilm'
 import { ProductCard } from '../components/ProductCard'
 import { HomeSale } from '../components/SaleBanner'
 import { MembershipTeaser } from '../components/MembershipTiers'
+import { HeroBadge, ScrollCue } from '../components/HeroExtras'
 import { useSales } from '../hooks/useSales'
 import { apiRequest } from '../lib/api'
 import { SALE_HREF } from '../lib/sale'
@@ -52,12 +53,16 @@ export function HomePage({ initialProducts, initialCategories, initialTiers }: {
         <HeroLoop suspended={filmOpen} />
         <div className="sf-hero__content">
           <h1 className="sf-hero__title">{t('home.hero.title').split(/\s+/).map((word, index) => <Fragment key={index}>{index > 0 && ' '}<span>{word}</span></Fragment>)}</h1>
+          <div className="sf-hero__row">
           <div className="sf-hero__ctas">
             {sale
               ? <Link className="sf-button sf-button--sale" data-sale-theme={sale.theme} to={SALE_HREF}>Shop {sales.length > 1 ? 'up to ' : ''}{sale.percent}% off <ArrowRight /></Link>
               : <Link className="sf-button sf-button--light" to="/shop">{t('home.hero.cta')} <ArrowRight /></Link>}
           </div>
+          <ScrollCue />
+          </div>
         </div>
+        <HeroBadge text={t('home.hero.title')} />
       </section>
       <FilmModal open={filmOpen} onClose={closeFilm} />
 
