@@ -59,13 +59,6 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
 
       {sale && <HomeSale sales={sales} />}
 
-      <ul className="sf-usp" aria-label="Why shop with us">
-        <li><Truck aria-hidden="true" /><span><strong>Delivery across Nepal</strong>Door-to-door or branch pick-up</span></li>
-        <li><Banknote aria-hidden="true" /><span><strong>Cash on delivery</strong>Pay the balance when it arrives</span></li>
-        <li><QrCode aria-hidden="true" /><span><strong>Pay by QR</strong>Scan and pay in full online</span></li>
-        <li><MapPin aria-hidden="true" /><span><strong>Visit the store</strong>{STORE.address}</span></li>
-      </ul>
-
       {tiles.length > 0 && (
         <section className="sf-section" aria-labelledby="shop-by-category">
           <div className="sf-section__head">
@@ -96,6 +89,13 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
           <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}</div>
         )}
       </section>
+
+      <ul className="sf-usp" aria-label="Why shop with us">
+        <li><Truck aria-hidden="true" /><span><strong>Delivery across Nepal</strong>Door-to-door or branch pick-up</span></li>
+        <li><Banknote aria-hidden="true" /><span><strong>Cash on delivery</strong>Pay the balance when it arrives</span></li>
+        <li><QrCode aria-hidden="true" /><span><strong>Pay by QR</strong>Scan and pay in full online</span></li>
+        <li><MapPin aria-hidden="true" /><span><strong>Visit the store</strong>{STORE.address}</span></li>
+      </ul>
 
       <section className="sf-filmband" aria-labelledby="film-title">
         <FilmPreview onOpen={openFilm} suspended={filmOpen} />
