@@ -46,7 +46,7 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
 
   return (
     <>
-      <section className="sf-hero" aria-label="Break Rules Repeat">
+      <section className="sf-hero" aria-label={t('home.hero.title')}>
         <HeroLoop suspended={filmOpen} />
         <div className="sf-hero__content">
           <h1 className="sf-hero__title">{t('home.hero.title').split(/\s+/).map((word, index) => <Fragment key={index}>{index > 0 && ' '}<span>{word}</span></Fragment>)}</h1>
