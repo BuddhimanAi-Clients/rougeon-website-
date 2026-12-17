@@ -30,7 +30,7 @@ export function StoreLayout({ children, categories, sales: initialSales }: { chi
     <ServerSales value={initialSales}>
     <div className={`store-shell ${sales.length ? 'has-sale' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <StoreHeader initialCategories={categories} sale={sales[0]} />
+      <StoreHeader initialCategories={categories} sales={sales} />
       <main id="main-content">{children}</main>
       <StoreFooter />
       <CartDrawer />

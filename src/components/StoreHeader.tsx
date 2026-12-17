@@ -18,7 +18,8 @@ import type { CurrentSale } from '../types/sale'
 
 const ANNOUNCEMENTS = ['Delivery across Nepal', 'Cash on delivery available', 'Visit the store in Boudha, Kathmandu']
 
-export function StoreHeader({ initialCategories, sale }: { initialCategories?: Category[]; sale?: CurrentSale }) {
+export function StoreHeader({ initialCategories, sales }: { initialCategories?: Category[]; sales: CurrentSale[] }) {
+  const sale = sales[0] as CurrentSale | undefined
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [term, setTerm] = useState('')
@@ -54,7 +55,7 @@ export function StoreHeader({ initialCategories, sale }: { initialCategories?: C
 
   return (
     <>
-      {sale ? <SaleBar sale={sale} /> : (
+      {sales.length > 0 ? <SaleBar sales={sales} /> : (
         <div className="sf-announcement" role="region" aria-label="Store information">
           <div className="sf-announcement__track">
             {[...ANNOUNCEMENTS, ...ANNOUNCEMENTS].map((text, index) => <span key={index} aria-hidden={index >= ANNOUNCEMENTS.length}>{text}<i aria-hidden="true">★</i></span>)}
