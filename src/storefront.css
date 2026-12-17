@@ -368,8 +368,11 @@ html.scroll-locked { overflow: hidden; }
   .sf-hero { min-height: calc(100svh - var(--sf-header-h) - var(--sf-ann-h)); }
   .sf-hero__ambient { display: none; }
   .sf-hero__frame { left: 0; width: 100%; aspect-ratio: auto; transform: none; -webkit-mask-image: none; mask-image: none; }
+  .sf-hero__content { justify-items: center; text-align: center; gap: 24px; padding-bottom: clamp(28px, 5svh, 48px); }
+  .sf-hero__title { font-size: min(29vw, 17svh); line-height: .9; }
   .sf-hero__title > span { display: block; }
-  .sf-hero__ctas .sf-button { flex: 1; }
+  .sf-hero__ctas { justify-self: stretch; }
+  .sf-hero__ctas .sf-button { flex: 1; justify-content: center; }
   .sf-usp li { padding: 16px 10px; gap: 10px; }
   .sf-usp svg { width: 20px; height: 20px; }
   .sf-usp span { font-size: 11.5px; }
