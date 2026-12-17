@@ -35,8 +35,6 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
   const shopCategories = (categories.data ?? []).flatMap((category) => category.children.length ? category.children : [category])
   const tiles = assignImages(shopCategories)
   const list = products.data?.data ?? []
-  // The second hero button features hoodies when the store has them.
-  const featured = tiles.find(({ category }) => /hood/i.test(category.name)) ?? tiles[0]
   // The full film opens over the page; focus goes back to whichever button opened it.
   const [filmOpen, setFilmOpen] = useState(false)
   const filmTrigger = useRef<HTMLElement | null>(null)
@@ -53,7 +51,6 @@ export function HomePage({ initialProducts, initialCategories }: { initialProduc
             {sale
               ? <Link className="sf-button sf-button--sale" data-sale-theme={sale.theme} to={SALE_HREF}>Shop {sale.percent}% off <ArrowRight /></Link>
               : <Link className="sf-button sf-button--light" to="/shop">Shop new arrivals <ArrowRight /></Link>}
-            {featured && <Link className="sf-button sf-button--outline-light" to={`/shop?categorySlug=${featured.category.slug}`}>Shop {featured.category.name}</Link>}
           </div>
         </div>
       </section>
