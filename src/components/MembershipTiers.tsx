@@ -28,12 +28,27 @@ export function perksOf(benefits: string) {
 
 const percent = (value: string) => String(Number(value))
 
+/**
+ * The material a tier is dressed in, read from its name ("Gold", "Royal Diamond"...).
+ * A name that matches nothing keeps the plain look, and the top one stays black.
+ */
+export type TierFinish = 'silver' | 'gold' | 'diamond' | 'royal'
+export function finishOf(name: string): TierFinish | null {
+  const n = name.toLowerCase()
+  if (/royal|imperial|black\s*diamond|elite/.test(n)) return 'royal'
+  if (/diamond|platinum/.test(n)) return 'diamond'
+  if (/gold/.test(n)) return 'gold'
+  if (/silver/.test(n)) return 'silver'
+  return null
+}
+
 function TierCard({ tier, level, of, compact }: { tier: MembershipTier; level: number; of: number; compact: boolean }) {
   const perks = compact ? [] : perksOf(tier.benefits)
   const discount = Number(tier.discountPercent)
   const top = of > 1 && level === of
+  const finish = finishOf(tier.name)
   return (
-    <li className={`sf-tier ${top ? 'sf-tier--top' : ''} ${compact ? 'sf-tier--compact' : ''}`}>
+    <li className={`sf-tier ${finish ? `sf-tier--${finish}` : top ? 'sf-tier--top' : ''} ${compact ? 'sf-tier--compact' : ''}`}>
       <div className="sf-tier__top">
         <span className="sf-tier__level" role="img" aria-label={`Level ${level} of ${of}`}>{Array.from({ length: of }, (_, index) => <i className={index < level ? 'on' : ''} key={index}>★</i>)}</span>
         {top && <b className="sf-tier__badge">Top tier</b>}
