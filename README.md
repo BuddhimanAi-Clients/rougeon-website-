@@ -79,3 +79,8 @@ src/
 public/media/          hero video and campaign photos
 public/og/             link-preview images
 ```
+
+## Dropdowns
+
+Use `components/Select.tsx` instead of `<select>`: it takes `<option>` children and the same `value`/`onChange`,
+and opens a store-style list (a bottom sheet on phones) instead of the phone's built-in picker.

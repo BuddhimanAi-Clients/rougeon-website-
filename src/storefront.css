@@ -268,7 +268,7 @@ html.scroll-locked body { padding-right: var(--scrollbar-gap, 0px); }
 .sf-toolbar__search svg { width: 16px; color: var(--muted); flex: none; }
 .sf-toolbar__search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 14px; }
 .sf-toolbar__sort { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-.sf-toolbar__sort select { height: 40px; padding: 0 10px; border: 1px solid var(--sf-line); background: var(--white); color: var(--ink); font-size: 13px; }
+.sf-toolbar__sort :is(select,.ui-select) { height: 40px; padding: 0 10px; border: 1px solid var(--sf-line); background: var(--white); color: var(--ink); font-size: 13px; }
 .sf-chips { margin: -8px 0 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sf-chip { min-height: 32px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--ink); background: var(--white); font-size: 12px; cursor: pointer; }
 .sf-chip svg { width: 13px; }
@@ -390,7 +390,7 @@ html.scroll-locked body { padding-right: var(--scrollbar-gap, 0px); }
   .sf-social__grid { grid-template-columns: repeat(3, 1fr); gap: 4px; }
   .sf-toolbar { flex-wrap: wrap; gap: 8px; }
   .sf-toolbar__search { order: 3; flex-basis: 100%; max-width: none; }
-  .sf-toolbar__sort span { display: none; }
+  .sf-toolbar__sort > span { display: none; }
   .sf-pdp { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
   .sf-pdp__crumbs { margin-bottom: 12px; }
   .sf-pdp__media { margin: 0 calc(var(--sf-gutter) * -1); }
@@ -487,7 +487,7 @@ html.scroll-locked body { padding-right: var(--scrollbar-gap, 0px); }
    and stay zoomed (the page then looks cut off and off-centre). Every field
    uses 16px on phones so that never happens. */
 @media (max-width: 760px) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea { font-size: 16px !important; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), :is(select,.ui-select), textarea { font-size: 16px !important; }
 }
 
 /* Sales. Each theme only changes colours; admins pick one per sale. */

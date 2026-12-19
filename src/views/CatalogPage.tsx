@@ -15,6 +15,7 @@ import { formatPrice } from '../lib/format'
 import { SALE_HREF } from '../lib/sale'
 import type { PaginatedProducts } from '../types/catalog'
 import type { ApiData, Category } from '../types/commerce'
+import { Select } from '../components/Select'
 
 const PRICE_RANGES = [
   { label: 'Under NPR 2,000', min: '', max: '2000' },
@@ -102,9 +103,9 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products" aria-label="Search products" />
         </form>
         <label className="sf-toolbar__sort"><span>Sort by</span>
-          <select value={params.get('sort') ?? 'newest'} onChange={(event) => setParam({ sort: event.target.value === 'newest' ? '' : event.target.value })}>
+          <Select value={params.get('sort') ?? 'newest'} onChange={(event) => setParam({ sort: event.target.value === 'newest' ? '' : event.target.value })}>
             {SORTS.map((sort) => <option value={sort.value} key={sort.value}>{sort.label}</option>)}
-          </select>
+          </Select>
         </label>
       </div>
 

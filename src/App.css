@@ -200,7 +200,7 @@
 .catalog-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; }
 .catalog-search button { border: 0; background: transparent; cursor: pointer; font-size: 9px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
 .catalog-controls label span { font-size: 9px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
-.catalog-controls select { min-height: 44px; border: 0; outline: 0; background: transparent; font-size: 12px; }
+.catalog-controls :is(select,.ui-select) { min-height: 44px; border: 0; outline: 0; background: transparent; font-size: 12px; }
 .catalog-summary { padding: 28px var(--gutter) 16px; display: flex; justify-content: space-between; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .catalog-page { min-height: 100svh; padding-bottom: clamp(48px, 7vw, 96px); background: var(--paper); }
 .catalog-product-grid {
@@ -293,11 +293,11 @@
 .auth-panel h1 { font-size: clamp(48px,5.6vw,82px); line-height: .9; }
 .auth-panel-inner > p:not(.eyebrow):not(.auth-switch) { max-width: 440px; margin: 18px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
 .stack-form { margin-top: 30px; display: grid; gap: 16px; }
-.stack-form select { width: 100%; min-height: 54px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 0; outline: 0; background: #fbfaf7; }.auth-dob { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; }
+.stack-form :is(select,.ui-select) { width: 100%; min-height: 54px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 0; outline: 0; background: #fbfaf7; }.auth-dob { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; }
 .stack-form label, .guest-grid label, .address-form label { display: grid; gap: 8px; }
 .stack-form label > span, .guest-grid label > span, .address-form label > span { font-size: 9px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
 .stack-form input, .guest-grid input, .guest-grid textarea, .address-form input, .address-form textarea { width: 100%; min-height: 54px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 0; outline: 0; background: #fbfaf7; }
-.stack-form input:focus, .stack-form select:focus, .guest-grid input:focus, .guest-grid textarea:focus, .address-form input:focus, .address-form textarea:focus { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: #fff; }
+.stack-form input:focus, .stack-form :is(select,.ui-select):focus, .guest-grid input:focus, .guest-grid textarea:focus, .address-form input:focus, .address-form textarea:focus { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: #fff; }
 .password-input { display: grid; grid-template-columns: 1fr 48px; border: 1px solid var(--line); background: #fbfaf7; }
 .password-input:focus-within { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: #fff; }
 .password-input input { border: 0; }
