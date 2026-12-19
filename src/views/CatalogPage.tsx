@@ -9,6 +9,7 @@ import { ProductCard } from '../components/ProductCard'
 import { SaleTag } from '../components/Price'
 import { SalePanels } from '../components/SaleBanner'
 import { useSales } from '../hooks/useSales'
+import { useScrollLock } from '../hooks/useScrollLock'
 import { apiRequest } from '../lib/api'
 import { formatPrice } from '../lib/format'
 import { SALE_HREF } from '../lib/sale'
@@ -30,6 +31,7 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
   const [params, setParams] = useSearchParams()
   const [search, setSearch] = useState(params.get('search') ?? '')
   const [filtersOpen, setFiltersOpen] = useState(false)
+  useScrollLock(filtersOpen)
   const [minDraft, setMinDraft] = useState(params.get('minPrice') ?? '')
   const [maxDraft, setMaxDraft] = useState(params.get('maxPrice') ?? '')
   const queryString = params.toString()

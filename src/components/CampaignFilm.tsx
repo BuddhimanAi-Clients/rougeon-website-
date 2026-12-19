@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { X } from 'lucide-react'
 import { FILMS } from '../lib/films'
 import { useSitePhoto, useSiteVideo } from '../lib/site-images'
+import { useScrollLock } from '../hooks/useScrollLock'
 
 const noSubscription = () => () => undefined
 
@@ -148,8 +149,8 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
   const custom = useSiteVideo('home-film-video')
   const closeButton = useRef<HTMLButtonElement>(null)
 
+  useScrollLock(true)
   useEffect(() => {
-    document.documentElement.classList.add('scroll-locked')
     closeButton.current?.focus()
     const element = video.current
     const start = () => { element?.play().catch(() => undefined) }
@@ -163,7 +164,6 @@ function FilmPlayer({ onClose }: { onClose: () => void }) {
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.documentElement.classList.remove('scroll-locked')
       element?.removeEventListener('click', start)
       element?.pause()
     }

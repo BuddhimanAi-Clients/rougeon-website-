@@ -15,7 +15,9 @@
   --sf-soft: #ebe9e3;
 }
 
-html.scroll-locked { overflow: hidden; }
+/* An open drawer or overlay holds the page still (see useScrollLock). */
+html.scroll-locked, html.scroll-locked body { overflow: hidden; overscroll-behavior: none; }
+html.scroll-locked body { padding-right: var(--scrollbar-gap, 0px); }
 .store-shell { overflow: clip; }
 .sf-display { margin: 0; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: -.01em; line-height: .92; font-size: clamp(34px, 4.6vw, 64px); }
 .sf-eyebrow { margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
@@ -99,6 +101,9 @@ html.scroll-locked { overflow: hidden; }
 .sf-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 .sf-menu-drawer, .sf-cart-drawer, .sf-filter-drawer { position: fixed; top: 0; bottom: 0; z-index: 70; width: min(440px, 100vw); display: flex; flex-direction: column; background: var(--paper); transition: transform .38s var(--sf-ease); }
 .sf-menu-drawer { left: 0; transform: translateX(-100%); width: min(380px, 88vw); }
+/* The menu scrolls inside itself on short screens; reaching its end never scrolls the page. */
+.sf-menu-drawer { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.sf-drawer-backdrop.open { touch-action: none; }
 .sf-cart-drawer, .sf-filter-drawer { right: 0; transform: translateX(100%); }
 .sf-menu-drawer.open, .sf-cart-drawer.open, .sf-filter-drawer.open { transform: none; box-shadow: 0 0 60px rgba(0, 0, 0, .25); }
 .sf-menu-drawer__head, .sf-cart-drawer__head, .sf-filter-drawer header { min-height: 64px; padding: 0 12px 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--sf-line); }

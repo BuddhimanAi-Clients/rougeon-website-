@@ -13,6 +13,7 @@ import { closeCartDrawer, useCartDrawerOpen } from '../lib/cart-drawer'
 import { formatPrice } from '../lib/format'
 import { Price } from './Price'
 import type { ApiData, Cart } from '../types/commerce'
+import { useScrollLock } from '../hooks/useScrollLock'
 
 /** The slide-in bag: opens after "Add to bag" and from the bag icon. */
 export function CartDrawer() {
@@ -36,16 +37,15 @@ export function CartDrawer() {
   // Moving to another page closes the bag.
   useEffect(() => { closeCartDrawer() }, [pathname])
 
+  useScrollLock(open)
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement as HTMLElement | null
     closeButton.current?.focus()
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') closeCartDrawer() }
     document.addEventListener('keydown', onKey)
-    document.documentElement.classList.add('scroll-locked')
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.documentElement.classList.remove('scroll-locked')
       previous?.focus?.()
     }
   }, [open])

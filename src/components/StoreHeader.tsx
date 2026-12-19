@@ -9,6 +9,7 @@ import { Link, useNavigate } from '../lib/router'
 import { authClient } from '../lib/auth-client'
 import { apiRequest } from '../lib/api'
 import { useCart } from '../hooks/useCart'
+import { useScrollLock } from '../hooks/useScrollLock'
 import { openCartDrawer } from '../lib/cart-drawer'
 import { SALE_HREF } from '../lib/sale'
 import { useSiteText } from '../lib/site-text'
@@ -40,6 +41,8 @@ export function StoreHeader({ initialCategories, sales }: { initialCategories?: 
   const count = cart.data?.itemCount ?? 0
 
   useEffect(() => { setMenuOpen(false); setSearchOpen(false) }, [pathname])
+  // The page behind the open menu must not scroll with it (mobile).
+  useScrollLock(menuOpen)
   useEffect(() => { if (searchOpen) searchInput.current?.focus() }, [searchOpen])
   useEffect(() => {
     if (!menuOpen && !searchOpen) return
