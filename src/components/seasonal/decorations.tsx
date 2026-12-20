@@ -1,50 +1,87 @@
 // The drawn parts of each theme: plain SVG, animated with CSS (seasonal.css).
 
-function Reindeer({ x, lead = false }: { x: number; lead?: boolean }) {
+// Christmas: warm-white fairy lights draped in swags under the header, and a few
+// glass baubles on gold threads at the edges of the page. Kept quiet on purpose.
+const SWAGS = 8
+const SAG = 14
+const LIGHT_POINTS = [.2, .5, .8]
+
+function FairyLights() {
+  const wire = Array.from({ length: SWAGS }, (_, index) => {
+    const x = index * 100
+    return `M${x} 2 Q${x + 50} ${2 + SAG * 2} ${x + 100} 2`
+  }).join(' ')
   return (
-    <g transform={`translate(${x} 0)`}>
-      <g className="ss-deer" style={{ animationDelay: `${-x / 400}s` }}>
-        <g stroke="#6b4226" strokeWidth="4" strokeLinecap="round">
-          <path className="ss-leg" d="M16 66 L6 88" /><path className="ss-leg ss-leg--b" d="M26 68 L22 91" />
-          <path className="ss-leg ss-leg--b" d="M52 68 L60 90" /><path className="ss-leg" d="M60 65 L76 82" />
-        </g>
-        <ellipse cx="38" cy="58" rx="31" ry="16" fill="#9b6a43" />
-        <path d="M58 52 L70 26 L84 32 L70 62 Z" fill="#9b6a43" />
-        <ellipse cx="84" cy="27" rx="19" ry="13" fill="#a9764d" />
-        <path d="M70 16 C66 2 58 0 54 -6 M66 6 L56 6 M79 14 C80 0 88 -4 92 -10 M82 2 L93 3" fill="none" stroke="#5a3a22" strokeWidth="3.5" strokeLinecap="round" />
-        <circle cx="84" cy="23" r="3" fill="#1d1209" /><circle cx="85" cy="22" r="1" fill="#fff" />
-        {lead && <circle className="ss-nose" cx="102" cy="29" r="11" fill="#ff3b30" opacity=".3" />}
-        <circle cx="102" cy="29" r={lead ? 6 : 4.5} fill={lead ? '#ff3b30' : '#2b1a0e'} />
-        <path d="M62 44 C66 52 72 52 76 46" fill="none" stroke="#c8102e" strokeWidth="5" strokeLinecap="round" />
-        <circle cx="69" cy="52" r="4.5" fill="#f5c542" />
-      </g>
-    </g>
+    <div className="ss-fairy">
+      <svg viewBox={`0 0 ${SWAGS * 100} 40`} preserveAspectRatio="none">
+        <path d={wire} fill="none" stroke="currentColor" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {Array.from({ length: SWAGS }, (_, swag) => LIGHT_POINTS.map((t, point) => {
+        const index = swag * LIGHT_POINTS.length + point
+        return (
+          <i
+            key={index}
+            style={{
+              left: `${((swag + t) / SWAGS) * 100}%`,
+              // In % of the strip's height, so a shallower strip on phones keeps bulbs on the wire.
+              top: `${((2 + 4 * SAG * t * (1 - t)) / 40) * 100}%`,
+              animationDelay: `${((index * 7) % 11) * -.43}s`,
+              animationDuration: `${2.6 + (index % 4) * .7}s`,
+            }}
+          />
+        )
+      }))}
+    </div>
   )
 }
 
-function Santa() {
+type Tone = 'gold' | 'red' | 'green'
+const TONES: Record<Tone, [string, string, string]> = {
+  gold: ['#fbf0cf', '#c9a24a', '#6e5016'],
+  red: ['#e0606f', '#8e1426', '#3f0410'],
+  green: ['#5c9a80', '#164a37', '#05201a'],
+}
+const BAUBLES: Array<{ side: 'left' | 'right'; at: string; thread: number; size: number; tone: Tone; delay: number }> = [
+  { side: 'left', at: '3.5vw', thread: 70, size: 60, tone: 'gold', delay: 0 },
+  { side: 'left', at: '9.5vw', thread: 140, size: 40, tone: 'red', delay: -1.6 },
+  { side: 'right', at: '4vw', thread: 112, size: 70, tone: 'green', delay: -.7 },
+  { side: 'right', at: '11vw', thread: 52, size: 46, tone: 'gold', delay: -2.3 },
+  { side: 'right', at: '16.5vw', thread: 170, size: 34, tone: 'red', delay: -1.1 },
+]
+
+function Bauble({ tone, size, id }: { tone: Tone; size: number; id: string }) {
+  const [light, base, edge] = TONES[tone]
   return (
-    <div className="ss-santa">
-      <svg viewBox="0 -20 560 150" aria-hidden="true">
-        <path d="M150 66 Q250 92 470 50" fill="none" stroke="#f5c542" strokeWidth="2.5" />
-        <Reindeer x={205} /><Reindeer x={325} /><Reindeer x={445} lead />
-        <g className="ss-sleigh">
-          <path d="M28 40 C0 20 6 -8 34 -6 C58 -6 66 18 58 42 Z" fill="#8a5a2b" />
-          <rect x="66" y="10" width="44" height="6" rx="3" fill="#f5c542" />
-          <path d="M70 44 C62 8 126 8 122 46 Z" fill="#d71920" />
-          <circle cx="98" cy="4" r="22" fill="#f4c7a1" />
-          <path d="M76 8 C74 44 124 46 120 8 C110 22 88 22 76 8 Z" fill="#fff" />
-          <path d="M76 -6 C78 -34 124 -38 134 -2 C114 -12 96 -14 76 -6 Z" fill="#d71920" />
-          <rect x="72" y="-13" width="52" height="11" rx="5.5" fill="#fff" />
-          <circle cx="136" cy="0" r="9" fill="#fff" />
-          <circle cx="90" cy="3" r="2.8" fill="#1d1209" /><circle cx="108" cy="3" r="2.8" fill="#1d1209" />
-          <circle cx="99" cy="12" r="5" fill="#ef8f86" />
-          <g className="ss-wave"><path d="M118 34 L148 8" stroke="#d71920" strokeWidth="14" strokeLinecap="round" /><circle cx="154" cy="2" r="12" fill="#1f7a3a" /></g>
-          <path d="M6 34 L160 34 C176 34 182 52 168 70 C156 88 140 92 112 92 L48 92 C16 92 0 72 6 34 Z" fill="#b3121d" />
-          <path d="M16 48 L160 48" stroke="#f5c542" strokeWidth="5" strokeLinecap="round" />
-          <path d="M40 92 L40 108 M126 92 L126 108 M14 110 L154 110 C186 110 192 80 172 74" fill="none" stroke="#f5c542" strokeWidth="6" strokeLinecap="round" />
-        </g>
-      </svg>
+    <svg viewBox="0 0 60 72" width={size} height={size * 1.2}>
+      <defs>
+        <radialGradient id={id} cx="36%" cy="38%" r="70%">
+          <stop offset="0" stopColor={light} />
+          <stop offset=".45" stopColor={base} />
+          <stop offset="1" stopColor={edge} />
+        </radialGradient>
+      </defs>
+      <path d="M25 4 H35 V11 H25 Z" fill="#c9a24a" />
+      <path d="M25 8 H35" stroke="#8a6a24" strokeWidth="1" />
+      <circle cx="30" cy="42" r="28" fill={`url(#${id})`} />
+      <ellipse cx="20" cy="31" rx="7" ry="11" transform="rotate(32 20 31)" fill="#fff" opacity=".42" />
+      <circle cx="40" cy="58" r="3" fill="#fff" opacity=".12" />
+    </svg>
+  )
+}
+
+function Baubles() {
+  return (
+    <div className="ss-baubles">
+      {BAUBLES.map((item, index) => (
+        <div
+          key={index}
+          className={`ss-bauble ss-bauble--${item.side}`}
+          style={{ [item.side]: item.at, animationDelay: `${item.delay}s`, animationDuration: `${5.5 + index * .6}s` }}
+        >
+          <span style={{ height: item.thread }} />
+          <Bauble tone={item.tone} size={item.size} id={`ss-bauble-${index}`} />
+        </div>
+      ))}
     </div>
   )
 }
@@ -111,9 +148,10 @@ function Kite({ className, left, right }: { className: string; left: string; rig
   )
 }
 
-export function Decorations({ theme }: { theme: string }) {
+/** `home`: the home page hero, the one place with room for hanging baubles. */
+export function Decorations({ theme, home = false }: { theme: string; home?: boolean }) {
   switch (theme) {
-    case 'christmas': return <><Lights /><Santa /></>
+    case 'christmas': return <><FairyLights />{home && <Baubles />}</>
     case 'tihar': return <><Garland /><Diyas /></>
     case 'dashain': return <><Kite className="ss-kite--a" left="#e63946" right="#ffbe0b" /><Kite className="ss-kite--b" left="#3a86ff" right="#ff006e" /><Kite className="ss-kite--c" left="#2a9d8f" right="#fb5607" /></>
     case 'new-year': return <Lights colors={['#ffcf4d', '#fff1b8']} />

@@ -28,9 +28,11 @@ function previewTheme(): ThemeName | null {
 
 const noSubscription = () => () => undefined
 
-function Effects({ theme }: { theme: ThemeName }) {
+function Effects({ theme, home }: { theme: ThemeName; home: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [top, setTop] = useState(0)
+  // Hanging decorations lift away once the shopper scrolls into the products.
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     const element = canvas.current
@@ -70,9 +72,12 @@ function Effects({ theme }: { theme: ThemeName }) {
     }
   }, [theme])
 
-  // Lights and garlands hang from the bottom edge of the header, wherever that is.
+  // Lights, garlands and baubles hang from the bottom edge of the header, wherever that is.
   useEffect(() => {
-    const measure = () => setTop(Math.max(0, document.querySelector('.sf-header')?.getBoundingClientRect().bottom ?? 0))
+    const measure = () => {
+      setTop(Math.max(0, document.querySelector('.sf-header')?.getBoundingClientRect().bottom ?? 0))
+      setScrolled(window.scrollY > 140)
+    }
     measure()
     window.addEventListener('scroll', measure, { passive: true })
     window.addEventListener('resize', measure)
@@ -80,9 +85,9 @@ function Effects({ theme }: { theme: ThemeName }) {
   }, [])
 
   return (
-    <div className="ss" aria-hidden="true" data-theme-effect={theme} style={{ '--ss-top': `${top}px` } as CSSProperties}>
+    <div className="ss" aria-hidden="true" data-theme-effect={theme} data-scrolled={scrolled || undefined} style={{ '--ss-top': `${top}px` } as CSSProperties}>
       <canvas ref={canvas} />
-      <Decorations theme={theme} />
+      <Decorations theme={theme} home={home} />
     </div>
   )
 }
@@ -107,7 +112,7 @@ export function SeasonalTheme() {
   }
   return (
     <>
-      {!off && <Effects theme={theme} key={theme} />}
+      {!off && <Effects theme={theme} home={pathname === '/'} key={theme} />}
       <button type="button" className="ss-off" onClick={toggle} aria-label={off ? 'Turn festive effects on' : 'Turn festive effects off'}>
         <Sparkles aria-hidden="true" /><span>{off ? 'Effects on' : 'Effects off'}</span>
       </button>

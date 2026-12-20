@@ -40,6 +40,74 @@ function snow(amount: number): Scene {
   }
 }
 
+/**
+ * Christmas: quiet, photographic snow. Small sharp flakes far away, a few large
+ * out-of-focus flakes close to the lens, and a handful of champagne glints that
+ * fade in and out. Pure white, never blue, so it sits well on black and on cream.
+ */
+function christmasSnow(): Scene {
+  type Flake = { x: number; y: number; r: number; speed: number; sway: number; alpha: number; phase: number; soft: boolean }
+  type Glint = { x: number; y: number; size: number; born: number; life: number }
+  let width = 0, height = 0, flakes: Flake[] = [], glints: Glint[] = []
+  const sprite = (blur: number) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 64
+    const paint = canvas.getContext('2d')!
+    const glow = paint.createRadialGradient(32, 32, 0, 32, 32, 32)
+    glow.addColorStop(0, 'rgba(255,255,255,1)')
+    glow.addColorStop(blur, 'rgba(255,255,255,.85)')
+    glow.addColorStop(1, 'rgba(255,255,255,0)')
+    paint.fillStyle = glow
+    paint.fillRect(0, 0, 64, 64)
+    return canvas
+  }
+  const sharp = sprite(.35), soft = sprite(.08)
+  const make = (y: number): Flake => {
+    const layer = Math.random()
+    if (layer < .06) return { x: random(0, width), y, r: random(9, 16), speed: random(26, 38), sway: 22, alpha: random(.1, .2), phase: random(0, 6.3), soft: true }
+    if (layer < .4) return { x: random(0, width), y, r: random(2.2, 3.4), speed: random(30, 44), sway: 14, alpha: random(.55, .8), phase: random(0, 6.3), soft: false }
+    return { x: random(0, width), y, r: random(1, 1.9), speed: random(14, 24), sway: 8, alpha: random(.35, .6), phase: random(0, 6.3), soft: false }
+  }
+  const glint = (time: number): Glint => ({ x: random(.04, .96) * width, y: random(.08, .7) * height, size: random(4, 8), born: time + random(0, 6000), life: random(2600, 4200) })
+  return {
+    resize(w, h) {
+      width = w; height = h
+      flakes = Array.from({ length: Math.round(Math.min(110, w / 13)) }, () => make(random(0, h)))
+      glints = Array.from({ length: w < 760 ? 3 : 7 }, () => glint(performance.now()))
+    },
+    frame(context, dt, time) {
+      const wind = Math.sin(time / 9000) * 10
+      for (const flake of flakes) {
+        flake.y += flake.speed * dt
+        flake.x += (wind + Math.sin(time / 1400 + flake.phase) * flake.sway) * dt
+        if (flake.y > height + 20) Object.assign(flake, make(-20))
+        if (flake.x > width + 20) flake.x = -20
+        if (flake.x < -20) flake.x = width + 20
+        context.globalAlpha = flake.alpha
+        context.drawImage(flake.soft ? soft : sharp, flake.x - flake.r, flake.y - flake.r, flake.r * 2, flake.r * 2)
+      }
+      // A four-point glint that swells and fades, then appears somewhere else.
+      context.fillStyle = '#f3dfae'
+      for (const item of glints) {
+        const t = (time - item.born) / item.life
+        if (t >= 1) { Object.assign(item, glint(time)); continue }
+        if (t <= 0) continue
+        const s = Math.sin(t * Math.PI)
+        const size = item.size * s
+        context.globalAlpha = .75 * s
+        context.beginPath()
+        context.moveTo(item.x, item.y - size)
+        context.quadraticCurveTo(item.x, item.y, item.x + size * .9, item.y)
+        context.quadraticCurveTo(item.x, item.y, item.x, item.y + size)
+        context.quadraticCurveTo(item.x, item.y, item.x - size * .9, item.y)
+        context.quadraticCurveTo(item.x, item.y, item.x, item.y - size)
+        context.fill()
+      }
+      context.globalAlpha = 1
+    },
+  }
+}
+
 function petals(colors: readonly string[], amount: number): Scene {
   type Petal = { x: number; y: number; size: number; speed: number; phase: number; spin: number; color: string }
   let width = 0, height = 0, items: Petal[] = []
@@ -142,7 +210,7 @@ function fireworks(): Scene {
 export function sceneFor(theme: ThemeName): Scene {
   switch (theme) {
     case 'winter': return snow(1)
-    case 'christmas': return snow(.75)
+    case 'christmas': return christmasSnow()
     case 'dashain': return petals(['#ff9f1c', '#ffbf1f', '#f77f00', '#e4572e'], .85)
     case 'tihar': return petals(['#ff9f1c', '#ffbf1f', '#f77f00'], .5)
     case 'holi': return powder()
