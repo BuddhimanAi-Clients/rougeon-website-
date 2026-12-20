@@ -1,4 +1,5 @@
 // The drawn parts of each theme: plain SVG, animated with CSS (seasonal.css).
+import { Santa, Snowman } from './characters'
 
 // Christmas: warm-white fairy lights draped in swags under the header, and a few
 // glass baubles on gold threads at the edges of the page. Kept quiet on purpose.
@@ -151,7 +152,7 @@ function Kite({ className, left, right }: { className: string; left: string; rig
 /** `home`: the home page hero, the one place with room for hanging baubles. */
 export function Decorations({ theme, home = false }: { theme: string; home?: boolean }) {
   switch (theme) {
-    case 'christmas': return <><FairyLights />{home && <Baubles />}</>
+    case 'christmas': return <><FairyLights />{home && <><Baubles /><div className="ss-characters"><Snowman /><Santa /></div></>}</>
     case 'tihar': return <><Garland /><Diyas /></>
     case 'dashain': return <><Kite className="ss-kite--a" left="#e63946" right="#ffbe0b" /><Kite className="ss-kite--b" left="#3a86ff" right="#ff006e" /><Kite className="ss-kite--c" left="#2a9d8f" right="#fb5607" /></>
     case 'new-year': return <Lights colors={['#ffcf4d', '#fff1b8']} />

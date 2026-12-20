@@ -31,6 +31,46 @@
   .ss-bauble { scale: .62; }
 }
 
+/* Christmas colours: on while the theme is on, even with effects off. */
+html[data-season="christmas"] .sf-announcement { background: linear-gradient(90deg, #7c0716, #c8102e 50%, #7c0716); }
+html[data-season="christmas"] .sf-announcement__track i { color: #f3dfae; opacity: 1; }
+html[data-season="christmas"] .sf-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: repeating-linear-gradient(-45deg, #c8102e 0 7px, #fff 7px 14px); }
+html[data-season="christmas"] .sf-logo--mark { position: relative; }
+html[data-season="christmas"] .sf-logo--mark::after { content: ""; position: absolute; top: -11px; right: -14px; width: 31px; height: 25px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cdefs%3E%3CradialGradient id='r' cx='.4' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23ef3b4f'/%3E%3Cstop offset='1' stop-color='%23860a1a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 40 C10 14 30 2 46 8 C56 12 60 26 60 36 L52 36 C50 26 46 20 40 18 C42 26 42 34 40 40 Z' fill='url(%23r)'/%3E%3Crect x='4' y='36' width='42' height='12' rx='6' fill='%23f6f7f9'/%3E%3Ccircle cx='57' cy='38' r='7' fill='%23f6f7f9'/%3E%3C/svg%3E") center / contain no-repeat; transform: rotate(16deg); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+/* The blurred film behind the hero turns Christmas red; the film itself is untouched. */
+html[data-season="christmas"] .sf-hero__frame { z-index: 2; }
+html[data-season="christmas"] .sf-hero__media::after { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at 28% 45%, #d4112f, #5c0410 75%); mix-blend-mode: color; opacity: .9; }
+
+/* Christmas characters: on the home hero, rising from its bottom edge; they slip away on scroll. */
+.ss-characters { position: absolute; left: 0; right: 0; bottom: 0; transition: transform 1s cubic-bezier(.6,0,.2,1), opacity .8s ease; }
+.ss[data-scrolled] .ss-characters { transform: translateY(110%); opacity: 0; }
+.ss-snowman, .ss-santa-peek { position: absolute; bottom: -6px; animation: ss-rise 1.1s cubic-bezier(.2,.9,.3,1.25) .7s both; }
+.ss-snowman { left: clamp(132px, 9vw, 170px); width: clamp(120px, 10vw, 180px); }
+.ss-santa-peek { right: clamp(4px, 1.6vw, 36px); width: clamp(130px, 12vw, 214px); animation-delay: 1.2s; }
+.ss-snowman svg, .ss-santa-peek svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 14px 18px rgba(0,0,0,.35)); }
+@keyframes ss-rise { from { transform: translateY(105%); } }
+.ss-blink { transform-box: fill-box; transform-origin: center; animation: ss-blink 4.6s infinite; }
+@keyframes ss-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+.ss-pom { transform-box: fill-box; transform-origin: center; animation: ss-pom 1.9s ease-in-out infinite; }
+@keyframes ss-pom { 50% { transform: translateY(-3px) scale(1.05); } }
+.ss-snowman__wave { transform-origin: 158px 150px; animation: ss-arm 2.6s ease-in-out infinite; }
+.ss-snowman__scarf { transform-origin: 124px 116px; animation: ss-flutter 3.2s ease-in-out infinite; }
+.ss-santa-peek__body { transform-origin: 120px 220px; animation: ss-lean 3.4s ease-in-out infinite; }
+.ss-santa-peek__wave { transform-origin: 176px 200px; animation: ss-arm 1.3s ease-in-out infinite; }
+.ss-santa-peek__hat { transform-origin: 150px 60px; animation: ss-flutter 2.8s ease-in-out infinite; }
+@keyframes ss-arm { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(9deg); } }
+@keyframes ss-flutter { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+@keyframes ss-lean { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+/* Narrow desktops: the headline needs the left edge. */
+@media (min-width: 761px) and (max-width: 1365px) { .ss-snowman { display: none; } }
+/* Phones: Santa leans in from the right edge, over the photo, clear of the headline. */
+@media (max-width: 760px) {
+  .ss-snowman { display: none; }
+  .ss-characters { top: 0; }
+  .ss-santa-peek { bottom: auto; top: 30vh; right: -34px; width: 118px; rotate: -90deg; animation-name: ss-rise-side; }
+}
+@keyframes ss-rise-side { from { transform: translateY(110%); } }
+
 /* Tihar: marigold strings from the header, diyas along the bottom. */
 .ss-garland { position: absolute; left: 0; right: 0; top: var(--ss-top, 0); display: flex; justify-content: space-between; border-top: 5px solid #f77f00; }
 .ss-garland span { display: grid; justify-items: center; transform-origin: top; animation: ss-sway 4.5s ease-in-out infinite; }
@@ -69,6 +109,14 @@
   .ss .ss-lights i { animation-duration: 2.8s !important; }
   .ss .ss-fairy i { animation-duration: 3s !important; }
   .ss .ss-bauble { animation-duration: 6s !important; }
+  .ss .ss-blink { animation-duration: 4.6s !important; }
+  .ss .ss-pom { animation-duration: 1.9s !important; }
+  .ss .ss-snowman__wave { animation-duration: 2.6s !important; }
+  .ss .ss-snowman__scarf { animation-duration: 3.2s !important; }
+  .ss .ss-santa-peek__body { animation-duration: 3.4s !important; }
+  .ss .ss-santa-peek__wave { animation-duration: 1.3s !important; }
+  .ss .ss-santa-peek__hat { animation-duration: 2.8s !important; }
+  .ss .ss-snowman, .ss .ss-santa-peek { animation-iteration-count: 1 !important; animation-duration: 1.1s !important; }
   .ss .ss-garland span { animation-duration: 4.5s !important; }
   .ss .ss-halo { animation-duration: 2.3s !important; }
   .ss .ss-flame { animation-duration: 1.3s !important; }

@@ -102,8 +102,14 @@ export function SeasonalTheme() {
     queryFn: async () => (await apiRequest<{ data: { theme: string | null } }>('/api/v1/site-theme')).data.theme,
     retry: false,
   })
+  const theme = inBrowser ? previewTheme() ?? (isTheme(setting.data) ? setting.data : null) : null
+  // The theme's colours (seasonal.css, html[data-season]) stay on even with effects off.
+  useEffect(() => {
+    if (!theme) return
+    document.documentElement.dataset.season = theme
+    return () => { delete document.documentElement.dataset.season }
+  }, [theme])
   if (!inBrowser || QUIET_PAGES.test(pathname)) return null
-  const theme = previewTheme() ?? (isTheme(setting.data) ? setting.data : null)
   if (!theme) return null
 
   function toggle() {
