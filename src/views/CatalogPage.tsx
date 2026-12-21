@@ -8,6 +8,8 @@ import { Link, useSearchParams } from '../lib/router'
 import { ProductCard } from '../components/ProductCard'
 import { SaleTag } from '../components/Price'
 import { SalePanels } from '../components/SaleBanner'
+import { useActivePill } from '../hooks/useActivePill'
+import { useAutoLoad } from '../hooks/useAutoLoad'
 import { useSales } from '../hooks/useSales'
 import { useScrollLock } from '../hooks/useScrollLock'
 import { apiRequest } from '../lib/api'
@@ -72,6 +74,10 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
 
   const list = products.data?.pages.flatMap((page) => page.data) ?? []
   const total = products.data?.pages[0]?.pagination.total ?? 0
+  const pills = useActivePill(activeCategory?.slug ?? (onSale ? 'sale' : ''))
+  // More products load by themselves while scrolling; a failed page waits for "Try again".
+  const nextFailed = products.isFetchNextPageError
+  const marker = useAutoLoad(products.hasNextPage && !products.isFetching && !nextFailed, () => void products.fetchNextPage(), list.length)
   const minPrice = params.get('minPrice'); const maxPrice = params.get('maxPrice'); const term = params.get('search')
   type Chip = { label: string; clear: Record<string, string> }
   const chips: Chip[] = []
@@ -88,7 +94,7 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
         {!products.isPending && <p className="sf-muted">{total} {total === 1 ? 'product' : 'products'}</p>}
       </header>
 
-      <div className="sf-pills" role="list" aria-label="Categories">
+      <div className="sf-pills" ref={pills} role="list" aria-label="Categories">
         <Link role="listitem" className={`sf-pill ${!activeCategory && !onSale ? 'active' : ''}`} to={`/shop${term ? `?search=${encodeURIComponent(term)}` : ''}`}>All</Link>
         {sale && <Link role="listitem" className={`sf-pill sf-pill--sale ${onSale ? 'active' : ''}`} to={SALE_HREF}>Sale <SaleTag percent={sale.percent} /></Link>}
         {allCategories.map((category) => (
@@ -124,11 +130,12 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
         <div className="sf-empty">{onSale && !sale ? <><p>This sale has ended.</p><span>New offers show up here as soon as they start.</span></> : <><p>No matches found.</p><span>Try a broader search or remove a filter.</span></>}<button className="sf-button" type="button" onClick={() => { setSearch(''); setParams({}) }}>{onSale && !sale ? 'Shop everything' : 'Clear filters'}</button></div>
       ) : (
         <>
-          <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}</div>
+          <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}{products.isFetchingNextPage && Array.from({ length: Math.min(4, Math.max(total - list.length, 0)) }).map((_, index) => <div className="sf-skeleton" key={`next-${index}`} />)}</div>
+          <div ref={marker} />
           <div className="sf-load-more">
-            <p>Showing {list.length} of {total}</p>
-            <div className="sf-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, (list.length / Math.max(total, 1)) * 100)}%` }} /></div>
-            {products.hasNextPage && <button className="sf-button sf-button--ghost" type="button" disabled={products.isFetchingNextPage} onClick={() => products.fetchNextPage()}>{products.isFetchingNextPage ? 'Loading…' : 'Load more'}</button>}
+            {nextFailed ? <><p role="alert">We couldn&apos;t load more products.</p><button className="sf-button sf-button--ghost" type="button" onClick={() => products.fetchNextPage()}>Try again</button></>
+              : products.hasNextPage ? <p aria-live="polite">Showing {list.length} of {total}</p>
+              : <><p>{total === 1 ? 'That is the only one' : `That is all ${total} products`}{activeCategory ? ` in ${activeCategory.name}` : ''}</p>{activeCategory && <Link className="sf-button sf-button--ghost" to="/shop">See all products</Link>}</>}
           </div>
         </>
       )}

@@ -2,7 +2,7 @@
 
 import { Img } from '../components/Img'
 import { Fragment, useCallback, useRef, useState } from 'react'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowRight, Banknote, MapPin, QrCode, Truck } from 'lucide-react'
 import { Link } from '../lib/router'
 import { assignImages } from '../components/CategoryTiles'
@@ -10,6 +10,7 @@ import { FilmModal, FilmPreview, HeroLoop } from '../components/CampaignFilm'
 import { ProductCard } from '../components/ProductCard'
 import { HomeSale } from '../components/SaleBanner'
 import { MembershipTeaser } from '../components/MembershipTiers'
+import { useActivePill } from '../hooks/useActivePill'
 import { useSales } from '../hooks/useSales'
 import { apiRequest } from '../lib/api'
 import { SALE_HREF } from '../lib/sale'
@@ -21,13 +22,14 @@ import type { MembershipTier } from '../types/membership'
 import type { ApiData, Category } from '../types/commerce'
 
 export function HomePage({ initialProducts, initialCategories, initialTiers }: { initialProducts?: PaginatedProducts; initialCategories?: Category[]; initialTiers?: MembershipTier[] }) {
-  const products = useInfiniteQuery({
-    queryKey: ['products', 'home', 'newest'],
-    initialPageParam: 1,
-    queryFn: ({ pageParam }) => apiRequest<PaginatedProducts>(`/api/v1/products?sort=newest&limit=8&page=${pageParam}`),
-    getNextPageParam: (last) => last.pagination.page < last.pagination.totalPages ? last.pagination.page + 1 : undefined,
-    initialData: initialProducts ? { pages: [initialProducts], pageParams: [1] } : undefined,
+  // New arrivals can be narrowed to one category without leaving the page.
+  const [categorySlug, setCategorySlug] = useState('')
+  const products = useQuery({
+    queryKey: ['products', 'home', 'newest', categorySlug],
+    queryFn: () => apiRequest<PaginatedProducts>(`/api/v1/products?sort=newest&limit=8${categorySlug ? `&categorySlug=${encodeURIComponent(categorySlug)}` : ''}`),
+    initialData: categorySlug ? undefined : initialProducts,
     initialDataUpdatedAt: 0,
+    placeholderData: keepPreviousData,
   })
   const categories = useQuery({
     queryKey: ['categories'],
@@ -41,8 +43,18 @@ export function HomePage({ initialProducts, initialCategories, initialTiers }: {
   const t = useSiteText()
   const shopCategories = (categories.data ?? []).flatMap((category) => category.children.length ? category.children : [category])
   const tiles = assignImages(shopCategories)
-  const list = products.data?.pages.flatMap((page) => page.data) ?? []
-  const total = products.data?.pages[0]?.pagination.total ?? 0
+  const list = products.data?.data ?? []
+  const total = products.data?.pagination.total ?? 0
+  const category = shopCategories.find((item) => item.slug === categorySlug)
+  const pills = useActivePill(categorySlug)
+  const arrivals = useRef<HTMLDivElement>(null)
+  function pickCategory(slug: string) {
+    setCategorySlug(slug)
+    // A shorter list must not leave the shopper in the section below it.
+    const top = arrivals.current?.getBoundingClientRect().top ?? 0
+    const pinned = (pills.current?.getBoundingClientRect().bottom ?? 0) + 12
+    if (top < pinned) window.scrollBy({ top: top - pinned, behavior: 'instant' })
+  }
   // The full film opens over the page; focus goes back to whichever button opened it.
   const [filmOpen, setFilmOpen] = useState(false)
   const filmTrigger = useRef<HTMLElement | null>(null)
@@ -88,6 +100,14 @@ export function HomePage({ initialProducts, initialCategories, initialTiers }: {
           <div><p className="sf-eyebrow">{t('home.arrivals.eyebrow')}</p><h2 id="new-arrivals-title" className="sf-display">{t('home.arrivals.title')}</h2></div>
           <Link className="sf-link" to="/shop">{t('home.arrivals.link')} <ArrowRight /></Link>
         </div>
+        {shopCategories.length > 1 && (
+          <div className="sf-pills" ref={pills} role="group" aria-label="Show new arrivals from">
+            {[{ slug: '', name: 'All' }, ...shopCategories].map((item) => (
+              <button type="button" key={item.slug} className={`sf-pill ${categorySlug === item.slug ? 'active' : ''}`} aria-pressed={categorySlug === item.slug} onClick={() => pickCategory(item.slug)}>{item.name}</button>
+            ))}
+          </div>
+        )}
+        <div ref={arrivals} className={products.isPlaceholderData ? 'sf-arrivals is-loading' : 'sf-arrivals'} aria-busy={products.isPlaceholderData}>
         {products.isPending ? (
           <div className="sf-grid">{Array.from({ length: 8 }).map((_, index) => <div className="sf-skeleton" key={index} />)}</div>
         ) : list.length === 0 ? (
@@ -96,12 +116,11 @@ export function HomePage({ initialProducts, initialCategories, initialTiers }: {
           <>
             <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}</div>
             <div className="sf-load-more">
-              <p>Showing {list.length} of {total}</p>
-              <div className="sf-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, (list.length / Math.max(total, 1)) * 100)}%` }} /></div>
-              {products.hasNextPage && <button className="sf-button sf-button--ghost" type="button" disabled={products.isFetchingNextPage} onClick={() => products.fetchNextPage()}>{products.isFetchingNextPage ? 'Loading…' : 'Load more'}</button>}
+              <Link className="sf-button sf-button--large sf-view-all" to={category ? `/shop?categorySlug=${encodeURIComponent(category.slug)}` : '/shop'}>{category ? `View all ${category.name}` : 'View all products'} ({total}) <ArrowRight /></Link>
             </div>
           </>
         )}
+        </div>
       </section>
 
       <ul className="sf-usp" aria-label="Why shop with us">
