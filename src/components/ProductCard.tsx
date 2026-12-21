@@ -28,8 +28,9 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const hasRange = prices.length > 1 && Math.min(...prices) !== Math.max(...prices)
   const lowStock = product.available && product.variants.filter((variant) => variant.available).every((variant) => variant.stockQty <= 3)
   const isNew = Date.now() - new Date(product.createdAt).getTime() < NEW_FOR_DAYS * 86_400_000
-  // Quick add only when one tap is unambiguous: a single colour.
-  const quickSizes = colours.length === 1 ? [...product.variants].sort(bySize) : []
+  // Quick add offers the sizes of the colour in the photo, and names it when there are others.
+  const quickSizes = product.variants.filter((variant) => variant.color === colour).sort(bySize)
+  const quickColour = colours.length > 1 ? colour : ''
 
   const quickAdd = useMutation({
     mutationFn: async (variantId: string) => (await apiRequest<ApiData<Cart>>('/api/v1/cart/items', { method: 'POST', body: JSON.stringify({ variantId, qty: 1 }) })).data,
@@ -50,10 +51,10 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           {!product.available ? <span className="sf-badge sf-badge--dark">Sold out</span> : lowStock ? <span className="sf-badge">Low stock</span> : isNew ? <span className="sf-badge">New</span> : null}
         </div>
         {product.available && quickSizes.length > 0 && (
-          <div className="sf-card__quick" aria-label={`Quick add ${product.name}`}>
-            <span>Quick add</span>
+          <div className="sf-card__quick" aria-label={`Quick add ${product.name}${quickColour ? ` in ${quickColour}` : ''}`}>
+            <span>Quick add{quickColour && ` · ${quickColour}`}</span>
             <div>{quickSizes.map((variant) => (
-              <button type="button" key={variant.id} disabled={!variant.available || quickAdd.isPending} onClick={() => quickAdd.mutate(variant.id)} aria-label={`Add size ${variant.size} to bag`}>{variant.size}</button>
+              <button type="button" key={variant.id} disabled={!variant.available || quickAdd.isPending} onClick={() => quickAdd.mutate(variant.id)} aria-label={`Add ${quickColour ? `${quickColour}, ` : ''}size ${variant.size} to bag`}>{variant.size}</button>
             ))}</div>
           </div>
         )}
