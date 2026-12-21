@@ -715,3 +715,7 @@ html.scroll-locked body { padding-right: var(--scrollbar-gap, 0px); }
   .sf-member-hero__ladder li { margin-right: 0; margin-left: calc(var(--step) * 12vw * -1 + 24vw); font-size: 15vw; }
   .sf-member__head { align-items: flex-start; flex-direction: column; }
 }
+
+/* TEMPORARY photo check: a red home page shows which product photos have no
+   transparent background. Remove this rule when the photos are replaced. */
+body:has(.sf-hero) { background: #e00000; }
