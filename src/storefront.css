@@ -192,7 +192,7 @@ html.scroll-locked body { padding-right: var(--scrollbar-gap, 0px); }
 
 /* Product grid and card */
 .sf-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px) clamp(10px, 1.2vw, 18px); }
-.sf-card { min-width: 0; display: grid; gap: 12px; }
+.sf-card { min-width: 0; display: grid; align-content: start; gap: 12px; }
 /* Product photos are transparent PNGs: they sit straight on the page. */
 .sf-card__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
 .sf-card__media > a { position: absolute; inset: 0; }
@@ -214,6 +214,15 @@ html.scroll-locked body { padding-right: var(--scrollbar-gap, 0px); }
 .sf-card__quick, .sf-card__badges { z-index: 2; }
 .sf-card__price { margin: 0; font-size: 14px; }
 .sf-card__meta { margin: 0; font-size: 12px; color: var(--muted); }
+/* Colour dots: above the card-wide link, with a finger-sized area around each. */
+.sf-card__colours { position: relative; z-index: 2; margin-left: -6px; display: flex; flex-wrap: wrap; align-items: center; justify-self: start; }
+.sf-card__colours button { width: 32px; height: 36px; padding: 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
+.sf-card__colours i { width: 18px; height: 18px; position: relative; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1px rgba(11, 11, 13, .22); }
+.sf-card__colours button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+.sf-card__colours .is-out i { opacity: .55; }
+.sf-card__colours .is-out i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 45%, var(--white) 45% 55%, transparent 55%); }
+.sf-card__colours a { padding: 8px 6px; font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.sf-dot { width: 14px; height: 14px; margin-right: 8px; display: inline-block; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px rgba(127, 127, 127, .5); vertical-align: -2px; }
 @media (hover: hover) {
   .sf-card:hover .sf-card__img--hover { opacity: 1; }
   /* Transparent photos would show through each other. */
@@ -715,7 +724,3 @@ html.scroll-locked body { padding-right: var(--scrollbar-gap, 0px); }
   .sf-member-hero__ladder li { margin-right: 0; margin-left: calc(var(--step) * 12vw * -1 + 24vw); font-size: 15vw; }
   .sf-member__head { align-items: flex-start; flex-direction: column; }
 }
-
-/* TEMPORARY photo check: a red home page shows which product photos have no
-   transparent background. Remove this rule when the photos are replaced. */
-body:has(.sf-hero) { background: #e00000; }

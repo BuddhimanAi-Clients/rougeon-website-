@@ -50,7 +50,7 @@ Deployed on Vercel as a Next.js project. Set `NEXT_PUBLIC_API_URL` and
 | Path | Page |
 |---|---|
 | `/` | home: hero video, category tiles, new arrivals (8 at a time, "Load more"), campaign photos |
-| `/shop` | catalogue with category filter; `/shop?onSale=true` is the sale page |
+| `/shop` | catalogue with category filter; cards show a dot per colour, and a tapped dot opens the product on that colour (`/products/[slug]?colour=`); `/shop?onSale=true` is the sale page |
 | `/products/:slug` | product page, photo gallery that follows the chosen colour |
 | `/cart` | bag |
 | `/checkout` | delivery details, Nepal Can Move delivery area, home delivery or branch collection, QR or cash on delivery |

@@ -1,7 +1,7 @@
 'use client'
 
 import { Img } from '../components/Img'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ShareButton } from '../components/ShareButton'
 import { Banknote, Heart, MessageCircle, Minus, Plus, QrCode, ShoppingBag, Truck } from 'lucide-react'
@@ -11,6 +11,7 @@ import { cartQueryKey } from '../hooks/useCart'
 import { apiRequest } from '../lib/api'
 import { authClient } from '../lib/auth-client'
 import { openCartDrawer } from '../lib/cart-drawer'
+import { coloursOf, defaultColour, photosOf, swatchOf } from '../lib/colours'
 import { bySize, formatPrice } from '../lib/format'
 import type { PaginatedProducts, Product } from '../types/catalog'
 import type { ApiData, Cart } from '../types/commerce'
@@ -21,6 +22,12 @@ import { ProductGallery } from '../components/ProductGallery'
 import { ProductCard } from '../components/ProductCard'
 
 const WHATSAPP = 'https://wa.me/9779761846811'
+
+// The colour picked on a product card arrives as ?colour=. It is read in the
+// browser so the page itself stays static.
+const noSubscription = () => () => {}
+const linkedColour = () => new URLSearchParams(window.location.search).get('colour') ?? ''
+const noColour = () => ''
 
 export function ProductDetailPage({ slug, initialProduct }: { slug: string; initialProduct?: Product }) {
   const navigate = useNavigate()
@@ -42,9 +49,10 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
   })
   const data = product.data
   const variants = useMemo(() => [...(data?.variants ?? [])].sort(bySize), [data])
-  const colours = useMemo(() => [...new Set(variants.map((variant) => variant.color))], [variants])
-  // Start on the first colour that has stock, so the photos and sizes shown are buyable.
-  const selectedColour = colourChoice || variants.find((variant) => variant.available)?.color || colours[0] || ''
+  const colours = useMemo(() => data ? coloursOf(data) : [], [data])
+  const fromLink = useSyncExternalStore(noSubscription, linkedColour, noColour)
+  // Start on the colour picked on the card, or one that has stock, so the photos and sizes shown are buyable.
+  const selectedColour = colourChoice || colours.find((colour) => colour === fromLink) || (data ? defaultColour(data) : '')
   const sizesForColour = variants.filter((variant) => variant.color === selectedColour)
   // A size is chosen deliberately (research shows a preselected size gets
   // bought by mistake). With only one size there is nothing to choose.
@@ -57,16 +65,8 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
   const shownOriginal = selectedVariant ? selectedVariant.originalPrice : data?.minOriginalPrice
   const pricePrefix = priceLabel.startsWith('From') ? 'From ' : ''
 
-  // Photos follow the chosen colour: that colour's own photos first, then the
-  // general ones. A colour without photos falls back to the general set.
-  const galleryImages = useMemo(() => {
-    const media = data?.media ?? []
-    if (media.length === 0) return data?.images ?? []
-    const own = media.filter((image) => image.color !== null && image.color.toLowerCase() === selectedColour.toLowerCase()).map((image) => image.url)
-    const general = media.filter((image) => image.color === null).map((image) => image.url)
-    if (own.length > 0) return [...own, ...general]
-    return general.length > 0 ? general : media.map((image) => image.url)
-  }, [data, selectedColour])
+  // Photos follow the chosen colour.
+  const galleryImages = useMemo(() => data ? photosOf(data, selectedColour) : [], [data, selectedColour])
 
   const related = useQuery({
     queryKey: ['products', 'related', data?.category.slug],
@@ -144,7 +144,7 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
                 <legend>Colour <span>{selectedColour}</span></legend>
                 <div>{colours.map((colour) => {
                   const inStock = variants.some((variant) => variant.color === colour && variant.available)
-                  return <button type="button" key={colour} className={`sf-option ${selectedColour === colour ? 'active' : ''} ${!inStock ? 'is-out' : ''}`} aria-pressed={selectedColour === colour} onClick={() => { setColourChoice(colour); setVariantId(''); setQuantity(1) }}>{colour}</button>
+                  return <button type="button" key={colour} className={`sf-option ${selectedColour === colour ? 'active' : ''} ${!inStock ? 'is-out' : ''}`} aria-pressed={selectedColour === colour} onClick={() => { setColourChoice(colour); setVariantId(''); setQuantity(1) }}><i className="sf-dot" style={{ background: swatchOf(colour) }} aria-hidden="true" />{colour}</button>
                 })}</div>
               </fieldset>
             )}

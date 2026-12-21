@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { Img } from './Img'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -7,17 +8,22 @@ import { Link } from '../lib/router'
 import { apiRequest } from '../lib/api'
 import { cartQueryKey } from '../hooks/useCart'
 import { openCartDrawer } from '../lib/cart-drawer'
+import { colourInStock, coloursOf, defaultColour, photosOf, swatchOf } from '../lib/colours'
 import { bySize } from '../lib/format'
 import { Price, SaleTag } from './Price'
 import type { Product } from '../types/catalog'
 import type { ApiData, Cart } from '../types/commerce'
 
 const NEW_FOR_DAYS = 21
+const MAX_DOTS = 5
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const queryClient = useQueryClient()
-  const [first, second] = product.images
-  const colours = [...new Set(product.variants.map((variant) => variant.color))]
+  const colours = coloursOf(product)
+  // Until a dot is tapped the card shows the colour the product page opens on.
+  const [picked, setPicked] = useState('')
+  const colour = picked && colours.includes(picked) ? picked : defaultColour(product)
+  const [first, second] = photosOf(product, colour)
   const prices = product.variants.map((variant) => Number(variant.price))
   const hasRange = prices.length > 1 && Math.min(...prices) !== Math.max(...prices)
   const lowStock = product.available && product.variants.filter((variant) => variant.available).every((variant) => variant.stockQty <= 3)
@@ -31,13 +37,13 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     onError: (error) => toast.error(error.message),
   })
 
-  const href = `/products/${product.slug}`
+  const href = `/products/${product.slug}${picked ? `?colour=${encodeURIComponent(colour)}` : ''}`
   return (
     <article className={`sf-card ${!product.available ? 'is-sold-out' : ''}`}>
       <div className="sf-card__media">
         <Link to={href} tabIndex={-1} aria-hidden="true">
-          {first ? <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" className="sf-card__img" src={first} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" /> : <span className="sf-card__fallback">R</span>}
-          {second && <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" className="sf-card__img sf-card__img--hover" src={second} alt="" loading="lazy" decoding="async" />}
+          {first ? <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" className="sf-card__img" key={first} src={first} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" /> : <span className="sf-card__fallback">R</span>}
+          {second && <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" className="sf-card__img sf-card__img--hover" key={second} src={second} alt="" loading="lazy" decoding="async" />}
         </Link>
         <div className="sf-card__badges">
           {product.sale && product.available && <SaleTag percent={product.sale.percent} />}
@@ -56,6 +62,15 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         <h3><Link to={href}>{product.name}</Link></h3>
         <p className="sf-card__price"><Price price={product.minPrice} original={product.minOriginalPrice} prefix={hasRange ? 'From ' : ''} /></p>
         <p className="sf-card__meta">{product.category.name}{colours.length > 1 ? ` · ${colours.length} colours` : ''}</p>
+        {colours.length > 1 && (
+          <div className="sf-card__colours" role="group" aria-label={`Colours of ${product.name}`}>
+            {colours.slice(0, MAX_DOTS).map((item) => {
+              const inStock = colourInStock(product, item)
+              return <button type="button" key={item} className={inStock ? undefined : 'is-out'} aria-pressed={item === colour} aria-label={inStock ? item : `${item}, sold out`} title={inStock ? item : `${item} (sold out)`} onClick={() => setPicked(item)}><i style={{ background: swatchOf(item) }} /></button>
+            })}
+            {colours.length > MAX_DOTS && <Link to={href} aria-label={`${colours.length - MAX_DOTS} more colours`}>+{colours.length - MAX_DOTS}</Link>}
+          </div>
+        )}
       </div>
     </article>
   )
