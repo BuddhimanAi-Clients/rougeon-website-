@@ -4,6 +4,7 @@ import type { ApiData, Category } from '../types/commerce'
 import type { CurrentSale } from '../types/sale'
 import type { SiteImageMap } from './site-photos'
 import type { SiteTextMap } from './site-text'
+import { isTheme } from './themes'
 import type { MembershipTier } from '../types/membership'
 
 // The Next.js server reads the public catalogue to render pages and SEO tags.
@@ -56,6 +57,12 @@ export async function fetchSiteImages() {
 /** Wording changed from the admin panel; checked as often as the photos. */
 export async function fetchSiteTexts() {
   return (await get<ApiData<SiteTextMap>>('/api/v1/site-texts', SALES_REVALIDATE_SECONDS))?.data ?? null
+}
+
+/** The seasonal look chosen in the admin panel, so its colours are in the first paint. */
+export async function fetchSiteTheme() {
+  const theme = (await get<ApiData<{ theme: string | null }>>('/api/v1/site-theme', SALES_REVALIDATE_SECONDS))?.data.theme
+  return isTheme(theme) ? theme : null
 }
 
 /** The membership tiers an administrator set up. */

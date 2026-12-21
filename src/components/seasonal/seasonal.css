@@ -41,6 +41,31 @@ html[data-season="christmas"] .sf-logo--mark::after { content: ""; position: abs
 html[data-season="christmas"] .sf-hero__frame { z-index: 2; }
 html[data-season="christmas"] .sf-hero__media::after { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at 28% 45%, #d4112f, #5c0410 75%); mix-blend-mode: color; opacity: .9; }
 
+/* Every page turns red. Headings stay black; the small grey and red text that would sink into the
+   background turns white, and goes back to normal on the white panels. */
+html[data-season="christmas"], html[data-season="christmas"] body { background: #e00000; }
+html[data-season="christmas"] main {
+  --muted: #fff; --sf-ink-2: #0b0b0d; --sale-red: #fff;
+  --line: rgba(11, 11, 13, .38); --sf-line: rgba(11, 11, 13, .3); --sf-soft: rgba(255, 255, 255, .16);
+}
+html[data-season="christmas"] main :is(.sf-usp, .sf-card__quick, .sf-pill, .sf-chip, .sf-toolbar__search, .ui-select, .ui-select-list, .sf-filter-drawer, .sf-option, .sf-sticky-buy, .sf-share__menu, .sf-tier, .order-summary, .auth-page, .verification-success-card, .payment-layout, .wishlist-grid article, .area-select, .area-select-list, .address-area-prompt, .guest-membership-warning, .collect-note, .payment-method-choice label.selected, .status-pill) {
+  --muted: #6f706f; --sf-ink-2: #2b2c2f; --sale-red: #c4161f;
+  --line: rgba(11, 11, 13, .18); --sf-line: rgba(11, 11, 13, .12); --sf-soft: #ebe9e3;
+}
+html[data-season="christmas"] main :is(.sf-card__info, .sf-breadcrumbs [aria-current], .sf-stock, .sf-assurances, .sf-accordion, .sf-accordion p, .sf-options legend, .sf-options__help, .sf-pdp__price, .sf-pdp .sf-qty, .sf-section__head > a, .sf-share__toggle:not(:hover, [aria-expanded="true"])) { color: #fff; }
+html[data-season="christmas"] main :is(.auth-page, .product-carousel, .sf-pdp__carousel) { background: transparent; }
+html[data-season="christmas"] main .auth-panel-inner { box-shadow: none; }
+html[data-season="christmas"] main .page-shell { color: #fff; }
+html[data-season="christmas"] main :is(.cart-items, .checkout-heading, .checkout-form-panel, .payment-heading, .account-section, .empty-bag, .order-detail-head) :is(h1, h2, h3) { color: #0b0b0d; }
+html[data-season="christmas"] main .page-shell :is(.order-summary, .payment-layout, .wishlist-grid article, .area-select, .area-select-list, .address-area-prompt, .guest-membership-warning, .collect-note, .payment-method-choice label.selected, .status-pill:not(.confirmed, .paid, .delivered, .cancelled, .failed, .shipped, .packed), .ui-select) { color: #0b0b0d; }
+html[data-season="christmas"] main .checkout-login-note a { color: #fff; }
+html[data-season="christmas"] main :is(.order-filters, .account-tabs) button.active { border-bottom-color: #fff; }
+html[data-season="christmas"] main .sf-toolbar { background: rgba(224, 0, 0, .95); }
+html[data-season="christmas"] main .sf-skeleton { background-image: linear-gradient(90deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,.24) 50%, rgba(255,255,255,.1) 100%); }
+html[data-season="christmas"] main .sf-card .sf-sale-tag, html[data-season="christmas"] main .sf-pdp .sf-sale-tag { background: #fff; color: #c4161f; }
+html[data-season="christmas"] main :is(.sf-field-error, .cart-line-copy strong, .cart-list-head button.confirming, .address-card button.confirming, .address-card .needs-area) { color: #fff; font-weight: 700; }
+html[data-season="christmas"] main .sf-options.has-error .sf-option:not(.is-out) { border-color: #0b0b0d; }
+
 /* Christmas characters: on the home hero, rising from its bottom edge; they slip away on scroll. */
 .ss-characters { position: absolute; left: 0; right: 0; bottom: 0; transition: transform 1s cubic-bezier(.6,0,.2,1), opacity .8s ease; }
 .ss[data-scrolled] .ss-characters { transform: translateY(110%); opacity: 0; }

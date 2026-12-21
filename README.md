@@ -80,6 +80,10 @@ public/media/          hero video and campaign photos
 public/og/             link-preview images
 ```
 
+## Seasonal themes
+
+An admin picks the theme in the admin panel. `layout.tsx` reads it on the server and sets `data-season` on `<html>`, so its colours are in the first paint (pages refresh within a minute); `SeasonalTheme` then follows the live setting. Christmas turns every page red: headings stay black and small text turns white, with white panels resetting their own colours in `seasonal.css`. A new white panel must be added to those lists. Preview any theme with `?theme=christmas`, and stop with `?theme=off`.
+
 ## Dropdowns
 
 Use `components/Select.tsx` instead of `<select>`: it takes `<option>` children and the same `value`/`onChange`,
