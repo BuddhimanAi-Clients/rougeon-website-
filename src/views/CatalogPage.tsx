@@ -25,7 +25,8 @@ const PRICE_RANGES = [
   { label: 'Over NPR 5,000', min: '5000', max: '' },
 ]
 const SORTS = [
-  { value: 'newest', label: 'Newest' },
+  // The shop's own order, arranged in Admin; new products start at the top.
+  { value: 'newest', label: 'Featured' },
   { value: 'price_asc', label: 'Price: low to high' },
   { value: 'price_desc', label: 'Price: high to low' },
 ]

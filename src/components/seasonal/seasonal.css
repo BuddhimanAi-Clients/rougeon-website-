@@ -32,14 +32,18 @@
 }
 
 /* Christmas colours: on while the theme is on, even with effects off. */
-html[data-season="christmas"] .sf-announcement { background: linear-gradient(90deg, #7c0716, #c8102e 50%, #7c0716); }
+html[data-season="christmas"] .sf-announcement { background: #e00000; }
 html[data-season="christmas"] .sf-announcement__track i { color: #f3dfae; opacity: 1; }
-html[data-season="christmas"] .sf-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: repeating-linear-gradient(-45deg, #c8102e 0 7px, #fff 7px 14px); }
+html[data-season="christmas"] .sf-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: repeating-linear-gradient(-45deg, #e00000 0 7px, #fff 7px 14px); }
 html[data-season="christmas"] .sf-logo--mark { position: relative; }
 html[data-season="christmas"] .sf-logo--mark::after { content: ""; position: absolute; top: -11px; right: -14px; width: 31px; height: 25px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cdefs%3E%3CradialGradient id='r' cx='.4' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23ef3b4f'/%3E%3Cstop offset='1' stop-color='%23860a1a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 40 C10 14 30 2 46 8 C56 12 60 26 60 36 L52 36 C50 26 46 20 40 18 C42 26 42 34 40 40 Z' fill='url(%23r)'/%3E%3Crect x='4' y='36' width='42' height='12' rx='6' fill='%23f6f7f9'/%3E%3Ccircle cx='57' cy='38' r='7' fill='%23f6f7f9'/%3E%3C/svg%3E") center / contain no-repeat; transform: rotate(16deg); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
-/* The blurred film behind the hero turns Christmas red; the film itself is untouched. */
+/* Around the hero film sits the same red as every page (no blurred, darker copy of the film). */
 html[data-season="christmas"] .sf-hero__frame { z-index: 2; }
-html[data-season="christmas"] .sf-hero__media::after { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at 28% 45%, #d4112f, #5c0410 75%); mix-blend-mode: color; opacity: .9; }
+html[data-season="christmas"] :is(.sf-hero, .sf-hero__media) { background: #e00000; }
+html[data-season="christmas"] .sf-hero__ambient { display: none; }
+html[data-season="christmas"] .sf-filmband { background: #e00000; }
+html[data-season="christmas"] .sf-filmband__copy > p { color: #fff; }
+@media (min-width: 761px) { html[data-season="christmas"] .sf-hero::after { display: none; } }
 
 /* Every page turns red. Headings stay black; the small grey and red text that would sink into the
    background turns white, and goes back to normal on the white panels. */
