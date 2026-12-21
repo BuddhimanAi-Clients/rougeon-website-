@@ -49,6 +49,9 @@ Deployed on Vercel as a Next.js project. Set `NEXT_PUBLIC_API_URL` and
 (`NEXT_PUBLIC_META_PIXEL_ID`). The Pixel runs only on `NEXT_PUBLIC_SITE_URL` over
 https, and never on account, sign-in, order or payment pages.
 
+`/meta-catalog.csv` is the product list Meta reads for our ads; edit the products in
+`src/app/meta-catalog.csv/route.ts`.
+
 ## Pages
 
 | Path | Page |
