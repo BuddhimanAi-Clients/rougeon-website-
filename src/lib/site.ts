@@ -1,5 +1,7 @@
 /** Public address of the storefront, without a trailing slash. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.rogueon.store').replace(/\/$/, '')
+/** The shop's Meta Pixel (a public number, seen by every browser). Empty turns it off. */
+export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? ''
 export const SITE_NAME = 'ROGUEON'
 export const SITE_TITLE = 'ROGUEON | Official Store'
 export const SITE_DESCRIPTION = 'Streetwear from Nepal. Break ★ Rules ★ Repeat. Shop the latest ROGUEON drop with delivery across Nepal.'

@@ -13,6 +13,7 @@ import { authClient } from '../lib/auth-client'
 import { openCartDrawer } from '../lib/cart-drawer'
 import { coloursOf, defaultColour, photosOf, swatchOf } from '../lib/colours'
 import { bySize, formatPrice } from '../lib/format'
+import { trackAddToBag, trackProductView } from '../lib/tracking'
 import type { PaginatedProducts, Product } from '../types/catalog'
 import type { ApiData, Cart } from '../types/commerce'
 import { Price, SaleTag } from '../components/Price'
@@ -75,6 +76,14 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
   })
   const relatedProducts = (related.data?.data ?? []).filter((item) => item.id !== data?.id).slice(0, 4)
 
+  // Once per product: a background refresh of the same product is not another view.
+  const viewed = useRef('')
+  useEffect(() => {
+    if (!data || viewed.current === data.id) return
+    viewed.current = data.id
+    trackProductView({ id: data.id, name: data.name, price: Number(data.minPrice ?? 0) })
+  }, [data])
+
   // The mobile buy bar appears once the main "Add to bag" button scrolls away.
   useEffect(() => {
     const element = buyBox.current
@@ -89,7 +98,7 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
       if (!selectedVariant) throw new Error('Select a size first')
       return (await apiRequest<ApiData<Cart>>('/api/v1/cart/items', { method: 'POST', body: JSON.stringify({ variantId: selectedVariant.id, qty: quantity }) })).data
     },
-    onSuccess: (cart) => { queryClient.setQueryData(cartQueryKey, cart); openCartDrawer() },
+    onSuccess: (cart) => { queryClient.setQueryData(cartQueryKey, cart); openCartDrawer(); if (data && selectedVariant) trackAddToBag({ id: data.id, name: data.name, price: Number(selectedVariant.price), qty: quantity }) },
     onError: (error) => toast.error(error.message),
   })
   const addToWishlist = useMutation({

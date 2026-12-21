@@ -10,6 +10,7 @@ import { cartQueryKey } from '../hooks/useCart'
 import { openCartDrawer } from '../lib/cart-drawer'
 import { colourInStock, coloursOf, defaultColour, photosOf, swatchOf } from '../lib/colours'
 import { bySize } from '../lib/format'
+import { trackAddToBag } from '../lib/tracking'
 import { Price, SaleTag } from './Price'
 import type { Product } from '../types/catalog'
 import type { ApiData, Cart } from '../types/commerce'
@@ -34,7 +35,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 
   const quickAdd = useMutation({
     mutationFn: async (variantId: string) => (await apiRequest<ApiData<Cart>>('/api/v1/cart/items', { method: 'POST', body: JSON.stringify({ variantId, qty: 1 }) })).data,
-    onSuccess: (cart) => { queryClient.setQueryData(cartQueryKey, cart); openCartDrawer() },
+    onSuccess: (cart, variantId) => { queryClient.setQueryData(cartQueryKey, cart); openCartDrawer(); trackAddToBag({ id: product.id, name: product.name, price: Number(product.variants.find((variant) => variant.id === variantId)?.price ?? 0) }) },
     onError: (error) => toast.error(error.message),
   })
 

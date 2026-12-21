@@ -45,6 +45,10 @@ pnpm lint       # oxlint
 Deployed on Vercel as a Next.js project. Set `NEXT_PUBLIC_API_URL` and
 `NEXT_PUBLIC_SITE_URL` there; `INTERNAL_API_URL` is optional.
 
+`src/lib/tracking.ts` counts visits for Admin → Ad visits and feeds the Meta Pixel
+(`NEXT_PUBLIC_META_PIXEL_ID`). The Pixel runs only on `NEXT_PUBLIC_SITE_URL` over
+https, and never on account, sign-in, order or payment pages.
+
 ## Pages
 
 | Path | Page |

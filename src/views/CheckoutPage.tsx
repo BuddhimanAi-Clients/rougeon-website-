@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, CheckCircle2, MapPin } from 'lucide-react'
 import { Link, Navigate, useNavigate } from '../lib/router'
@@ -13,6 +13,7 @@ import { DeliveryAreaSelect, deliveryAreaLabel } from '../components/DeliveryAre
 import { NEPAL_MOBILE_HINT, NEPAL_MOBILE_PATTERN, cleanPhone, emailSuggestion } from '../lib/contact-fields'
 import { Price } from '../components/Price'
 import { memberDiscount } from '../lib/sale'
+import { trackCheckout, trackOrder } from '../lib/tracking'
 import { useDeliveryQuote } from '../hooks/useDelivery'
 
 type MembershipInfo = { eligibleNetSpend: string; tier: { name: string; discountPercent: string; activatedAt: string | null } | null; nextTier: { name: string; remaining: string } | null }
@@ -59,12 +60,21 @@ export function CheckoutPage() {
   // without sales support does not send `savings` and rejects the extra field.
   const expectedSubtotal = cart.data?.savings === undefined ? {} : { expectedSubtotal: cart.data.subtotal }
 
+  const bagItems = cart.data?.items.map((item) => ({ id: item.product.id, name: item.product.name, price: Number(item.variant.price), qty: item.qty })) ?? []
+  const counted = useRef(false)
+  useEffect(() => {
+    if (counted.current || !bagItems.length) return
+    counted.current = true
+    trackCheckout(bagItems)
+  })
+
   const checkout = useMutation({
     mutationFn: async () => (await apiRequest<ApiData<CheckoutResult>>('/api/v1/checkout', {
       method: 'POST',
       body: JSON.stringify({ ...(session ? { shippingAddressId: selectedAddressId } : { guest }), paymentMethod, deliveryType, ...expectedSubtotal }),
     })).data,
     onSuccess: (result) => {
+      trackOrder(result.order.id, bagItems, Number(result.order.subtotal) - Number(result.order.merchandiseDiscount ?? 0))
       // Hand the result to the payment page so it shows at once, without a second request.
       queryClient.setQueryData(['checkout-result', result.order.id], result)
       // Checkout empties the bag on the server; the header count must follow.
