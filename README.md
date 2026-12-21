@@ -49,7 +49,7 @@ Deployed on Vercel as a Next.js project. Set `NEXT_PUBLIC_API_URL` and
 
 | Path | Page |
 |---|---|
-| `/` | home: hero video, category tiles, campaign photos |
+| `/` | home: hero video, category tiles, new arrivals (8 at a time, "Load more"), campaign photos |
 | `/shop` | catalogue with category filter; `/shop?onSale=true` is the sale page |
 | `/products/:slug` | product page, photo gallery that follows the chosen colour |
 | `/cart` | bag |

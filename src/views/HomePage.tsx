@@ -2,7 +2,7 @@
 
 import { Img } from '../components/Img'
 import { Fragment, useCallback, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { ArrowRight, Banknote, MapPin, QrCode, Truck } from 'lucide-react'
 import { Link } from '../lib/router'
 import { assignImages } from '../components/CategoryTiles'
@@ -21,10 +21,12 @@ import type { MembershipTier } from '../types/membership'
 import type { ApiData, Category } from '../types/commerce'
 
 export function HomePage({ initialProducts, initialCategories, initialTiers }: { initialProducts?: PaginatedProducts; initialCategories?: Category[]; initialTiers?: MembershipTier[] }) {
-  const products = useQuery({
-    queryKey: ['products', 'newest', 8],
-    queryFn: () => apiRequest<PaginatedProducts>('/api/v1/products?sort=newest&limit=8'),
-    initialData: initialProducts,
+  const products = useInfiniteQuery({
+    queryKey: ['products', 'home', 'newest'],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => apiRequest<PaginatedProducts>(`/api/v1/products?sort=newest&limit=8&page=${pageParam}`),
+    getNextPageParam: (last) => last.pagination.page < last.pagination.totalPages ? last.pagination.page + 1 : undefined,
+    initialData: initialProducts ? { pages: [initialProducts], pageParams: [1] } : undefined,
     initialDataUpdatedAt: 0,
   })
   const categories = useQuery({
@@ -39,7 +41,8 @@ export function HomePage({ initialProducts, initialCategories, initialTiers }: {
   const t = useSiteText()
   const shopCategories = (categories.data ?? []).flatMap((category) => category.children.length ? category.children : [category])
   const tiles = assignImages(shopCategories)
-  const list = products.data?.data ?? []
+  const list = products.data?.pages.flatMap((page) => page.data) ?? []
+  const total = products.data?.pages[0]?.pagination.total ?? 0
   // The full film opens over the page; focus goes back to whichever button opened it.
   const [filmOpen, setFilmOpen] = useState(false)
   const filmTrigger = useRef<HTMLElement | null>(null)
@@ -90,7 +93,14 @@ export function HomePage({ initialProducts, initialCategories, initialTiers }: {
         ) : list.length === 0 ? (
           <div className="sf-empty"><p>New pieces are on the way.</p><span>{products.isError ? 'We couldn\'t load the collection. Please try again.' : 'Check back soon for the next drop.'}</span>{products.isError && <button className="sf-button" type="button" onClick={() => products.refetch()}>Try again</button>}</div>
         ) : (
-          <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}</div>
+          <>
+            <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}</div>
+            <div className="sf-load-more">
+              <p>Showing {list.length} of {total}</p>
+              <div className="sf-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, (list.length / Math.max(total, 1)) * 100)}%` }} /></div>
+              {products.hasNextPage && <button className="sf-button sf-button--ghost" type="button" disabled={products.isFetchingNextPage} onClick={() => products.fetchNextPage()}>{products.isFetchingNextPage ? 'Loading…' : 'Load more'}</button>}
+            </div>
+          </>
         )}
       </section>
 
