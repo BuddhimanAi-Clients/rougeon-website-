@@ -286,14 +286,14 @@ button.sf-pill { color: inherit; font-family: inherit; cursor: pointer; }
 .sf-load-more p { margin: 0; font-size: 13px; color: var(--muted); }
 .sf-arrivals { transition: opacity .15s ease; }
 .sf-arrivals.is-loading { opacity: .45; }
-.sf-filter-drawer fieldset { margin: 0; padding: 22px 20px; border: 0; border-bottom: 1px solid var(--sf-line); }
+.sf-filter-drawer fieldset { min-width: 0; margin: 0; padding: 22px 20px; border: 0; border-bottom: 1px solid var(--sf-line); }
 .sf-filter-drawer legend { padding: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .sf-filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
 .sf-filter-options button { min-height: 40px; padding: 0 14px; border: 1px solid var(--sf-line); background: var(--white); font-size: 13px; cursor: pointer; }
 .sf-filter-options button.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .sf-price-inputs { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sf-price-inputs label { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
-.sf-price-inputs input { height: 44px; padding: 0 12px; border: 1px solid var(--sf-line); background: var(--white); font-size: 15px; }
+.sf-price-inputs input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--sf-line); background: var(--white); font-size: 15px; }
 .sf-price-inputs .sf-button { grid-column: 1 / -1; }
 .sf-filter-drawer footer { margin-top: auto; padding: 20px; }
 

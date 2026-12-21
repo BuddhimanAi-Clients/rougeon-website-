@@ -104,11 +104,13 @@ export function SeasonalTheme() {
   })
   const theme = inBrowser ? previewTheme() ?? (isTheme(setting.data) ? setting.data : null) : null
   // The theme's colours (seasonal.css, html[data-season]) stay on even with effects off.
+  // The server already painted its last known theme; it is only corrected once the answer is in.
+  const known = Boolean(theme) || setting.isSuccess
   useEffect(() => {
-    if (!theme) return
-    document.documentElement.dataset.season = theme
-    return () => { delete document.documentElement.dataset.season }
-  }, [theme])
+    if (!known) return
+    if (theme) document.documentElement.dataset.season = theme
+    else delete document.documentElement.dataset.season
+  }, [theme, known])
   if (!inBrowser || QUIET_PAGES.test(pathname)) return null
   if (!theme) return null
 
