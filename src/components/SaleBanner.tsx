@@ -28,7 +28,8 @@ export function SaleBar({ sales }: { sales: CurrentSale[] }) {
   return (
     <Link className="sf-sale-bar" data-sale-theme={sale.theme} to={SALE_HREF}>
       <span className="sf-sale-bar__name"><i className="brand-star" aria-hidden="true" />{sale.name}</span>
-      <strong>{saleOffer(sale)}</strong>
+      {/* "Up to 70% off" is long enough on a phone without the "selected styles". */}
+      <strong>{sale.isUpTo ? `Up to ${sale.percent}% off` : saleOffer(sale)}</strong>
       {sale.endsAt && sale.showCountdown && <span className="sf-sale-bar__time"><span>Ends in</span> <SaleCountdown endsAt={sale.endsAt} compact /></span>}
       <span className="sf-sale-bar__cta">Shop the sale <ArrowRight aria-hidden="true" /></span>
     </Link>
@@ -44,6 +45,7 @@ export function SalePanel({ sale, heading: Heading, cta }: { sale: CurrentSale; 
       <div className="sf-sale-panel__copy">
         <Heading className="sf-display">{sale.name}</Heading>
         <p className="sr-only">{saleOffer(sale)}</p>
+        {sale.isUpTo && <p className="sf-sale-panel__upto" aria-hidden="true">Up to</p>}
         <p className="sf-sale-panel__figure" aria-hidden="true">
           <span>{sale.percent}</span>
           <span><em>%</em><b>Off</b></span>

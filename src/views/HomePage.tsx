@@ -69,7 +69,7 @@ export function HomePage({ initialProducts, initialCategories, initialTiers }: {
           <h1 className="sf-hero__title">{t('home.hero.title').split(/\s+/).map((word, index) => <Fragment key={index}>{index > 0 && ' '}<span>{word}</span></Fragment>)}</h1>
           <div className="sf-hero__ctas">
             {sale
-              ? <Link className="sf-button sf-button--sale" data-sale-theme={sale.theme} to={SALE_HREF}>Shop {sales.length > 1 ? 'up to ' : ''}{sale.percent}% off <ArrowRight /></Link>
+              ? <Link className="sf-button sf-button--sale" data-sale-theme={sale.theme} to={SALE_HREF}>Shop {sales.length > 1 || sale.isUpTo ? 'up to ' : ''}{sale.percent}% off <ArrowRight /></Link>
               : <Link className="sf-button sf-button--light" to="/shop">{t('home.hero.cta')} <ArrowRight /></Link>}
           </div>
         </div>

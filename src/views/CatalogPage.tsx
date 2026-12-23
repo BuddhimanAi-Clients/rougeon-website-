@@ -97,7 +97,7 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
 
       <div className="sf-pills" ref={pills} role="list" aria-label="Categories">
         <Link role="listitem" className={`sf-pill ${!activeCategory && !onSale ? 'active' : ''}`} to={`/shop${term ? `?search=${encodeURIComponent(term)}` : ''}`}>All</Link>
-        {sale && <Link role="listitem" className={`sf-pill sf-pill--sale ${onSale ? 'active' : ''}`} to={SALE_HREF}>Sale <SaleTag percent={sale.percent} /></Link>}
+        {sale && <Link role="listitem" className={`sf-pill sf-pill--sale ${onSale ? 'active' : ''}`} to={SALE_HREF}>Sale <SaleTag percent={sale.percent} isUpTo={sale.isUpTo} /></Link>}
         {allCategories.map((category) => (
           <Link role="listitem" key={category.id} className={`sf-pill ${activeCategory?.id === category.id ? 'active' : ''}`} to={categoryHref(category.slug)}>{category.name}</Link>
         ))}

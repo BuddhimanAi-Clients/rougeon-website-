@@ -10,7 +10,7 @@ export function saleEnds(endsAt: string) {
 }
 
 export function saleOffer(sale: CurrentSale) {
-  return `${sale.percent}% off ${sale.coversEverything ? 'everything' : 'selected styles'}`
+  return `${sale.isUpTo ? 'Up to ' : ''}${sale.percent}% off ${sale.coversEverything ? 'everything' : 'selected styles'}`
 }
 
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100

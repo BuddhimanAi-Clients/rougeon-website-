@@ -72,7 +72,7 @@ export function StoreHeader({ initialCategories, sales }: { initialCategories?: 
           <button className="sf-icon-button sf-header__menu" type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu /></button>
           <Link className="sf-logo sf-logo--mark" to="/" aria-label="ROGUEON home"><i className="brand-star" aria-hidden="true" /></Link>
           <nav className="sf-nav" aria-label="Primary navigation">
-            {sale && <Link className="sf-nav__sale" to={SALE_HREF}>Sale <SaleTag percent={sale.percent} /></Link>}
+            {sale && <Link className="sf-nav__sale" to={SALE_HREF}>Sale <SaleTag percent={sale.percent} isUpTo={sale.isUpTo} /></Link>}
             <Link className={pathname === '/shop' ? 'active' : ''} to="/shop">Shop all</Link>
             {shopCategories.map((category) => <Link key={category.id} to={`/shop?categorySlug=${category.slug}`}>{category.name}</Link>)}
             <Link to="/#story">Our story</Link>
@@ -103,7 +103,7 @@ export function StoreHeader({ initialCategories, sales }: { initialCategories?: 
           <button className="sf-icon-button" type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X /></button>
         </div>
         <nav className="sf-menu-drawer__nav" aria-label="Mobile navigation">
-          {sale && <Link className="sf-menu-drawer__sale" to={SALE_HREF}><span>Sale <SaleTag percent={sale.percent} /></span> <ArrowRight /></Link>}
+          {sale && <Link className="sf-menu-drawer__sale" to={SALE_HREF}><span>Sale <SaleTag percent={sale.percent} isUpTo={sale.isUpTo} /></span> <ArrowRight /></Link>}
           <Link to="/shop">Shop all <ArrowRight /></Link>
           {shopCategories.map((category) => <Link key={category.id} to={`/shop?categorySlug=${category.slug}`}>{category.name} <ArrowRight /></Link>)}
         </nav>

@@ -12,6 +12,6 @@ export function Price({ price, original, prefix = '' }: { price: string | number
 }
 
 /** The discount as a price tag. */
-export function SaleTag({ percent }: { percent: number }) {
-  return <span className="sf-sale-tag" aria-label={`${percent}% off`}>−{percent}%</span>
+export function SaleTag({ percent, isUpTo }: { percent: number; isUpTo?: boolean }) {
+  return <span className="sf-sale-tag" aria-label={`${isUpTo ? 'Up to ' : ''}${percent}% off`}>{isUpTo ? 'Up to ' : '−'}{percent}%</span>
 }
