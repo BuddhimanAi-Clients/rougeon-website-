@@ -41,18 +41,17 @@ export function SaleReel({ products, isActive }: { products: SaleProduct[]; isAc
     const stop = () => {
       cancelAnimationFrame(frame)
       element.style.scrollSnapType = ''
-      element.removeEventListener('pointerdown', stop)
-      element.removeEventListener('wheel', stop)
+      element.removeEventListener('wheel', wheel)
     }
+    // Only sideways: scrolling the page past the reel must not stop it.
+    const wheel = (event: WheelEvent) => { if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) stop() }
     const move = (now: number) => {
       const part = Math.min(1, Math.max(0, now - start) / SWIPE_MS)
       element.scrollLeft = from + (to - from) * (1 - (1 - part) ** 4)
       if (part < 1) frame = requestAnimationFrame(move)
       else stop()
     }
-    // The shopper's own swipe takes over at once.
-    element.addEventListener('pointerdown', stop)
-    element.addEventListener('wheel', stop, { passive: true })
+    element.addEventListener('wheel', wheel, { passive: true })
     stopSwipe.current = stop
     frame = requestAnimationFrame(move)
   }
@@ -66,7 +65,8 @@ export function SaleReel({ products, isActive }: { products: SaleProduct[]; isAc
     // The second copy looks the same as the first, so going back is not seen.
     if (element.scrollLeft >= loop - 1) element.scrollTo({ left: element.scrollLeft - loop, behavior: 'instant' })
     swipe(element, (Math.round(element.scrollLeft / step) + 1) * step)
-  }, STEP_MS, moves && isActive, false)
+    // The shopper's own swipe takes over at once.
+  }, STEP_MS, moves && isActive, { holdOnHover: false, onSwipe: () => stopSwipe.current() })
 
   return (
     <div className={`sf-reel ${moves ? 'is-moving' : ''}`} data-count={Math.min(products.length, MOST_SHOWN)}>
