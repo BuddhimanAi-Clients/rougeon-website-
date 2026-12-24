@@ -1,14 +1,15 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Img } from './Img'
 import { useAutoStep } from '../hooks/useAutoStep'
 import { formatPrice } from '../lib/format'
 import { Link } from '../lib/router'
 import type { SaleProduct } from '../types/sale'
 
-const STEP_MS = 1_900
+/** A new product every STEP_MS, of which the swipe itself takes SWIPE_MS. */
+const STEP_MS = 1_200
+const SWIPE_MS = 480
 /** Fewer products than this stand still: there is nothing to swipe to. */
 const MOVES_FROM = 3
 
@@ -18,12 +19,41 @@ const MOVES_FROM = 3
  */
 export function SaleReel({ products, isActive }: { products: SaleProduct[]; isActive: boolean }) {
   const track = useRef<HTMLDivElement>(null)
-  const [paused, setPaused] = useState(false)
   const moves = products.length >= MOVES_FROM
   const [current, setCurrent] = useState(0)
   const stepOf = (element: HTMLElement) => {
     const [first, second] = element.children as unknown as HTMLElement[]
-    return first && second ? second.offsetLeft - first.offsetLeft : 0
+    return first && second ? second.getBoundingClientRect().left - first.getBoundingClientRect().left : 0
+  }
+
+  // Moved by hand: the browser's own smooth scrolling becomes a jump when Windows "Animation effects"
+  // is off. Like the hero film the reel keeps moving then.
+  const stopSwipe = useRef<() => void>(() => undefined)
+  useEffect(() => () => stopSwipe.current(), [])
+  function swipe(element: HTMLElement, to: number) {
+    stopSwipe.current()
+    const from = element.scrollLeft
+    const start = performance.now()
+    let frame = 0
+    // Snapping would pull every frame back to the nearest product.
+    element.style.scrollSnapType = 'none'
+    const stop = () => {
+      cancelAnimationFrame(frame)
+      element.style.scrollSnapType = ''
+      element.removeEventListener('pointerdown', stop)
+      element.removeEventListener('wheel', stop)
+    }
+    const move = (now: number) => {
+      const part = Math.min(1, Math.max(0, now - start) / SWIPE_MS)
+      element.scrollLeft = from + (to - from) * (1 - (1 - part) ** 4)
+      if (part < 1) frame = requestAnimationFrame(move)
+      else stop()
+    }
+    // The shopper's own swipe takes over at once.
+    element.addEventListener('pointerdown', stop)
+    element.addEventListener('wheel', stop, { passive: true })
+    stopSwipe.current = stop
+    frame = requestAnimationFrame(move)
   }
 
   useAutoStep(track, () => {
@@ -34,8 +64,8 @@ export function SaleReel({ products, isActive }: { products: SaleProduct[]; isAc
     const loop = step * products.length
     // The second copy looks the same as the first, so going back is not seen.
     if (element.scrollLeft >= loop - 1) element.scrollTo({ left: element.scrollLeft - loop, behavior: 'instant' })
-    element.scrollTo({ left: (Math.round(element.scrollLeft / step) + 1) * step, behavior: 'smooth' })
-  }, STEP_MS, moves && isActive && !paused)
+    swipe(element, (Math.round(element.scrollLeft / step) + 1) * step)
+  }, STEP_MS, moves && isActive, false)
 
   return (
     <div className={`sf-reel ${moves ? 'is-moving' : ''}`} data-count={Math.min(products.length, MOVES_FROM)}>
@@ -54,7 +84,6 @@ export function SaleReel({ products, isActive }: { products: SaleProduct[]; isAc
           )
         })}
       </div>
-      {moves && <button type="button" className="sf-reel__pause" onClick={() => setPaused(!paused)} aria-label={paused ? 'Play the moving products' : 'Pause the moving products'}>{paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}</button>}
     </div>
   )
 }

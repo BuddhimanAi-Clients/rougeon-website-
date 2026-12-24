@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSelectedLayoutSegments } from 'next/navigation'
 import { CartDrawer } from './CartDrawer'
 import { StoreFooter } from './StoreFooter'
 import { StoreHeader } from './StoreHeader'
@@ -34,13 +34,15 @@ export function StoreLayout({ children, categories, sales: initialSales }: { chi
   useScrollOnNavigate()
   const sales = useSales(initialSales)
   useSaleWatcher(sales)
-  const pathname = usePathname()
+  // Not usePathname: when Vercel refreshes the cached home page, the server does not see "/" there,
+  // and would send a sale bar that the browser then takes away.
+  const isHome = useSelectedLayoutSegments().length === 0
   return (
     <ServerSales value={initialSales}>
-    <div className={`store-shell ${sales.length && pathname !== '/' ? 'has-sale' : ''}`}>
+    <div className={`store-shell ${sales.length && !isHome ? 'has-sale' : ''}`}>
       <PageCounter />
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <StoreHeader initialCategories={categories} sales={sales} />
+      <StoreHeader initialCategories={categories} sales={sales} isHome={isHome} />
       <main id="main-content">{children}</main>
       <StoreFooter />
       <CartDrawer />

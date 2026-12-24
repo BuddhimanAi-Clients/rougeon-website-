@@ -19,7 +19,7 @@ import type { ApiData, Category } from '../types/commerce'
 import type { CurrentSale } from '../types/sale'
 
 
-export function StoreHeader({ initialCategories, sales }: { initialCategories?: Category[]; sales: CurrentSale[] }) {
+export function StoreHeader({ initialCategories, sales, isHome }: { initialCategories?: Category[]; sales: CurrentSale[]; isHome: boolean }) {
   const sale = sales[0] as CurrentSale | undefined
   const t = useSiteText()
   const announcements = [t('bar.1'), t('bar.2'), t('bar.3')]
@@ -61,7 +61,7 @@ export function StoreHeader({ initialCategories, sales }: { initialCategories?: 
   return (
     <>
       {/* The home page opens with the whole offer, so the bar would only repeat it. */}
-      {sales.length > 0 && pathname !== '/' ? <SaleBar sales={sales} /> : (
+      {sales.length > 0 && !isHome ? <SaleBar sales={sales} /> : (
         <div className="sf-announcement" role="region" aria-label="Store information">
           <div className="sf-announcement__track">
             {[...announcements, ...announcements].map((text, index) => <span key={index} aria-hidden={index >= announcements.length}>{text}<i aria-hidden="true">★</i></span>)}

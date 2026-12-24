@@ -71,6 +71,14 @@ html[data-season="christmas"] main .sf-card .sf-sale-tag, html[data-season="chri
 html[data-season="christmas"] main :is(.sf-field-error, .cart-line-copy strong, .cart-list-head button.confirming, .address-card button.confirming, .address-card .needs-area) { color: #fff; font-weight: 700; }
 html[data-season="christmas"] main .sf-options.has-error .sf-option:not(.is-out) { border-color: #0b0b0d; }
 
+/* An offer's products sit on white cards, so their prices keep the normal colours. */
+html[data-season="christmas"] main .sf-reel__item { --muted: #6f706f; --sale-red: #c4161f; }
+html[data-season="christmas"] main :is(.sf-pill--discount, .sf-pill--sale).active { background: #0b0b0d; border-color: #0b0b0d; }
+/* While an offer opens the page nothing hangs or stands in front of its name, prices and buttons;
+   the lights, snow, petals and a short garland stay. */
+body:has(.sf-offer) :is(.ss-baubles, .ss-characters, .ss-kite, .ss-diyas) { display: none; }
+body:has(.sf-offer) .ss-garland :is(i:nth-of-type(n+2), b) { display: none; }
+
 /* Christmas characters: on the home hero, rising from its bottom edge; they slip away on scroll. */
 .ss-characters { position: absolute; left: 0; right: 0; bottom: 0; transition: transform 1s cubic-bezier(.6,0,.2,1), opacity .8s ease; }
 .ss[data-scrolled] .ss-characters { transform: translateY(110%); opacity: 0; }
