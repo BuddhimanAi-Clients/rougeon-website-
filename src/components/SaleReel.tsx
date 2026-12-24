@@ -12,6 +12,8 @@ const STEP_MS = 1_200
 const SWIPE_MS = 480
 /** Fewer products than this stand still: there is nothing to swipe to. */
 const MOVES_FROM = 3
+/** The most products side by side (`--reel-n` in storefront.css), never more than the offer has. */
+const MOST_SHOWN = 5
 
 /**
  * The products of an offer swiping past by themselves, like a film. The list is
@@ -68,7 +70,7 @@ export function SaleReel({ products, isActive }: { products: SaleProduct[]; isAc
   }, STEP_MS, moves && isActive, false)
 
   return (
-    <div className={`sf-reel ${moves ? 'is-moving' : ''}`} data-count={Math.min(products.length, MOVES_FROM)}>
+    <div className={`sf-reel ${moves ? 'is-moving' : ''}`} data-count={Math.min(products.length, MOST_SHOWN)}>
       <div className="sf-reel__track" ref={track} onScroll={(event) => {
         const step = stepOf(event.currentTarget)
         if (step) setCurrent(Math.round(event.currentTarget.scrollLeft / step))

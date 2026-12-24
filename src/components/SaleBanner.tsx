@@ -51,9 +51,8 @@ function SalePanel({ sale, heading: Heading, compact, isActive }: PanelProps) {
         <Heading className="sf-display">{sale.name}</Heading>
         <p className="sr-only">{saleOffer(sale)}</p>
         <p className="sf-offer__figure" aria-hidden="true">
-          {sale.isUpTo && <span className="sf-offer__upto">Up<br />to</span>}
-          <span className="sf-offer__number">{sale.percent}</span>
-          <span className="sf-offer__off"><em>%</em><b>Off</b></span>
+          {sale.isUpTo && <span className="sf-offer__upto">Up to</span>}
+          <span className="sf-offer__number">{sale.percent}% off</span>
         </p>
         {!compact && <p className={`sf-offer__headline ${sale.headline ? '' : 'is-default'}`}>{sale.headline || (sale.coversEverything ? 'On everything in the shop.' : 'On selected styles.')}</p>}
         <div className="sf-offer__foot">
