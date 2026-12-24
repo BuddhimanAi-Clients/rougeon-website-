@@ -56,8 +56,8 @@ https, and never on account, sign-in, order or payment pages.
 
 | Path | Page |
 |---|---|
-| `/` | home: hero video, category tiles, new arrivals (8 newest, narrowed in place by category, with a "View all" link), campaign photos |
-| `/shop` | catalogue with category filter, more products load while scrolling; cards show a dot per colour, and a tapped dot opens the product on that colour (`/products/[slug]?colour=`); `/shop?onSale=true` is the sale page |
+| `/` | home: hero video, category tiles, new arrivals (8 newest, narrowed in place by category, with a "View all" link), campaign photos. While an offer runs, its banner with the products swiping past replaces the hero, with "Shop by discount" right below |
+| `/shop` | catalogue with category filter, more products load while scrolling; cards show a dot per colour, and a tapped dot opens the product on that colour (`/products/[slug]?colour=`); `/shop?onSale=true` is the sale page, `&discount=50` narrows it to 50% off |
 | `/products/:slug` | product page, photo gallery that follows the chosen colour |
 | `/cart` | bag |
 | `/checkout` | delivery details, Nepal Can Move delivery area, home delivery or branch collection, QR or cash on delivery |

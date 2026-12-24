@@ -34,9 +34,10 @@ export function StoreLayout({ children, categories, sales: initialSales }: { chi
   useScrollOnNavigate()
   const sales = useSales(initialSales)
   useSaleWatcher(sales)
+  const pathname = usePathname()
   return (
     <ServerSales value={initialSales}>
-    <div className={`store-shell ${sales.length ? 'has-sale' : ''}`}>
+    <div className={`store-shell ${sales.length && pathname !== '/' ? 'has-sale' : ''}`}>
       <PageCounter />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <StoreHeader initialCategories={categories} sales={sales} />

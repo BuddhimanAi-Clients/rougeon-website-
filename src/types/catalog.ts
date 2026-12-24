@@ -9,6 +9,8 @@ export type ProductVariant = {
   price: string
   /** The normal price while the variant is on sale. */
   originalPrice?: string | null
+  /** The offer this colour and size is in. Missing on an older API. */
+  sale?: ProductSale | null
   available: boolean
   stockQty: number
 }

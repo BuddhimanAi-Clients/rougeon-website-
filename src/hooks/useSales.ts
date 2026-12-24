@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useSyncExternalStore } fr
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiRequest } from '../lib/api'
 import type { ApiData } from '../types/commerce'
-import type { CurrentSale } from '../types/sale'
+import type { CurrentSale, Discount } from '../types/sale'
 
 const SALES_KEY = ['sales', 'current']
 const PRICED_QUERIES = [['products'], ['product'], ['cart'], ['wishlist']]
@@ -32,6 +32,19 @@ export function useSales(initialSales?: CurrentSale[]) {
   })
   // Biggest discount first, so the best offer leads; equal ones keep the API's order (widest first).
   return [...((hydrated ? query.data : serverSales) ?? [])].sort((a, b) => b.percent - a.percent)
+}
+
+/** The discounts on the website right now, the biggest first. Empty without a sale. */
+export function useDiscounts(initial?: Discount[]) {
+  // Under "products", so it is refreshed together with the prices.
+  const query = useQuery({
+    queryKey: ['products', 'discounts'],
+    queryFn: async () => (await apiRequest<ApiData<Discount[]>>('/api/v1/sales/discounts')).data,
+    initialData: initial,
+    initialDataUpdatedAt: 0,
+    retry: false,
+  })
+  return query.data ?? []
 }
 
 /** The leading sale: the biggest discount on right now. */

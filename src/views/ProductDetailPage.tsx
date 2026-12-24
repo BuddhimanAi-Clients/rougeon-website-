@@ -11,7 +11,7 @@ import { cartQueryKey } from '../hooks/useCart'
 import { apiRequest } from '../lib/api'
 import { authClient } from '../lib/auth-client'
 import { openCartDrawer } from '../lib/cart-drawer'
-import { coloursOf, defaultColour, photosOf, swatchOf } from '../lib/colours'
+import { colourPercent, coloursOf, defaultColour, photosOf, swatchOf } from '../lib/colours'
 import { bySize, formatPrice } from '../lib/format'
 import { trackAddToBag, trackProductView } from '../lib/tracking'
 import type { PaginatedProducts, Product } from '../types/catalog'
@@ -59,11 +59,16 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
   // bought by mistake). With only one size there is nothing to choose.
   const onlyOption = sizesForColour.length === 1 ? sizesForColour[0] : undefined
   const selectedVariant = sizesForColour.find((variant) => variant.id === variantId) ?? onlyOption
-  const prices = variants.map((variant) => Number(variant.price))
-  const priceLabel = selectedVariant ? formatPrice(selectedVariant.price) : prices.length && Math.min(...prices) !== Math.max(...prices) ? `From ${formatPrice(Math.min(...prices))}` : formatPrice(data?.minPrice)
+  // When colours have different discounts, the price is that of the chosen colour.
+  const isMixed = Boolean(data?.sale?.isUpTo)
+  const priced = isMixed ? sizesForColour : variants
+  const prices = priced.map((variant) => Number(variant.price))
+  const cheapest = selectedVariant ?? priced.find((variant) => Number(variant.price) === Math.min(...prices))
+  const priceLabel = selectedVariant ? formatPrice(selectedVariant.price) : prices.length && Math.min(...prices) !== Math.max(...prices) ? `From ${formatPrice(Math.min(...prices))}` : formatPrice(cheapest?.price ?? data?.minPrice)
 
-  const shownPrice = Number(selectedVariant?.price ?? data?.minPrice ?? 0)
-  const shownOriginal = selectedVariant ? selectedVariant.originalPrice : data?.minOriginalPrice
+  const shownPrice = Number(cheapest?.price ?? data?.minPrice ?? 0)
+  const shownOriginal = cheapest ? cheapest.originalPrice : data?.minOriginalPrice
+  const sale = isMixed ? cheapest?.sale : data?.sale
   const pricePrefix = priceLabel.startsWith('From') ? 'From ' : ''
 
   // Photos follow the chosen colour.
@@ -139,11 +144,11 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
             </div>
             <h1 className="sf-pdp__title">{data.name}</h1>
             <div className="sf-pdp__pricing">
-              <p className="sf-pdp__price"><Price price={shownPrice} original={shownOriginal} prefix={pricePrefix} />{data.sale && shownOriginal && <SaleTag percent={data.sale.percent} />}</p>
-              {data.sale && shownOriginal && (
+              <p className="sf-pdp__price"><Price price={shownPrice} original={shownOriginal} prefix={pricePrefix} />{sale && shownOriginal && <SaleTag percent={sale.percent} />}</p>
+              {sale && shownOriginal && (
                 <p className="sf-pdp__sale">
-                  <strong>{data.sale.name}: you save {formatPrice(Number(shownOriginal) - shownPrice)}</strong>
-                  {data.sale.endsAt && <span>{data.sale.showCountdown ? <>Ends in <SaleCountdown endsAt={data.sale.endsAt} compact /></> : saleEnds(data.sale.endsAt)}</span>}
+                  <strong>{sale.name}: you save {formatPrice(Number(shownOriginal) - shownPrice)}</strong>
+                  {sale.endsAt && <span>{sale.showCountdown ? <>Ends in <SaleCountdown endsAt={sale.endsAt} compact /></> : saleEnds(sale.endsAt)}</span>}
                 </p>
               )}
             </div>
@@ -153,7 +158,7 @@ export function ProductDetailPage({ slug, initialProduct }: { slug: string; init
                 <legend>Colour <span>{selectedColour}</span></legend>
                 <div>{colours.map((colour) => {
                   const inStock = variants.some((variant) => variant.color === colour && variant.available)
-                  return <button type="button" key={colour} className={`sf-option ${selectedColour === colour ? 'active' : ''} ${!inStock ? 'is-out' : ''}`} aria-pressed={selectedColour === colour} onClick={() => { setColourChoice(colour); setVariantId(''); setQuantity(1) }}><i className="sf-dot" style={{ background: swatchOf(colour) }} aria-hidden="true" />{colour}</button>
+                  return <button type="button" key={colour} className={`sf-option ${selectedColour === colour ? 'active' : ''} ${!inStock ? 'is-out' : ''}`} aria-pressed={selectedColour === colour} onClick={() => { setColourChoice(colour); setVariantId(''); setQuantity(1) }}><i className="sf-dot" style={{ background: swatchOf(colour) }} aria-hidden="true" />{colour}{isMixed && colourPercent(data, colour) > 0 && <b className="sf-option__sale">−{colourPercent(data, colour)}%</b>}</button>
                 })}</div>
               </fieldset>
             )}

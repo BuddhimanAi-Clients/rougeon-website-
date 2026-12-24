@@ -60,7 +60,8 @@ export function StoreHeader({ initialCategories, sales }: { initialCategories?: 
 
   return (
     <>
-      {sales.length > 0 ? <SaleBar sales={sales} /> : (
+      {/* The home page opens with the whole offer, so the bar would only repeat it. */}
+      {sales.length > 0 && pathname !== '/' ? <SaleBar sales={sales} /> : (
         <div className="sf-announcement" role="region" aria-label="Store information">
           <div className="sf-announcement__track">
             {[...announcements, ...announcements].map((text, index) => <span key={index} aria-hidden={index >= announcements.length}>{text}<i aria-hidden="true">★</i></span>)}

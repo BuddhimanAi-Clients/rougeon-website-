@@ -8,7 +8,7 @@ import { Link } from '../lib/router'
 import { apiRequest } from '../lib/api'
 import { cartQueryKey } from '../hooks/useCart'
 import { openCartDrawer } from '../lib/cart-drawer'
-import { colourInStock, coloursOf, defaultColour, photosOf, swatchOf } from '../lib/colours'
+import { colourInStock, colourPercent, coloursOf, defaultColour, photosOf, swatchOf } from '../lib/colours'
 import { bySize } from '../lib/format'
 import { trackAddToBag } from '../lib/tracking'
 import { Price, SaleTag } from './Price'
@@ -18,14 +18,21 @@ import type { ApiData, Cart } from '../types/commerce'
 const NEW_FOR_DAYS = 21
 const MAX_DOTS = 5
 
-export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+/** `discount`: the discount being shopped for, so the card opens on the colour that has it. */
+export function ProductCard({ product, priority = false, discount }: { product: Product; priority?: boolean; discount?: number }) {
   const queryClient = useQueryClient()
   const colours = coloursOf(product)
   // Until a dot is tapped the card shows the colour the product page opens on.
   const [picked, setPicked] = useState('')
-  const colour = picked && colours.includes(picked) ? picked : defaultColour(product)
+  const colour = picked && colours.includes(picked) ? picked : defaultColour(product, discount)
   const [first, second] = photosOf(product, colour)
-  const prices = product.variants.map((variant) => Number(variant.price))
+  // When colours have different discounts, the price and tag are those of the colour in the photo.
+  const isMixed = Boolean(product.sale?.isUpTo)
+  const priced = isMixed ? product.variants.filter((variant) => variant.color === colour) : product.variants
+  const prices = priced.map((variant) => Number(variant.price))
+  const cheapest = priced.find((variant) => Number(variant.price) === Math.min(...prices))
+  const percent = isMixed ? colourPercent(product, colour) : product.sale?.percent ?? 0
+  const isUpTo = isMixed && priced.some((variant) => (variant.sale?.percent ?? 0) < percent)
   const hasRange = prices.length > 1 && Math.min(...prices) !== Math.max(...prices)
   const lowStock = product.available && product.variants.filter((variant) => variant.available).every((variant) => variant.stockQty <= 3)
   const isNew = Date.now() - new Date(product.createdAt).getTime() < NEW_FOR_DAYS * 86_400_000
@@ -39,7 +46,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     onError: (error) => toast.error(error.message),
   })
 
-  const href = `/products/${product.slug}${picked ? `?colour=${encodeURIComponent(colour)}` : ''}`
+  const href = `/products/${product.slug}${picked || (discount && isMixed) ? `?colour=${encodeURIComponent(colour)}` : ''}`
   return (
     <article className={`sf-card ${!product.available ? 'is-sold-out' : ''}`}>
       <div className="sf-card__media">
@@ -48,7 +55,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           {second && <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" className="sf-card__img sf-card__img--hover" key={second} src={second} alt="" loading="lazy" decoding="async" />}
         </Link>
         <div className="sf-card__badges">
-          {product.sale && product.available && <SaleTag percent={product.sale.percent} />}
+          {percent > 0 && product.available && <SaleTag percent={percent} isUpTo={isUpTo} />}
           {!product.available ? <span className="sf-badge sf-badge--dark">Sold out</span> : lowStock ? <span className="sf-badge">Low stock</span> : isNew ? <span className="sf-badge">New</span> : null}
         </div>
         {product.available && quickSizes.length > 0 && (
@@ -62,7 +69,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       </div>
       <div className="sf-card__info">
         <h3><Link to={href}>{product.name}</Link></h3>
-        <p className="sf-card__price"><Price price={product.minPrice} original={product.minOriginalPrice} prefix={hasRange ? 'From ' : ''} /></p>
+        <p className="sf-card__price"><Price price={cheapest?.price ?? product.minPrice} original={cheapest ? cheapest.originalPrice : product.minOriginalPrice} prefix={hasRange ? 'From ' : ''} /></p>
         <p className="sf-card__meta">{product.category.name}{colours.length > 1 ? ` · ${colours.length} colours` : ''}</p>
         {colours.length > 1 && (
           <div className="sf-card__colours" role="group" aria-label={`Colours of ${product.name}`}>

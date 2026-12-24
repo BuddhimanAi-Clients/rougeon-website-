@@ -1,4 +1,5 @@
-import type { CurrentSale } from '../types/sale'
+import type { CSSProperties } from 'react'
+import type { CurrentSale, SaleColors } from '../types/sale'
 import type { CartItem } from '../types/commerce'
 
 export const SALE_HREF = '/shop?onSale=true'
@@ -11,6 +12,22 @@ export function saleEnds(endsAt: string) {
 
 export function saleOffer(sale: CurrentSale) {
   return `${sale.isUpTo ? 'Up to ' : ''}${sale.percent}% off ${sale.coversEverything ? 'everything' : 'selected styles'}`
+}
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((at) => { const value = parseInt(hex.slice(at, at + 2), 16) / 255; return value <= .03928 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4 })
+  return .2126 * r + .7152 * g + .0722 * b
+}
+const contrast = (a: string, b: string) => { const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y); return (high + .05) / (low + .05) }
+const textOn = (background: string) => contrast('#ffffff', background) >= contrast('#0b0b0d', background) ? '#ffffff' : '#0b0b0d'
+
+/** An admin's own colours in place of the theme's. Text stays readable whatever was picked; keep in step with the admin's bannerVars. */
+export function saleVars(colors: SaleColors | null | undefined): CSSProperties | undefined {
+  if (!colors) return undefined
+  const { background, accent } = colors
+  const text = textOn(background)
+  const pop = contrast(accent, background) >= 2.5 ? accent : text
+  return { '--sale-bg': background, '--sale-fg': text, '--sale-figure': pop, '--sale-pop': pop, '--sale-pop-fg': textOn(pop), '--sale-bar': background, '--sale-bar-fg': text } as CSSProperties
 }
 
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100

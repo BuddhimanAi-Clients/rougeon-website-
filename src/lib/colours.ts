@@ -24,11 +24,26 @@ export function colourInStock(product: Product, colour: string) {
   return product.variants.some((variant) => variant.color === colour && variant.available)
 }
 
-/** The colour shown first, on cards and on the product page: in stock, with its own photo when there is one. */
-export function defaultColour(product: Product) {
+/** The biggest discount of a colour's sizes; 0 when it is not on sale. */
+export function colourPercent(product: Product, colour: string) {
+  return Math.max(0, ...product.variants.filter((variant) => variant.color === colour).map((variant) => variant.sale?.percent ?? 0))
+}
+
+/**
+ * The colour shown first, on cards and on the product page: in stock, with its
+ * own photo when there is one. When colours have different discounts the best
+ * one leads, or the one with the discount being shopped for.
+ */
+export function defaultColour(product: Product, discount?: number) {
+  const wanted = (colour: string) => {
+    if (discount && product.variants.some((variant) => variant.color === colour && variant.sale?.percent === discount)) return 100
+    return colourPercent(product, colour)
+  }
   const colours = coloursOf(product)
+  if (product.sale?.isUpTo) colours.sort((a, b) => wanted(b) - wanted(a))
   const pictured = (product.media ?? []).flatMap((image) => colours.find((colour) => same(image.color, colour)) ?? [])
   const available = (list: string[]) => list.find((colour) => colourInStock(product, colour))
+  if (product.sale?.isUpTo) return available(colours) ?? colours[0] ?? ''
   return available(pictured) ?? available(colours) ?? pictured[0] ?? colours[0] ?? ''
 }
 

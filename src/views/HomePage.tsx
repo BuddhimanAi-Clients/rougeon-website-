@@ -8,20 +8,23 @@ import { Link } from '../lib/router'
 import { assignImages } from '../components/CategoryTiles'
 import { FilmModal, FilmPreview, HeroLoop } from '../components/CampaignFilm'
 import { ProductCard } from '../components/ProductCard'
-import { HomeSale } from '../components/SaleBanner'
+import { SalePanels } from '../components/SaleBanner'
+import { SaleProducts } from '../components/SaleProducts'
 import { MembershipTeaser } from '../components/MembershipTiers'
 import { useActivePill } from '../hooks/useActivePill'
 import { useSales } from '../hooks/useSales'
 import { apiRequest } from '../lib/api'
-import { SALE_HREF } from '../lib/sale'
 import { STORE } from '../lib/site'
 import { useSitePhoto } from '../lib/site-images'
 import { Lines, useSiteText } from '../lib/site-text'
 import type { PaginatedProducts } from '../types/catalog'
 import type { MembershipTier } from '../types/membership'
 import type { ApiData, Category } from '../types/commerce'
+import type { Discount } from '../types/sale'
 
-export function HomePage({ initialProducts, initialCategories, initialTiers }: { initialProducts?: PaginatedProducts; initialCategories?: Category[]; initialTiers?: MembershipTier[] }) {
+type HomeProps = { initialProducts?: PaginatedProducts; initialCategories?: Category[]; initialTiers?: MembershipTier[]; initialSaleProducts?: PaginatedProducts; initialDiscounts?: Discount[] }
+
+export function HomePage({ initialProducts, initialCategories, initialTiers, initialSaleProducts, initialDiscounts }: HomeProps) {
   // New arrivals can be narrowed to one category without leaving the page.
   const [categorySlug, setCategorySlug] = useState('')
   const products = useQuery({
@@ -38,7 +41,6 @@ export function HomePage({ initialProducts, initialCategories, initialTiers }: {
     initialDataUpdatedAt: 0,
   })
   const sales = useSales()
-  const sale = sales[0]
   const photo = useSitePhoto()
   const t = useSiteText()
   const shopCategories = (categories.data ?? []).flatMap((category) => category.children.length ? category.children : [category])
@@ -63,20 +65,24 @@ export function HomePage({ initialProducts, initialCategories, initialTiers }: {
 
   return (
     <>
+      {/* While an offer runs it opens the page in place of the film, with its products straight below. */}
+      {sales.length > 0 ? (
+        <>
+          <SalePanels sales={sales} heading="h1" />
+          <SaleProducts initialProducts={initialSaleProducts} initialDiscounts={initialDiscounts} />
+        </>
+      ) : (
       <section className="sf-hero" aria-label={t('home.hero.title')}>
         <HeroLoop suspended={filmOpen} />
         <div className="sf-hero__content">
           <h1 className="sf-hero__title">{t('home.hero.title').split(/\s+/).map((word, index) => <Fragment key={index}>{index > 0 && ' '}<span>{word}</span></Fragment>)}</h1>
           <div className="sf-hero__ctas">
-            {sale
-              ? <Link className="sf-button sf-button--sale" data-sale-theme={sale.theme} to={SALE_HREF}>Shop {sales.length > 1 || sale.isUpTo ? 'up to ' : ''}{sale.percent}% off <ArrowRight /></Link>
-              : <Link className="sf-button sf-button--light" to="/shop">{t('home.hero.cta')} <ArrowRight /></Link>}
+            <Link className="sf-button sf-button--light" to="/shop">{t('home.hero.cta')} <ArrowRight /></Link>
           </div>
         </div>
       </section>
+      )}
       <FilmModal open={filmOpen} onClose={closeFilm} />
-
-      {sale && <HomeSale sales={sales} />}
 
       {tiles.length > 0 && (
         <section className="sf-section" aria-labelledby="shop-by-category">

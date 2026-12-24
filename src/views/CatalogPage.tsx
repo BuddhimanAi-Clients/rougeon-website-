@@ -10,7 +10,7 @@ import { SaleTag } from '../components/Price'
 import { SalePanels } from '../components/SaleBanner'
 import { useActivePill } from '../hooks/useActivePill'
 import { useAutoLoad } from '../hooks/useAutoLoad'
-import { useSales } from '../hooks/useSales'
+import { useDiscounts, useSales } from '../hooks/useSales'
 import { useScrollLock } from '../hooks/useScrollLock'
 import { apiRequest } from '../lib/api'
 import { formatPrice } from '../lib/format'
@@ -70,8 +70,12 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
   const sales = useSales()
   const sale = sales[0]
   const onSale = params.get('onSale') === 'true'
+  const discounts = useDiscounts()
+  const discount = Number(params.get('discount')) || 0
+  // The biggest discounts can only lead while there are any.
+  const sorts = discounts.length > 0 ? [SORTS[0], { value: 'discount', label: 'Biggest discount' }, ...SORTS.slice(1)] : SORTS
   // Category pills stay inside the sale while browsing it.
-  const categoryHref = (slug: string) => `/shop?${onSale ? 'onSale=true&' : ''}categorySlug=${encodeURIComponent(slug)}`
+  const categoryHref = (slug: string) => `/shop?${onSale ? 'onSale=true&' : ''}${onSale && discount ? `discount=${discount}&` : ''}categorySlug=${encodeURIComponent(slug)}`
 
   const list = products.data?.pages.flatMap((page) => page.data) ?? []
   const total = products.data?.pages[0]?.pagination.total ?? 0
@@ -82,12 +86,14 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
   const minPrice = params.get('minPrice'); const maxPrice = params.get('maxPrice'); const term = params.get('search')
   type Chip = { label: string; clear: Record<string, string> }
   const chips: Chip[] = []
+  // The discount buttons only show inside the sale.
+  if (discount && !(onSale && discounts.length > 1)) chips.push({ label: `${discount}% off`, clear: { discount: '' } })
   if (term) chips.push({ label: `“${term}”`, clear: { search: '' } })
   if (minPrice || maxPrice) chips.push({ label: minPrice && maxPrice ? `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}` : minPrice ? `Over ${formatPrice(minPrice)}` : `Under ${formatPrice(maxPrice)}`, clear: { minPrice: '', maxPrice: '' } })
 
   return (
     <>
-    {onSale && sale && !term && <SalePanels sales={sales} heading="h1" cta={false} />}
+    {onSale && sale && !term && <SalePanels sales={sales} heading="h1" compact />}
     <div className="sf-collection">
       <header className="sf-collection__head">
         <nav className="sf-breadcrumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span>{activeCategory ? <><Link to="/shop">Shop</Link><span aria-hidden="true">/</span><span aria-current="page">{activeCategory.name}</span></> : <span aria-current="page">{onSale ? 'Sale' : 'Shop'}</span>}</nav>
@@ -103,6 +109,13 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
         ))}
       </div>
 
+      {onSale && discounts.length > 1 && (
+        <div className="sf-pills sf-pills--discounts" role="group" aria-label="Show products by discount">
+          <button type="button" className={`sf-pill sf-pill--discount ${discount === 0 ? 'active' : ''}`} aria-pressed={discount === 0} onClick={() => setParam({ discount: '' })}>All offers</button>
+          {discounts.map(({ percent }) => <button type="button" key={percent} className={`sf-pill sf-pill--discount ${discount === percent ? 'active' : ''}`} aria-pressed={discount === percent} onClick={() => setParam({ discount: String(percent) })}><b>{percent}% off</b></button>)}
+        </div>
+      )}
+
       <div className="sf-toolbar">
         <button className="sf-toolbar__filter" type="button" onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen}><SlidersHorizontal /> Filter{minPrice || maxPrice ? ' (1)' : ''}</button>
         <form className="sf-toolbar__search" onSubmit={submitSearch} role="search">
@@ -111,7 +124,7 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
         </form>
         <label className="sf-toolbar__sort"><span>Sort by</span>
           <Select value={params.get('sort') ?? 'newest'} onChange={(event) => setParam({ sort: event.target.value === 'newest' ? '' : event.target.value })}>
-            {SORTS.map((sort) => <option value={sort.value} key={sort.value}>{sort.label}</option>)}
+            {sorts.map((sort) => <option value={sort.value} key={sort.value}>{sort.label}</option>)}
           </Select>
         </label>
       </div>
@@ -131,7 +144,7 @@ export function CatalogPage({ initialCategories, initialPage, initialQuery }: { 
         <div className="sf-empty">{onSale && !sale ? <><p>This sale has ended.</p><span>New offers show up here as soon as they start.</span></> : <><p>No matches found.</p><span>Try a broader search or remove a filter.</span></>}<button className="sf-button" type="button" onClick={() => { setSearch(''); setParams({}) }}>{onSale && !sale ? 'Shop everything' : 'Clear filters'}</button></div>
       ) : (
         <>
-          <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}{products.isFetchingNextPage && Array.from({ length: Math.min(4, Math.max(total - list.length, 0)) }).map((_, index) => <div className="sf-skeleton" key={`next-${index}`} />)}</div>
+          <div className="sf-grid">{list.map((product, index) => <ProductCard product={product} discount={discount || undefined} priority={index < 4} key={`${product.id}:${discount}`} />)}{products.isFetchingNextPage && Array.from({ length: Math.min(4, Math.max(total - list.length, 0)) }).map((_, index) => <div className="sf-skeleton" key={`next-${index}`} />)}</div>
           <div ref={marker} />
           <div className="sf-load-more">
             {nextFailed ? <><p role="alert">We couldn&apos;t load more products.</p><button className="sf-button sf-button--ghost" type="button" onClick={() => products.fetchNextPage()}>Try again</button></>
