@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Img } from './Img'
 import { useAutoStep } from '../hooks/useAutoStep'
 import { formatPrice } from '../lib/format'
@@ -22,7 +22,6 @@ const MOST_SHOWN = 5
 export function SaleReel({ products, isActive }: { products: SaleProduct[]; isActive: boolean }) {
   const track = useRef<HTMLDivElement>(null)
   const moves = products.length >= MOVES_FROM
-  const [current, setCurrent] = useState(0)
   const stepOf = (element: HTMLElement) => {
     const [first, second] = element.children as unknown as HTMLElement[]
     return first && second ? second.getBoundingClientRect().left - first.getBoundingClientRect().left : 0
@@ -71,14 +70,11 @@ export function SaleReel({ products, isActive }: { products: SaleProduct[]; isAc
 
   return (
     <div className={`sf-reel ${moves ? 'is-moving' : ''}`} data-count={Math.min(products.length, MOST_SHOWN)}>
-      <div className="sf-reel__track" ref={track} onScroll={(event) => {
-        const step = stepOf(event.currentTarget)
-        if (step) setCurrent(Math.round(event.currentTarget.scrollLeft / step))
-      }}>
+      <div className="sf-reel__track" ref={track}>
         {(moves ? [...products, ...products] : products).map((product, index) => {
           const isCopy = index >= products.length
           return (
-            <Link className={`sf-reel__item ${moves && index === current ? 'is-current' : ''}`} to={`/products/${product.slug}?colour=${encodeURIComponent(product.color)}`} key={index} aria-hidden={isCopy || undefined} tabIndex={isCopy ? -1 : undefined}>
+            <Link className="sf-reel__item" to={`/products/${product.slug}?colour=${encodeURIComponent(product.color)}`} key={index} aria-hidden={isCopy || undefined} tabIndex={isCopy ? -1 : undefined}>
               <span className="sf-reel__photo">{product.imageUrl ? <Img size="card" sizes="(max-width: 760px) 50vw, 25vw" src={product.imageUrl} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async" draggable={false} /> : <i>R</i>}</span>
               <strong className="sf-reel__percent">{product.percent}%<small> off</small></strong>
               <span className="sf-reel__info"><b>{product.name}</b><span><span className="sr-only">Sale price </span>{formatPrice(product.price)} {product.originalPrice && <s><span className="sr-only">Normal price </span>{formatPrice(product.originalPrice)}</s>}</span></span>

@@ -592,8 +592,6 @@ button.sf-pill { color: inherit; font-family: inherit; cursor: pointer; }
 .sf-reel__info > span { color: var(--sale-red); font-weight: 700; white-space: nowrap; }
 .sf-reel__info s { margin-left: 4px; color: var(--muted); font-weight: 400; }
 .sf-reel__item:focus-visible { outline: 3px solid var(--sale-fg); outline-offset: 3px; }
-.sf-reel__item.is-current .sf-reel__photo img { animation: sf-reel-zoom 1.1s var(--sf-ease) both; }
-@keyframes sf-reel-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
 .sf-offer--compact .sf-reel__info { padding: 7px 10px 8px; font-size: 12px; gap: 1px; }
 .sf-offer--compact .sf-reel__percent { font-size: 20px; padding: 6px 9px 5px; }
 .sf-offer--compact .sf-reel__item { aspect-ratio: 3 / 4; }
