@@ -15,13 +15,13 @@ export async function GET() {
     readFile(join(process.cwd(), 'assets/og/inter-latin-700-normal.woff')),
     readFile(join(process.cwd(), 'assets/og/sale.jpg')),
   ])
+  // sale.jpg: products from the shop on the card's own red (#a80f1c).
   const long = offer.title.length > 16
 
   // Chats show this about 250px wide, so it carries only a few, very large words.
   const card = new ImageResponse(
     <div style={{ width: '100%', height: '100%', display: 'flex', background: '#a80f1c', color: '#fff', fontFamily: 'Anton', position: 'relative' }}>
       <img src={`data:image/jpeg;base64,${photo.toString('base64')}`} width={600} height={630} style={{ position: 'absolute', right: 0, top: 0 }} alt="" />
-      <div style={{ position: 'absolute', left: 600, top: 0, width: 260, height: 630, display: 'flex', background: 'linear-gradient(90deg, #a80f1c, rgba(168,15,28,0))' }} />
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: 800, padding: '44px 0 42px 52px' }}>
         <div style={{ display: 'flex', fontSize: long ? 50 : 76, lineHeight: 1.1, textTransform: 'uppercase' }}>{offer.title}</div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>

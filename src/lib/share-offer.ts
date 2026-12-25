@@ -3,6 +3,9 @@ import type { CurrentSale } from '../types/sale'
 import { fetchCurrentSales, fetchSiteImages, fetchSiteTheme } from './server-api'
 import { openGraphWith, SITE_NAME } from './site'
 
+/** Raise this when the card's design changes, so chat apps fetch the new picture. */
+const CARD_DESIGN = 'd2'
+
 const nepalDay = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kathmandu', day: 'numeric', month: 'short' })
 
 /** The words of the link preview while an offer runs; the biggest live offer wins. Null when nothing is on sale. */
@@ -27,7 +30,7 @@ export async function shareOpenGraph(): Promise<NonNullable<Metadata['openGraph'
   const [offer, images] = await Promise.all([currentOffer(), fetchSiteImages()])
   if (!offer) return openGraphWith(images?.['share-preview'])
   const off = `${offer.upTo ? 'Up to ' : ''}${offer.percent}% off`
-  const version = new URLSearchParams({ v: [offer.title, offer.percent, offer.upTo ? 'upto' : 'flat', offer.ends ?? 'open'].join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-') })
+  const version = new URLSearchParams({ v: [CARD_DESIGN, offer.title, offer.percent, offer.upTo ? 'upto' : 'flat', offer.ends ?? 'open'].join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-') })
   return {
     ...openGraphWith(null),
     title: `${offer.title}: ${off.toLowerCase()} | ${SITE_NAME}`,
