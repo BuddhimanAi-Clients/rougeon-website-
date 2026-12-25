@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Sparkles } from 'lucide-react'
 import { usePathname } from 'next/navigation'
+import { isHomeRoute } from '../../lib/tracking'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import { apiRequest } from '../../lib/api'
@@ -120,7 +121,7 @@ export function SeasonalTheme() {
   }
   return (
     <>
-      {!off && <Effects theme={theme} home={pathname === '/'} key={theme} />}
+      {!off && <Effects theme={theme} home={isHomeRoute(pathname.split('/').filter(Boolean))} key={theme} />}
       <button type="button" className="ss-off" onClick={toggle} aria-label={off ? 'Turn festive effects on' : 'Turn festive effects off'}>
         <Sparkles aria-hidden="true" /><span>{off ? 'Effects on' : 'Effects off'}</span>
       </button>

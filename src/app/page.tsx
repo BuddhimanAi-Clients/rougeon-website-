@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import { HomePage } from '../views/HomePage'
-import { fetchCategories, fetchCurrentSales, fetchDiscounts, fetchMembershipTiers, fetchProducts, fetchSiteImages } from '../lib/server-api'
-import { openGraphWith } from '../lib/site'
+import { fetchCategories, fetchCurrentSales, fetchDiscounts, fetchMembershipTiers, fetchProducts } from '../lib/server-api'
+import { shareOpenGraph } from '../lib/share-offer'
 
 export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
     alternates: { canonical: '/' },
-    openGraph: { ...openGraphWith((await fetchSiteImages())?.['share-preview']), url: '/' },
+    openGraph: { ...await shareOpenGraph(), url: '/' },
   }
 }
 

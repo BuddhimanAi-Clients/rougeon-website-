@@ -7,7 +7,7 @@ import { CartDrawer } from './CartDrawer'
 import { StoreFooter } from './StoreFooter'
 import { StoreHeader } from './StoreHeader'
 import { SeasonalTheme } from './seasonal/SeasonalTheme'
-import { trackPage } from '../lib/tracking'
+import { isHomeRoute, trackPage } from '../lib/tracking'
 import { ServerSales, useSales, useSaleWatcher } from '../hooks/useSales'
 import type { Category } from '../types/commerce'
 import type { CurrentSale } from '../types/sale'
@@ -36,7 +36,7 @@ export function StoreLayout({ children, categories, sales: initialSales }: { chi
   useSaleWatcher(sales)
   // Not usePathname: when Vercel refreshes the cached home page, the server does not see "/" there,
   // and would send a sale bar that the browser then takes away.
-  const isHome = useSelectedLayoutSegments().length === 0
+  const isHome = isHomeRoute(useSelectedLayoutSegments())
   return (
     <ServerSales value={initialSales}>
     <div className={`store-shell ${sales.length && !isHome ? 'has-sale' : ''}`}>

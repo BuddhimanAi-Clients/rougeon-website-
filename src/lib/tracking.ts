@@ -13,6 +13,15 @@ declare global { interface Window { fbq?: Fbq; _fbq?: Fbq } }
 type Item = { id: string; name: string; price: number; qty?: number }
 type VisitEvent = { type: 'product_view' | 'add_to_cart'; productId: string } | { type: 'checkout' } | { type: 'order'; orderId: string }
 
+/** Short links used in our own messages, counted as if they carried these tags. */
+const CAMPAIGN_LINKS: Record<string, string> = {
+  '/sale': '?utm_source=instagram&utm_medium=dm&utm_campaign=dm-winback-sale',
+  '/new': '?utm_source=instagram&utm_medium=dm&utm_campaign=dm-winback',
+}
+
+/** The home page, at its own address or under a campaign link. */
+export const isHomeRoute = (segments: string[]) => segments.length === 0 || (segments.length === 1 && `/${segments[0]}` in CAMPAIGN_LINKS)
+
 const VISIT_KEY = 'rogueon-visit'
 const AD_KEY = 'rogueon-ad'
 const VISIT_ENDS_AFTER_MS = 30 * 60_000
@@ -29,8 +38,10 @@ const post = (path: string, body: object) => fetch(`${API_BASE_URL}/api/v1/visit
 /** The visit this page belongs to: the open one, or a new one after 30 quiet minutes or a new tagged link. */
 function currentVisit() {
   const now = Date.now()
-  const query = new URLSearchParams(window.location.search)
-  const arrival = query.has('utm_source') ? window.location.search.slice(0, 500) : ''
+  const own = new URLSearchParams(window.location.search)
+  const search = own.has('utm_source') ? window.location.search : CAMPAIGN_LINKS[window.location.pathname] ?? ''
+  const query = new URLSearchParams(search)
+  const arrival = search.slice(0, 500)
   visit ??= JSON.parse(sessionStorage.getItem(VISIT_KEY) ?? 'null')
   if (!visit || now - visit.seenAt > VISIT_ENDS_AFTER_MS || (arrival && arrival !== visit.arrival)) {
     visit = { id: crypto.randomUUID(), seenAt: now, arrival }

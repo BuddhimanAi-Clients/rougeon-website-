@@ -57,6 +57,7 @@ https, and never on account, sign-in, order or payment pages.
 | Path | Page |
 |---|---|
 | `/` | home: hero video, category tiles, new arrivals (8 newest, narrowed in place by category, with a "View all" link), campaign photos. While an offer runs, its banner with the products swiping past replaces the hero, with "Shop by discount" right below |
+| `/sale`, `/new` | the home page under short links for our Instagram messages: `/sale` while an offer runs, `/new` after it. Visits are counted as campaigns `dm-winback-sale` and `dm-winback` (`CAMPAIGN_LINKS` in `lib/tracking.ts`) |
 | `/shop` | catalogue with category filter, more products load while scrolling; cards show a dot per colour, and a tapped dot opens the product on that colour (`/products/[slug]?colour=`); `/shop?onSale=true` is the sale page, `&discount=50` narrows it to 50% off |
 | `/products/:slug` | product page, photo gallery that follows the chosen colour |
 | `/cart` | bag |
@@ -84,7 +85,7 @@ src/
 ├── lib/               api.ts (browser fetch), server-api.ts (server-side catalogue fetch), router.tsx (navigation helpers), site.ts (site URL, store details), auth-client.ts
 └── types/             catalog.ts, commerce.ts
 public/media/          hero video and campaign photos
-public/og/             link-preview images
+public/og/             link-preview images; while an offer is live `/share/offer` draws one from it (`lib/share-offer.ts`)
 ```
 
 ## Seasonal themes
