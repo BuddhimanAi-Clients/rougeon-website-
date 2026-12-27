@@ -19,6 +19,8 @@ const ADVERTISED: Array<[slug: string, title: string]> = [
   ['blackout-utility-v2', 'Blackout Utility V2'],
   ['whiteout-utility-v2', 'Whiteout Utility V2'],
   ['project-reign-tshirt', 'Project Reign T-shirt'],
+  ['cross', 'Cross Bound Hoodie'],
+  ['star-heritage-varsity', 'Star Heritage Varsity Jacket'],
 ]
 
 const COLUMNS = ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link', 'brand']
