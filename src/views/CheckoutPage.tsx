@@ -11,6 +11,7 @@ import { authClient } from '../lib/auth-client'
 import type { Address, ApiData, CheckoutResult, DeliveryBranch, DeliveryType } from '../types/commerce'
 import { DeliveryAreaSelect, deliveryAreaLabel } from '../components/DeliveryAreaSelect'
 import { NEPAL_MOBILE_HINT, NEPAL_MOBILE_PATTERN, cleanPhone, emailSuggestion } from '../lib/contact-fields'
+import { MembershipProgress } from '../components/MembershipProgress'
 import { Price } from '../components/Price'
 import { memberDiscount } from '../lib/sale'
 import { trackCheckout, trackOrder } from '../lib/tracking'
@@ -28,8 +29,6 @@ export function CheckoutPage() {
   const cart = useCart()
   const [addressId, setAddressId] = useState('')
   const [guest, setGuest] = useState({ name: '', email: '', phone: '', fullAddress: '', city: '', ncmBranch: '' })
-  const [guestWarning, setGuestWarning] = useState(false)
-  const [guestConfirmed, setGuestConfirmed] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState<'qr' | 'cod'>('qr')
   const [deliveryChoice, setDeliveryChoice] = useState<DeliveryType>('Door2Door')
   const addresses = useQuery({
@@ -91,9 +90,7 @@ export function CheckoutPage() {
   function submit(event: React.FormEvent) {
     event.preventDefault()
     if (session && !selectedAddressId) { toast.error('Add a delivery address first'); return }
-    if (session && membershipProfile.data?.data && !('id' in membershipProfile.data.data)) { navigate('/account?tab=profile&returnTo=%2Fcheckout'); return }
     if (!deliveryBranch) { toast.error('Choose your delivery area'); return }
-    if (!session && !guestConfirmed) { setGuestWarning(true); return }
     checkout.mutate()
   }
 
@@ -103,7 +100,7 @@ export function CheckoutPage() {
       <header className="checkout-heading"><p>SECURE CHECKOUT</p><h1>DELIVERY.<br />THEN PAYMENT.</h1></header>
       <form className="checkout-layout" onSubmit={submit}>
         <section className="checkout-form-panel">
-          <div className="checkout-step-title"><span>01</span><div><h2>Delivery details</h2><p>{session ? 'Choose one of your saved addresses.' : 'Guest details are used for this order only.'}</p></div></div>
+          <div className="checkout-step-title"><span>01</span><div><h2>Delivery details</h2><p>{session ? 'Choose one of your saved addresses.' : 'We use these details for this order and to count it towards your membership.'}</p></div></div>
           {session ? (
             addresses.isPending ? <div className="form-loading">Loading saved addresses…</div> : addresses.data?.length ? (
               <div className="address-options">{addresses.data.map((address) => (
@@ -125,7 +122,7 @@ export function CheckoutPage() {
             </div>
           )}
           {!session && <p className="checkout-login-note">Already have saved details? <Link to="/auth/sign-in?next=%2Fcheckout">Sign in before checkout</Link>.</p>}
-          {session && membershipProfile.data?.data && !('id' in membershipProfile.data.data) && <div className="inline-empty membership-profile-callout"><p><strong>One quick step before payment.</strong><br/>Add your name, phone and date of birth so this purchase can earn membership progress.</p><Link className="solid-button" to="/account?tab=profile&returnTo=%2Fcheckout">Complete profile <ArrowRight /></Link></div>}
+          {session && membershipProfile.data?.data && !('id' in membershipProfile.data.data) && <div className="inline-empty membership-profile-callout"><p><strong>This order counts towards your membership.</strong><br/>Add your phone and date of birth to also get member discounts and a birthday gift. You can do it later.</p><Link className="solid-button" to="/account?tab=profile&returnTo=%2Fcheckout">Complete profile <ArrowRight /></Link></div>}
           {deliveryOptions.length > 1 && <div className="delivery-method"><h3>How would you like to receive it?</h3><div className="payment-method-choice" role="radiogroup" aria-label="Delivery method">{deliveryOptions.map((option) => <label key={option.deliveryType} className={deliveryType === option.deliveryType ? 'selected' : ''}><input type="radio" name="deliveryType" checked={deliveryType === option.deliveryType} onChange={() => setDeliveryChoice(option.deliveryType)} /><strong>{option.deliveryType === 'Door2Branch' ? 'Collect from branch' : 'Home delivery'}<em>{money.format(Number(option.deliveryFee))}</em></strong><span>{option.deliveryType === 'Door2Branch' ? `Pick it up yourself from the Nepal Can Move ${deliveryAreaLabel(deliveryBranch ?? '')} branch. They call you when it arrives.` : 'Nepal Can Move brings it to your address.'}</span></label>)}</div></div>}
           <div className="checkout-step-title second"><span>02</span><div><h2>Payment method</h2><p>You will see the payment QR and the exact amount on the next step.</p></div></div>
           <div className="payment-method-choice" role="radiogroup" aria-label="Payment method"><label className={paymentMethod === 'qr' ? 'selected' : ''}><input type="radio" name="paymentMethod" checked={paymentMethod === 'qr'} onChange={() => setPaymentMethod('qr')} /><strong>Pay in full online</strong><span>Pay the complete order total by QR.</span></label><label className={paymentMethod === 'cod' ? 'selected' : ''}><input type="radio" name="paymentMethod" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')} /><strong>Cash on delivery</strong><span>Pay the delivery fee and any advance now by QR. {deliveryType === 'Door2Branch' ? 'Pay the rest at the branch when you collect your order.' : 'Pay the rest to the courier when your order arrives.'}</span></label></div>
@@ -133,12 +130,11 @@ export function CheckoutPage() {
         <aside className="order-summary checkout-summary">
           <p className="eyebrow">YOUR ORDER</p>
           <div className="checkout-lines">{cart.data?.items.map((item) => <div key={item.id}><span>{item.qty} × {item.product.name}<small>{item.variant.size} / {item.variant.color}{membershipRate > 0 && item.product.membershipDiscountEligible === false ? ' · no member discount' : ''}</small></span><strong><Price price={item.lineTotal} original={item.variant.originalPrice && Number(item.variant.originalPrice) * item.qty} /></strong></div>)}</div>
-          <dl><div><dt>Subtotal</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0))}</dd></div>{Number(cart.data?.savings) > 0 && <div className="sf-savings"><dt>You save in the sale</dt><dd>{money.format(Number(cart.data?.savings))}</dd></div>}{session && membership && <><div><dt>Membership</dt><dd>{membership.tier?.name ?? 'No membership'} · {membership.tier?.discountPercent ?? '0'}%</dd></div>{membershipDiscountPreview > 0 && <><div><dt>Member discount (estimated)</dt><dd>−{money.format(membershipDiscountPreview)}</dd></div><div><dt>Merchandise after discount</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0) - membershipDiscountPreview)}</dd></div></>}<div><dt>Eligible this year</dt><dd>{money.format(Number(membership.eligibleNetSpend ?? 0))}</dd></div>{membership.nextTier && <div><dt>Next tier</dt><dd>{membership.nextTier.name}: {money.format(Number(membership.nextTier.remaining))} to go</dd></div>}</>}<div><dt>{deliveryType === 'Door2Branch' ? 'Delivery (collect from branch)' : 'Delivery'}</dt><dd>{!deliveryBranch ? 'Choose delivery area' : deliveryFee !== null ? money.format(deliveryFee) : deliveryQuote.isError ? 'Unavailable right now' : 'Calculating…'}</dd></div>{deliveryFee !== null && <div className="delivery-total"><dt>{membershipDiscountPreview > 0 ? 'Total (estimated)' : 'Total'}</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0) - membershipDiscountPreview + deliveryFee)}</dd></div>}</dl>{deliveryBranch && deliveryQuote.isError && <small className="summary-note" role="alert">We could not calculate delivery right now. <button type="button" onClick={() => deliveryQuote.refetch()}>Try again</button></small>}
-          <button className="solid-button" type="submit" disabled={checkout.isPending || setAddressArea.isPending || (Boolean(session) && (!selectedAddressId || (membershipProfile.data?.data !== undefined && !('id' in membershipProfile.data.data))))}>{checkout.isPending ? 'Placing order…' : paymentMethod === 'cod' ? 'Place order & pay advance' : 'Place order & pay'} <ArrowRight /></button>
+          <dl><div><dt>Subtotal</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0))}</dd></div>{Number(cart.data?.savings) > 0 && <div className="sf-savings"><dt>You save in the sale</dt><dd>{money.format(Number(cart.data?.savings))}</dd></div>}{session && membership && <><div><dt>Membership</dt><dd>{membership.tier?.name ?? 'No membership'} · {membership.tier?.discountPercent ?? '0'}%</dd></div>{membershipDiscountPreview > 0 && <><div><dt>Member discount (estimated)</dt><dd>−{money.format(membershipDiscountPreview)}</dd></div><div><dt>Merchandise after discount</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0) - membershipDiscountPreview)}</dd></div></>}<div><dt>Eligible this year</dt><dd>{money.format(Number(membership.eligibleNetSpend ?? 0))}</dd></div>{membership.nextTier && <div><dt>Next tier</dt><dd>{membership.nextTier.name}: {money.format(Number(membership.nextTier.remaining))} to go</dd></div>}</>}<div><dt>{deliveryType === 'Door2Branch' ? 'Delivery (collect from branch)' : 'Delivery'}</dt><dd>{!deliveryBranch ? 'Choose delivery area' : deliveryFee !== null ? money.format(deliveryFee) : deliveryQuote.isError ? 'Unavailable right now' : 'Calculating…'}</dd></div>{deliveryFee !== null && <div className="delivery-total"><dt>{membershipDiscountPreview > 0 ? 'Total (estimated)' : 'Total'}</dt><dd>{money.format(Number(cart.data?.subtotal ?? 0) - membershipDiscountPreview + deliveryFee)}</dd></div>}</dl>{!session && <MembershipProgress name={guest.name} phone={guest.phone} email={guest.email} bag={Number(cart.data?.subtotal ?? 0)} />}{deliveryBranch && deliveryQuote.isError && <small className="summary-note" role="alert">We could not calculate delivery right now. <button type="button" onClick={() => deliveryQuote.refetch()}>Try again</button></small>}
+          <button className="solid-button" type="submit" disabled={checkout.isPending || setAddressArea.isPending || (Boolean(session) && !selectedAddressId)}>{checkout.isPending ? 'Placing order…' : paymentMethod === 'cod' ? 'Place order & pay advance' : 'Place order & pay'} <ArrowRight /></button>
           <small>Your order is confirmed once we verify your payment.</small>
         </aside>
       </form>
-      {guestWarning && <div className="guest-membership-warning" role="dialog" aria-modal="true" aria-labelledby="guest-membership-title"><section><p>ROGUEON MEMBERSHIP</p><h2 id="guest-membership-title">Continue as guest?</h2><span>Guest purchases do not earn ROGUEON membership progress or member discounts. Sign in or create an account to unlock future rewards.</span><div><button className="outline-button" type="button" onClick={() => navigate('/auth/sign-in?next=%2Fcheckout')}>Sign in / Create account</button><button className="solid-button" type="button" onClick={() => { setGuestConfirmed(true); setGuestWarning(false); checkout.mutate() }}>Continue as guest</button></div></section></div>}
     </div>
   )
 }

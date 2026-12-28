@@ -52,7 +52,7 @@ html[data-season="christmas"] main {
   --muted: #fff; --sf-ink-2: #0b0b0d; --sale-red: #fff;
   --line: rgba(11, 11, 13, .38); --sf-line: rgba(11, 11, 13, .3); --sf-soft: rgba(255, 255, 255, .16);
 }
-html[data-season="christmas"] main :is(.sf-usp, .sf-card__quick, .sf-pill, .sf-chip, .sf-toolbar__search, .ui-select, .ui-select-list, .sf-filter-drawer, .sf-option, .sf-sticky-buy, .sf-share__menu, .sf-tier, .order-summary, .auth-page, .verification-success-card, .payment-layout, .wishlist-grid article, .area-select, .area-select-list, .address-area-prompt, .guest-membership-warning, .collect-note, .payment-method-choice label.selected, .status-pill) {
+html[data-season="christmas"] main :is(.sf-usp, .sf-card__quick, .sf-pill, .sf-chip, .sf-toolbar__search, .ui-select, .ui-select-list, .sf-filter-drawer, .sf-option, .sf-sticky-buy, .sf-share__menu, .sf-tier, .order-summary, .auth-page, .verification-success-card, .payment-layout, .wishlist-grid article, .area-select, .area-select-list, .address-area-prompt, .collect-note, .payment-method-choice label.selected, .status-pill) {
   --muted: #6f706f; --sf-ink-2: #2b2c2f; --sale-red: #c4161f;
   --line: rgba(11, 11, 13, .18); --sf-line: rgba(11, 11, 13, .12); --sf-soft: #ebe9e3;
 }
@@ -61,7 +61,7 @@ html[data-season="christmas"] main :is(.auth-page, .product-carousel, .sf-pdp__c
 html[data-season="christmas"] main .auth-panel-inner { box-shadow: none; }
 html[data-season="christmas"] main .page-shell { color: #fff; }
 html[data-season="christmas"] main :is(.cart-items, .checkout-heading, .checkout-form-panel, .payment-heading, .account-section, .empty-bag, .order-detail-head) :is(h1, h2, h3) { color: #0b0b0d; }
-html[data-season="christmas"] main .page-shell :is(.order-summary, .payment-layout, .wishlist-grid article, .area-select, .area-select-list, .address-area-prompt, .guest-membership-warning, .collect-note, .payment-method-choice label.selected, .status-pill:not(.confirmed, .paid, .delivered, .cancelled, .failed, .shipped, .packed), .ui-select) { color: #0b0b0d; }
+html[data-season="christmas"] main .page-shell :is(.order-summary, .payment-layout, .wishlist-grid article, .area-select, .area-select-list, .address-area-prompt, .collect-note, .payment-method-choice label.selected, .status-pill:not(.confirmed, .paid, .delivered, .cancelled, .failed, .shipped, .packed), .ui-select) { color: #0b0b0d; }
 html[data-season="christmas"] main .checkout-login-note a { color: #fff; }
 html[data-season="christmas"] main :is(.order-filters, .account-tabs) button.active { border-bottom-color: #fff; }
 html[data-season="christmas"] main .sf-toolbar { background: rgba(224, 0, 0, .95); }

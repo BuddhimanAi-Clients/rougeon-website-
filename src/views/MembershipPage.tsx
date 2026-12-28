@@ -8,7 +8,7 @@ import type { MembershipTier } from '../types/membership'
 
 const STEPS = [
   { title: 'Join for free', text: 'Create an account with your birthday and phone number. It takes a minute and costs nothing.' },
-  { title: 'Shop as usual', text: 'Online orders count automatically. In the store, give your phone number or email at the till so it counts too.' },
+  { title: 'Shop as usual', text: 'Every order counts by your phone number, even one placed without an account. In the store, give your number at the till so it counts too.' },
   { title: 'Unlock your tier', text: 'The moment your spending for the year reaches a tier, its discount starts on your next order and its birthday gift is yours.' },
 ]
 
