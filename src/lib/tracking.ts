@@ -24,6 +24,8 @@ export const isHomeRoute = (segments: string[]) => segments.length === 0 || (seg
 
 const VISIT_KEY = 'rogueon-visit'
 const AD_KEY = 'rogueon-ad'
+/** Which ad that was, so a visitor coming back by themselves is still counted for it. */
+const AD_CAMPAIGN_KEY = 'rogueon-ad-campaign'
 const VISIT_ENDS_AFTER_MS = 30 * 60_000
 const AD_COUNTS_FOR_MS = 7 * 24 * 60 * 60_000
 const PAID = /^(paid|cpc|ppc|cpm|ads?|paid[-_ ]?social)$/i
@@ -46,7 +48,11 @@ function currentVisit() {
   if (!visit || now - visit.seenAt > VISIT_ENDS_AFTER_MS || (arrival && arrival !== visit.arrival)) {
     visit = { id: crypto.randomUUID(), seenAt: now, arrival }
     const utm = (name: string, max: number) => query.get(name)?.trim().slice(0, max) || undefined
-    if (PAID.test(utm('utm_medium', 60) ?? '')) localStorage.setItem(AD_KEY, String(now))
+    if (PAID.test(utm('utm_medium', 60) ?? '')) {
+      localStorage.setItem(AD_KEY, String(now))
+      localStorage.setItem(AD_CAMPAIGN_KEY, utm('utm_campaign', 120) ?? '')
+    }
+    const recentAd = now - Number(localStorage.getItem(AD_KEY) ?? 0) < AD_COUNTS_FOR_MS
     const from = document.referrer ? new URL(document.referrer).hostname : ''
     sent = post('', {
       id: visit.id,
@@ -55,7 +61,8 @@ function currentVisit() {
       utmMedium: utm('utm_medium', 60),
       utmCampaign: utm('utm_campaign', 120),
       referrer: from && from !== window.location.hostname ? from.slice(0, 120) : undefined,
-      recentAd: now - Number(localStorage.getItem(AD_KEY) ?? 0) < AD_COUNTS_FOR_MS,
+      recentAd,
+      adCampaign: recentAd ? localStorage.getItem(AD_CAMPAIGN_KEY) || undefined : undefined,
     })
   }
   visit.seenAt = now
