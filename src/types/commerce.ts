@@ -87,6 +87,8 @@ export type Order = {
   refundCompletedAt: string | null
   subtotal: string
   merchandiseDiscount: string
+  /** Given by the shop by hand. Missing on an older server. */
+  manualDiscountAmount?: string
   membershipDiscountPercent: string
   membershipTierSnapshot: { name?: string } | null
   shippingFee: string
